@@ -1410,12 +1410,6 @@ function rSettings(a){
 async function doSaveNick(){let v=document.getElementById('nickInput')?.value;if(!v)return;let res=await saveNickname(v);if(res.ok){let el=document.getElementById('nickOk');if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}}}
 initAuth().then(async()=>{await loadNickname();if(S.user&&!S._hasNick){S.v='nickpick';}
   initInviteListener();
-  // Handle ?join= URL parameter
-  let urlJoin=new URLSearchParams(window.location.search).get('join');
-  if(urlJoin&&S.user&&S._hasNick){
-    window.history.replaceState({},'',window.location.pathname);
-    loadFriends().then(()=>mpJoinLobby(urlJoin));return;
-  }
   RR();
 });
 
@@ -1517,13 +1511,21 @@ ${friendsData.outgoing.length?`<div class="fr-sec"><div class="fr-sec-title">�
 </div></div>`;
 }
 
-// ═══ MULTIPLAYER SYSTEM v2 ═══
-let MP={lobby:null,players:[],channel:null,isHost:false,locs:[],round:0,score:0,roundResults:[],guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,timerStart:null,roundTimerInterval:null,roundTimeLeft:0,timeLimit:30,rounds:5,mode:'all',maxPlayers:4,_searching:false,_searchStart:null,_searchInterval:null,_mmChannel:null,_guessed:false,_15sTimer:null,_15sStart:null,_countdownEl:null,rushMode:false};
+// ═══ MULTIPLAYER SYSTEM v3 ═══
+let MP={lobby:null,players:[],channel:null,isHost:false,locs:[],round:0,score:0,
+  roundResults:[],guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,
+  timerStart:null,roundTimerInterval:null,timeLimit:30,rounds:5,mode:'all',maxPlayers:4,
+  _searching:false,_searchInterval:null,_guessed:false,_15sTimer:null,_15sStart:null,
+  rushMode:false,_revealSent:false,_revealShown:false,_autoStarting:false,_startLat:null,_startLng:null};
+let mmState='idle';
+let mmTime=0;
+let _nextVotes=new Set();
 
 function mpShortCode(id){return id?id.substring(0,8).toUpperCase():'';}
 
-// ── Notifications ──
-let mpNotifs=[];
+// ══════════════════════════════════════════
+// NOTIFICATIONS (popup toasts)
+// ══════════════════════════════════════════
 function mpShowNotif(msg,actions){
   let id='notif-'+Date.now();
   let el=document.createElement('div');el.id=id;el.className='mp-notif fi';
@@ -1533,7 +1535,9 @@ function mpShowNotif(msg,actions){
   setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},15000);
 }
 
-// ── Global invite listener ──
+// ══════════════════════════════════════════
+// INVITE SYSTEM (real-time broadcasts)
+// ══════════════════════════════════════════
 let _inviteChannel=null;
 function initInviteListener(){
   if(_inviteChannel||!S.user)return;
@@ -1542,7 +1546,8 @@ function initInviteListener(){
     let d=payload.payload;
     mpShowNotif(
       `🎮 <b>${d.fromNick}</b> ${S.lang==='en'?'invites you to play!':'zaprasza Cię do gry!'}`,
-      [{label:S.lang==='en'?'Join':'Dołącz',cls:'acc',onclick:`mpJoinLobby('${d.lobbyId}')`},{label:S.lang==='en'?'Decline':'Odrzuć',cls:'rej',onclick:''}]
+      [{label:S.lang==='en'?'Join':'Dołącz',cls:'acc',onclick:`mpJoinLobby('${d.lobbyId}')`},
+       {label:S.lang==='en'?'Decline':'Odrzuć',cls:'rej',onclick:''}]
     );
   });
   _inviteChannel.subscribe();
@@ -1552,16 +1557,20 @@ async function mpSendInvite(targetUserId,targetNick){
   if(!MP.lobby)return;
   let ch=sb.channel('invites-'+targetUserId);
   await ch.subscribe();
-  await ch.send({type:'broadcast',event:'game-invite',payload:{fromNick:S.nickname,lobbyId:MP.lobby.id,lobbyCode:mpShortCode(MP.lobby.id)}});
-  ch.unsubscribe();
+  await ch.send({type:'broadcast',event:'game-invite',payload:{fromNick:S.nickname,lobbyId:MP.lobby.id}});
+  setTimeout(()=>ch.unsubscribe(),1000);
 }
 
-// ── Create lobby ──
+// ══════════════════════════════════════════
+// LOBBY CRUD
+// ══════════════════════════════════════════
 async function mpCreateLobby(opts){
-  if(!S.user)return;
+  if(!S.user)return null;
   opts=opts||{};
   const{data,error}=await sb.from('sv_lobbies').insert({
-    host_id:S.user.id,mode:opts.mode||MP.mode,rounds:opts.rounds||MP.rounds,
+    host_id:S.user.id,
+    mode:opts.mode||MP.mode,
+    rounds:opts.rounds||MP.rounds,
     time_limit:opts.timeLimit!=null?opts.timeLimit:MP.timeLimit,
     status:'waiting'
   }).select().single();
@@ -1573,20 +1582,10 @@ async function mpCreateLobby(opts){
   return data;
 }
 
-// ── Join lobby ──
-async function mpJoinLobby(input){
+async function mpJoinLobby(lobbyId){
   if(!S.user)return;
-  input=input.trim().toLowerCase();
-  let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',input).eq('status','waiting').maybeSingle();
-  if(!lobby){
-    const{data:lobbies}=await sb.from('sv_lobbies').select('*').eq('status','waiting').ilike('id',input+'%').limit(1);
-    if(lobbies&&lobbies.length)lobby=lobbies[0];
-  }
-  if(!lobby){alert(S.lang==='en'?'Room not found or already started':'Pokój nie znaleziony lub już rozpoczęty');return;}
-  // Check max players
-  const{data:pls}=await sb.from('sv_players').select('id').eq('lobby_id',lobby.id);
-  let maxP=lobby.max_players||8;
-  if(pls&&pls.length>=maxP){alert(S.lang==='en'?'Room is full':'Pokój jest pełny');return;}
+  let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',lobbyId).eq('status','waiting').maybeSingle();
+  if(!lobby){alert(S.lang==='en'?'Room not found or full':'Pokój nie znaleziony lub pełny');return;}
   MP.lobby=lobby;MP.isHost=(lobby.host_id===S.user.id);
   MP.mode=lobby.mode;MP.rounds=lobby.rounds;MP.timeLimit=lobby.time_limit;
   const{data:existing}=await sb.from('sv_players').select('id').eq('lobby_id',lobby.id).eq('user_id',S.user.id).maybeSingle();
@@ -1595,16 +1594,32 @@ async function mpJoinLobby(input){
   S.v='mpwait';RR();
 }
 
-// ── Subscribe to lobby updates ──
+async function mpLeaveLobby(){
+  if(!MP.lobby)return;
+  if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
+  mpStopMatchmaking();
+  await sb.from('sv_players').delete().eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
+  MP.lobby=null;MP.players=[];MP._searching=false;
+  S.v='mplobby';RR();
+}
+
+// ══════════════════════════════════════════
+// REALTIME SUBSCRIBE
+// ══════════════════════════════════════════
 function mpSubscribe(lobbyId){
   if(MP.channel)MP.channel.unsubscribe();
   MP.channel=sb.channel('lobby-'+lobbyId);
+
+  // Player join/leave → refresh
   MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
+
+  // Lobby status changes
   MP.channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'sv_lobbies',filter:`id=eq.${lobbyId}`},async(payload)=>{
     MP.lobby=payload.new;
-    if(payload.new.status==='playing'&&(S.v==='mpwait'||S.v==='mpsearch'||S.v==='mpcountdown')){
+    if(payload.new.status==='playing'&&(S.v==='mpwait'||S.v==='mpsearch')){
       MP.locs=payload.new.locs||[];
       MP.round=0;MP.score=0;MP.roundResults=[];MP._guessed=false;
+      MP._revealSent=false;MP._revealShown=false;
       mpStopMatchmaking();
       S.v='mpcountdown';RR();
     }
@@ -1612,20 +1627,31 @@ function mpSubscribe(lobbyId){
       await mpRefreshPlayers();S.v='mpresults';RR();
     }
   });
-  // "someone guessed" → triggers 15s countdown for others (rush mode)
+
+  // Someone guessed → 15s countdown for others (rush mode)
   MP.channel.on('broadcast',{event:'player-guessed'},(payload)=>{
     if(MP._guessed)return;
     if(!MP._15sTimer)mp15sCountdown();
   });
-  // "all players guessed" → host broadcasts reveal with all guess data
+
+  // Round reveal → show all guesses on map
   MP.channel.on('broadcast',{event:'round-reveal'},(payload)=>{
     let d=payload.payload;
     if(d&&d.guesses)mpShowRoundReveal(d.guesses,d.round);
   });
-  // "next round" → non-host players advance
+
+  // Next round → advance for non-host
   MP.channel.on('broadcast',{event:'next-round'},(payload)=>{
-    if(!MP.isHost){MP.round=payload.payload.round-1;mpAdvanceRound();}
+    if(!MP.isHost){MP.round=payload.payload.round-1;_nextVotes.clear();mpAdvanceRound();}
   });
+
+  // Vote next → count votes, host triggers advance at majority
+  MP.channel.on('broadcast',{event:'vote-next'},(payload)=>{
+    _nextVotes.add(payload.payload.uid);
+    let needed=Math.ceil(MP.players.length/2);
+    if(MP.isHost&&_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
+  });
+
   MP.channel.subscribe();
   mpRefreshPlayers();
 }
@@ -1638,29 +1664,29 @@ async function mpRefreshPlayers(){
   if(S.v==='mpsearch')mpCheckAutoStart();
   if(S.v==='mpgame'){
     mpUpdateScoreboard();
-    // Check if all players finished this round → host broadcasts reveal
-    if(MP.isHost&&MP.players.length>=2){
+    // Check if all players done this round → host broadcasts reveal
+    if(MP.isHost&&MP.players.length>=2&&!MP._revealSent){
       let allDone=MP.players.every(p=>(p.current_round||0)>MP.round);
-      if(allDone&&!MP._revealSent){
+      if(allDone){
         MP._revealSent=true;
-        // Collect all guesses for this round
         let guesses=MP.players.map(p=>{
           let rr=p.round_results?p.round_results[MP.round]:null;
           return{nick:p.nickname||'?',uid:p.user_id,lat:rr?rr.guessLat:null,lng:rr?rr.guessLng:null,dist:rr?rr.dist:99999,pts:rr?rr.pts:0};
         });
         MP.channel.send({type:'broadcast',event:'round-reveal',payload:{guesses,round:MP.round}});
-        // Also show locally for host
         mpShowRoundReveal(guesses,MP.round);
       }
     }
   }
 }
 
-// ── Start game (host only) ──
+// ══════════════════════════════════════════
+// START GAME (host only)
+// ══════════════════════════════════════════
 async function mpStartGame(){
   if(!MP.isHost||!MP.lobby)return;
-  let locs;
   let locMode=MP.mode==='mm'?'all':MP.mode;
+  let locs;
   if(locMode==='all'){
     locs=svShuf([...SV_LOCS]).slice(0,MP.rounds).map(l=>({lat:l.lat,lng:l.lng,name:l.name||t('svUnk')}));
   }else{
@@ -1670,25 +1696,13 @@ async function mpStartGame(){
   await sb.from('sv_lobbies').update({status:'playing',locs,started_at:new Date().toISOString()}).eq('id',MP.lobby.id);
 }
 
-async function mpLeaveLobby(){
-  if(!MP.lobby)return;
-  if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
-  mpStopMatchmaking();
-  await sb.from('sv_players').delete().eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
-  MP.lobby=null;MP.players=[];MP._searching=false;
-  S.v='mplobby';RR();
-}
-
-// ── MATCHMAKING (CS:GO style) ──
-let mmState='idle'; // idle, searching, found, loading
-let mmTime=0;
-let mmOnline=0;
-
+// ══════════════════════════════════════════
+// MATCHMAKING (1v1)
+// ══════════════════════════════════════════
 function mpStartMatchmaking(){
   if(!S.user)return;
-  mmState='searching';mmTime=0;MP._searching=true;
+  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=false;
   S.v='mpsearch';RR();
-  // Update counter
   MP._searchInterval=setInterval(()=>{
     mmTime++;
     let el=document.getElementById('mmTime');if(el)el.textContent=fmtTime(mmTime);
@@ -1698,47 +1712,34 @@ function mpStartMatchmaking(){
 
 async function mpDoMatchmaking(){
   if(mmState!=='searching')return;
-  // Look for waiting lobbies created by matchmaking (mode=mm)
+  // Look for waiting mm lobbies by OTHER players
   const{data:lobbies}=await sb.from('sv_lobbies').select('id,host_id').eq('status','waiting').eq('mode','mm').order('created_at',{ascending:true}).limit(10);
   if(lobbies){
     for(let lb of lobbies){
       if(lb.host_id===S.user.id)continue;
       const{data:pls}=await sb.from('sv_players').select('id').eq('lobby_id',lb.id);
       if(pls&&pls.length===1){
-        // Found match!
+        // Found opponent's lobby! Join it
+        clearInterval(MP._searchInterval);
+        let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',lb.id).eq('status','waiting').maybeSingle();
+        if(!lobby)continue;
+        MP.lobby=lobby;MP.isHost=false;MP.rushMode=true;
+        MP.mode='mm';MP.rounds=5;MP.timeLimit=0;
+        await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
+        mpSubscribe(lobby.id);
         mmState='found';
-        let el=document.getElementById('mmStatus');if(el)el.textContent=S.lang==='en'?'Opponent found!':'Znaleziono przeciwnika!';
-        let el2=document.getElementById('mmIcon');if(el2)el2.textContent='✓';
-        await mpJoinMatchmaking(lb.id);
+        // Refresh to get both players
+        setTimeout(async()=>{await mpRefreshPlayers();RR();},600);
         return;
       }
     }
   }
-  // No match — create my own lobby and wait
+  // No match found — create my own lobby & wait for someone to join
   if(!MP.lobby){
-    await mpCreateLobby({mode:'mm',rounds:5,timeLimit:0}); // 0 = rush mode
+    await mpCreateLobby({mode:'mm',rounds:5,timeLimit:0});
     MP.rushMode=true;
-    // Subscribe for new players
   }
-  // Retry in 2s
-  if(mmState==='searching')setTimeout(mpDoMatchmaking,2000);
-}
-
-async function mpJoinMatchmaking(lobbyId){
-  clearInterval(MP._searchInterval);
-  // Join the lobby but don't navigate (the lobby subscribe will handle game start)
-  let input=lobbyId.trim().toLowerCase();
-  let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',input).eq('status','waiting').maybeSingle();
-  if(!lobby)return;
-  MP.lobby=lobby;MP.isHost=false;
-  MP.mode=lobby.mode;MP.rounds=lobby.rounds;MP.timeLimit=lobby.time_limit;
-  MP.rushMode=true;
-  const{data:existing}=await sb.from('sv_players').select('id').eq('lobby_id',lobby.id).eq('user_id',S.user.id).maybeSingle();
-  if(!existing)await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
-  mpSubscribe(lobby.id);
-  mmState='found';
-  RR();
-  // Host will auto-start via mpCheckAutoStart
+  if(mmState==='searching')setTimeout(mpDoMatchmaking,2500);
 }
 
 function mpStopMatchmaking(){
@@ -1747,26 +1748,29 @@ function mpStopMatchmaking(){
   MP._searching=false;
 }
 
-// Auto-start when matchmaking finds 2 players
+// Host: auto-start when 2nd player joins mm lobby
 async function mpCheckAutoStart(){
   if(!MP.lobby||!MP.isHost)return;
-  if(MP.lobby.mode==='mm'&&MP.players.length>=2&&MP.lobby.status==='waiting'){
-    mmState='found';
+  if(MP.lobby.mode!=='mm'||MP.players.length<2||MP.lobby.status!=='waiting')return;
+  if(MP._autoStarting)return;
+  MP._autoStarting=true;
+  clearInterval(MP._searchInterval);
+  mmState='found';
+  if(S.v==='mpsearch')RR();
+  // Show found screen 2.5s, then auto-start game
+  setTimeout(()=>{
+    mmState='loading';
     if(S.v==='mpsearch')RR();
-    // Show "found" for 2s, then start game (which triggers countdown via lobby status change)
-    setTimeout(()=>{
-      mmState='loading';
-      if(S.v==='mpsearch')RR();
-      setTimeout(()=>mpStartGame(),1000);
-    },2000);
-  }
+    setTimeout(()=>{mpStartGame();},1200);
+  },2500);
 }
 
-// ── 15 second countdown (rush mode: when someone guesses) ──
+// ══════════════════════════════════════════
+// 15-SECOND COUNTDOWN (rush mode)
+// ══════════════════════════════════════════
 function mp15sCountdown(){
   if(MP._15sTimer)return;
   MP._15sStart=Date.now();
-  // Show countdown overlay
   let wrap=document.querySelector('.svg-wrap');
   if(wrap){
     let cd=document.createElement('div');cd.id='mp15s';cd.className='mp-countdown';
@@ -1778,7 +1782,6 @@ function mp15sCountdown(){
     let left=15-Math.floor((Date.now()-MP._15sStart)/1000);
     let el=document.getElementById('mp15s');
     if(el)el.innerHTML=left<=0?'0':left;
-    // Also update the main timer
     let te=document.getElementById('svtimer');
     if(te){te.textContent=left+'s';te.style.color='#e05c6c';}
     if(left<=0){
@@ -1788,7 +1791,9 @@ function mp15sCountdown(){
   },200);
 }
 
-// ── Invite friend from lobby ──
+// ══════════════════════════════════════════
+// FRIEND INVITE FROM WAITING ROOM
+// ══════════════════════════════════════════
 async function mpInviteFriendFromLobby(uid,nick){
   if(!MP.lobby)return;
   await mpSendInvite(uid,nick);
@@ -1796,67 +1801,55 @@ async function mpInviteFriendFromLobby(uid,nick){
   if(el){el.textContent='✓';el.disabled=true;}
 }
 
-// ── Render: MP Lobby (main hub) ──
+// ══════════════════════════════════════════
+// RENDER: MP LOBBY (main hub)
+// ══════════════════════════════════════════
 function rMpLobby(a){
   if(!S.user){S.v='landing';RR();return;}
-  let frList=friendsData.accepted.length?friendsData.accepted.map(f=>`<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts"><button class="inv" onclick="alert('${S.lang==='en'?'Create a room first':'Najpierw stwórz pokój'}')">🎮</button></div></div>`).join(''):`<div class="fr-empty">${t('frNone')}</div>`;
 
   a.innerHTML=`<div class="mp-scr"><div class="mp-in"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>
 <div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">👥 ${t('mpTitle')}</div>
-
 <div class="mp-cards">
-<button class="mp-card fi d2" onclick="mpStartMatchmaking()"><span class="ic">🎲</span><div><div class="ti">${t('mpRandom')} · 1v1</div><div class="ds">${S.lang==='en'?'Instant matchmaking — first to guess triggers 15s countdown':'Natychmiastowe dopasowanie — kto pierwszy zgadnie, uruchamia 15s odliczanie'}</div></div></button>
-<button class="mp-card fi d2" style="opacity:.45;cursor:default"><span class="ic">👥</span><div><div class="ti">${S.lang==='en'?'2v2':'2v2'}</div><div class="ds">${t('soon')}</div></div></button>
+<button class="mp-card fi d2" onclick="mpStartMatchmaking()"><span class="ic">🎲</span><div><div class="ti">${t('mpRandom')} · 1v1</div><div class="ds">${S.lang==='en'?'Instant match — first to guess triggers 15s for opponent':'Natychmiastowe dopasowanie — kto zgadnie pierwszy, uruchamia 15s'}</div></div></button>
+<button class="mp-card fi d2" style="opacity:.45;cursor:default"><span class="ic">👥</span><div><div class="ti">2v2</div><div class="ds">${t('soon')}</div></div></button>
 </div>
-
-<button class="mp-card fi d3" onclick="S.v='mpcreate';RR()"><span class="ic">🏠</span><div><div class="ti">${t('mpCreate')}</div><div class="ds">${S.lang==='en'?'Create a private room with custom settings':'Stwórz prywatny pokój z własnymi ustawieniami'}</div></div></button>
-
-<div class="mp-divider fi d3">— ${t('mpOr')} —</div>
-<div class="fi d4"><div style="font-size:13px;color:var(--text2);margin-bottom:8px">${t('mpJoinCode')}</div><div class="mp-code-row"><input id="mpCodeIn" maxlength="40" placeholder="${S.lang==='en'?'Paste room code...':'Wklej kod pokoju...'}" style="text-transform:none"><button onclick="mpJoinByCode()">${t('mpJoinBtn')}</button></div></div>
-
-<div class="mp-divider fi d4">— ${t('frTitle')} —</div>
-<div class="fi d4">${frList}</div>
-<button class="bk fi d5" onclick="S._frReturn='mplobby';loadFriends().then(()=>{S.v='friends';RR();})" style="margin-top:8px">⚙️ ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
+<button class="mp-card fi d3" onclick="S.v='mpcreate';RR()"><span class="ic">🏠</span><div><div class="ti">${t('mpCreate')}</div><div class="ds">${S.lang==='en'?'Create a private room and invite friends':'Stwórz prywatny pokój i zaproś znajomych'}</div></div></button>
+<button class="bk fi d4" onclick="S._frReturn='mplobby';loadFriends().then(()=>{S.v='friends';RR();})" style="margin-top:12px">⚙️ ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
 </div></div>`;
 }
 
-function mpJoinByCode(){
-  let v=(document.getElementById('mpCodeIn')?.value||'').trim();
-  // Support full URLs like geovox.netlify.app?join=...
-  let m=v.match(/[?&]join=([^&]+)/);
-  if(m)v=m[1];
-  if(v)mpJoinLobby(v);
-}
-
-// ── Render: Matchmaking search screen ──
+// ══════════════════════════════════════════
+// RENDER: MATCHMAKING SEARCH
+// ══════════════════════════════════════════
 function rMpSearch(a){
-  let icon,status,sub;
+  let icon,status,sub='';
   if(mmState==='loading'){
     let names=MP.players.map(p=>`<b style="color:${p.user_id===S.user?.id?'var(--gold)':'var(--text)'}">${p.nickname||'?'}</b>`).join(' <span style="color:var(--text2);font-size:11px">VS</span> ');
     icon='<div style="font-size:48px">⚔️</div>';
     status=names||'...';
-    sub=`<div style="font-size:13px;color:var(--text2);margin-top:8px">${S.lang==='en'?'Loading game...':'Wczytywanie gry...'}</div>`;
+    sub=`<div style="font-size:13px;color:var(--text2);margin-top:8px">${S.lang==='en'?'Starting game...':'Uruchamianie gry...'}</div>`;
   }else if(mmState==='found'){
     let names=MP.players.map(p=>`<b style="color:${p.user_id===S.user?.id?'var(--gold)':'var(--text)'}">${p.nickname||'?'}</b>`).join(' <span style="color:var(--text2);font-size:11px">VS</span> ');
     icon='<div style="font-size:48px">🎯</div>';
-    status=`${S.lang==='en'?'Opponent found!':'Znaleziono przeciwnika!'}`;
-    sub=`<div style="font-size:16px;margin-top:12px">${names}</div>`;
+    status=S.lang==='en'?'Opponent found!':'Znaleziono przeciwnika!';
+    sub=`<div style="font-size:18px;margin-top:12px">${names}</div>`;
   }else{
     icon='<div class="mpw-spinner"></div>';
     status=S.lang==='en'?'Searching for opponent...':'Wyszukiwanie przeciwnika...';
-    sub=`<div style="font-size:12px;color:var(--text2)">${S.lang==='en'?'Players online':'Graczy online'}: ${onlineCount||1}</div>`;
+    sub=`<div style="font-size:12px;color:var(--text2);margin-top:4px">${S.lang==='en'?'Players online':'Graczy online'}: ${onlineCount||1}</div>`;
   }
-  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in">
-<div class="mpw-search">
+  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div class="mpw-search">
 <div id="mmIcon">${icon}</div>
-<div id="mmStatus" style="font-size:15px;color:var(--text);font-weight:600;margin-top:8px">${status}</div>
+<div style="font-size:15px;color:var(--text);font-weight:600;margin-top:8px">${status}</div>
 <div style="font-family:var(--mono);font-size:24px;color:var(--gold);margin:12px 0" id="mmTime">${fmtTime(mmTime)}</div>
 ${sub}
 ${mmState==='searching'?`<button class="leave" onclick="mpStopMatchmaking();mpLeaveLobby()" style="margin-top:24px;padding:10px 28px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-weight:600;cursor:pointer">${t('mpCancel')}</button>`:''}
 </div></div></div>`;
 }
 
-// ── Render: Create private room config ──
+// ══════════════════════════════════════════
+// RENDER: CREATE PRIVATE ROOM
+// ══════════════════════════════════════════
 function rMpCreate(a){
   let modeCards=SV_MODES.map(m=>{
     let svMN={all:{n:t('svAll'),d:t('svAllD')},capitals:{n:t('svCap'),d:t('svCapD')},cities:{n:t('svCity'),d:t('svCityD')}};
@@ -1864,7 +1857,6 @@ function rMpCreate(a){
   }).join('');
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${MP.timeLimit===v?' sv-sel':''}" onclick="MP.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
   let plOpts=[2,3,4,5,6,7,8].map(v=>`<button class="sv-opt${MP.maxPlayers===v?' sv-sel':''}" onclick="MP.maxPlayers=${v};RR()">${v}</button>`).join('');
-  let rushCheck=MP.rushMode;
 
   a.innerHTML=`<div class="sv-scr"><div class="sv-in"><button class="bk" onclick="S.v='mplobby';RR()">← ${t('back')}</button>
 <div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🏠 ${t('mpCreate')}</div>
@@ -1883,42 +1875,35 @@ async function mpDoCreateRoom(){
   if(lobby){S.v='mpwait';RR();}
 }
 
-// ── Render: Waiting room ──
+// ══════════════════════════════════════════
+// RENDER: WAITING ROOM (invite-only)
+// ══════════════════════════════════════════
 function rMpWait(a){
   if(!MP.lobby){S.v='mplobby';RR();return;}
-  let code=mpShortCode(MP.lobby.id);
-  let joinLink='https://geovox.netlify.app?join='+MP.lobby.id;
   let playerList=MP.players.map(p=>{
     let isHost=p.user_id===MP.lobby.host_id;
     let isMe=p.user_id===S.user?.id;
     return `<div class="mpw-player"><div class="dot"></div><div class="nick">${p.nickname||'?'}${isMe?' ('+t('mpYou')+')':''}</div>${isHost?'<span class="host-tag">HOST</span>':''}</div>`;
   }).join('');
 
-  // Friends invite list
   let frInvite=friendsData.accepted.map(f=>{
     let alreadyIn=MP.players.some(p=>p.user_id===f.uid);
-    return `<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts">${alreadyIn?'<span style="font-size:11px;color:var(--correct)">✓</span>':`<button class="inv" id="inv-${f.uid}" onclick="mpInviteFriendFromLobby('${f.uid}','${f.nick}')">${S.lang==='en'?'Invite':'Zaproś'}</button>`}</div></div>`;
+    return `<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts">${alreadyIn?`<span style="font-size:11px;color:var(--correct)">✓</span>`:`<button class="inv" id="inv-${f.uid}" onclick="mpInviteFriendFromLobby('${f.uid}','${f.nick}')">${S.lang==='en'?'Invite':'Zaproś'}</button>`}</div></div>`;
   }).join('');
 
   a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div style="font-size:48px;margin-bottom:8px">🏠</div>
-<div class="mpw-code-lbl">${t('mpCode')}</div>
-<div class="mpw-code">${code}</div>
-<div style="display:flex;gap:6px;justify-content:center;margin:8px 0 16px">
-<button class="mpw-copy" onclick="navigator.clipboard.writeText('${code}');this.textContent='✓ ${t('mpCopied')}'">📋 ${t('mpCopy')}</button>
-<button class="mpw-copy" onclick="navigator.clipboard.writeText('${joinLink}');this.textContent='✓ ${t('mpCopied')}'">🔗 Link</button>
-</div>
-<div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:8px">${t('mpPlayers')} (${MP.players.length}${MP.lobby.max_players?'/'+MP.lobby.max_players:''})</div>
+<h2 class="fi d1" style="margin:0 0 4px">${S.lang==='en'?'Private room':'Prywatny pokój'}</h2>
+<div style="font-size:12px;color:var(--text2);margin-bottom:16px">${S.lang==='en'?'Invite friends to join':'Zaproś znajomych do gry'}</div>
+<div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:8px">${t('mpPlayers')} (${MP.players.length})</div>
 <div class="mpw-players">${playerList}</div>
 ${friendsData.accepted.length?`<div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin:16px 0 8px">${S.lang==='en'?'Invite friends':'Zaproś znajomych'}</div>${frInvite}`:''}
-<div style="font-size:12px;color:var(--text2);margin:16px 0">${t('mpStartWhen')}</div>
-<div class="mpw-btns">${MP.isHost?`<button class="start" onclick="mpStartGame()" ${MP.players.length<2?'disabled':''}>${t('mpStart')}</button>`:''}<button class="leave" onclick="mpLeaveLobby()">${t('mpLeave')}</button></div>
+<div class="mpw-btns" style="margin-top:20px">${MP.isHost?`<button class="start" onclick="mpStartGame()" ${MP.players.length<2?'disabled':''}>${t('mpStart')}</button>`:`<div style="font-size:12px;color:var(--text2)">${t('mpStartWhen')}</div>`}<button class="leave" onclick="mpLeaveLobby()">${t('mpLeave')}</button></div>
 </div></div>`;
-
-  // Auto-start for matchmaking
-  mpCheckAutoStart();
 }
 
-// ── Countdown screen: 3-2-1-START ──
+// ══════════════════════════════════════════
+// COUNTDOWN SCREEN (3-2-1-START)
+// ══════════════════════════════════════════
 function rMpCountdown(a){
   let playerNames=MP.players.map(p=>{
     let isMe=p.user_id===S.user?.id;
@@ -1942,25 +1927,28 @@ function rMpCountdown(a){
       setTimeout(()=>{S.v='mpgame';RR();},500);
     }
   },900);
-  // Initial pop
   setTimeout(()=>{let el=document.getElementById('mpcNum');if(el)el.classList.add('pop');},100);
 }
 
-// ── MP GAME ──
+// ══════════════════════════════════════════
+// MP GAME
+// ══════════════════════════════════════════
 function rMpGame(a){
   if(!MP.lobby||!MP.locs.length){S.v='mplobby';RR();return;}
   MP._revealSent=false;MP._revealShown=false;
   let loc=MP.locs[MP.round];
   let isRush=MP.rushMode||(MP.lobby.mode==='mm');
   let timeTxt;
-  if(isRush){
+  if(isRush||!MP.timeLimit){
     timeTxt=`<div class="svg-timer" id="svtimer" style="color:var(--text2)">0s</div>`;
   }else{
-    timeTxt=MP.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
+    timeTxt=`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`;
   }
+
   a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div><div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>`;
 
-  MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;MP._15sTimer=null;MP._15sStart=null;
+  MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
+  MP._15sTimer=null;MP._15sStart=null;
   MP.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
     position:{lat:loc.lat,lng:loc.lng},pov:{heading:Math.random()*360,pitch:0},zoom:0,
     disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
@@ -1989,6 +1977,7 @@ function rMpGame(a){
       if(el)el.textContent=left+'s';
     },500);
   }else{
+    // Count up (no limit)
     MP.roundTimerInterval=setInterval(()=>{
       let el=document.getElementById('svtimer');
       if(el&&!MP._15sTimer)el.textContent=Math.floor((Date.now()-MP.timerStart)/1000)+'s';
@@ -2011,6 +2000,9 @@ function mpUpdateScoreboard(){
   }).join('');
 }
 
+// ══════════════════════════════════════════
+// GUESS + ROUND FLOW
+// ══════════════════════════════════════════
 async function mpDoGuess(){
   if(MP._guessed)return;
   MP._guessed=true;
@@ -2026,15 +2018,14 @@ async function mpDoGuess(){
 
   await sb.from('sv_players').update({score:MP.score,current_round:MP.round+1,round_results:MP.roundResults}).eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
 
-  // Broadcast that I guessed (triggers 15s for others in rush mode)
+  // Rush mode: broadcast that I guessed → 15s for others
   let isRush=MP.rushMode||(MP.lobby.mode==='mm');
   if(isRush&&MP.channel){
     MP.channel.send({type:'broadcast',event:'player-guessed',payload:{uid:S.user.id,nick:S.nickname}});
   }
 
-  // Hide guess button, show waiting
+  // Show waiting badge
   let guessBtn=document.getElementById('svguess');if(guessBtn)guessBtn.style.display='none';
-  // Show "waiting for others" badge
   let wrap=document.querySelector('.svg-wrap');
   if(wrap){
     let wb=document.createElement('div');wb.id='mpWaitBadge';wb.className='mp-wait-badge fi';
@@ -2042,10 +2033,28 @@ async function mpDoGuess(){
     wrap.appendChild(wb);
     setTimeout(()=>wb.classList.add('show'),50);
   }
-  // The round-reveal broadcast will show the combined results map
 }
 
-// ── Round reveal: show all players' guesses on expanded map ──
+function mpTimeUp(){
+  if(MP._guessed)return;
+  if(MP.guessLat!=null){mpDoGuess();return;}
+  MP._guessed=true;
+  MP.roundResults.push({name:MP.locs[MP.round].name,dist:99999,pts:0,guessLat:null,guessLng:null});
+  sb.from('sv_players').update({score:MP.score,current_round:MP.round+1,round_results:MP.roundResults}).eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
+  let guessBtn=document.getElementById('svguess');if(guessBtn)guessBtn.style.display='none';
+  let wrap=document.querySelector('.svg-wrap');
+  if(wrap){
+    let wb=document.createElement('div');wb.id='mpWaitBadge';wb.className='mp-wait-badge fi show';
+    wb.innerHTML=`<span>⏰ ${t('svTimeUp')} — ${S.lang==='en'?'Waiting...':'Czekam...'}</span>`;
+    wrap.appendChild(wb);
+  }
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  let el15=document.getElementById('mp15s');if(el15)el15.remove();
+}
+
+// ══════════════════════════════════════════
+// ROUND REVEAL (all players' guesses on map)
+// ══════════════════════════════════════════
 function mpShowRoundReveal(guesses,roundIdx){
   if(MP._revealShown)return;
   MP._revealShown=true;
@@ -2053,7 +2062,7 @@ function mpShowRoundReveal(guesses,roundIdx){
   let loc=MP.locs[roundIdx];
   let myResult=MP.roundResults[roundIdx];
 
-  // Expand minimap
+  // Expand map
   let miniEl=document.getElementById('svmini');
   if(miniEl)miniEl.classList.add('sv-expanded');
   let topbar=document.querySelector('.svg-topbar');if(topbar)topbar.style.display='none';
@@ -2064,7 +2073,7 @@ function mpShowRoundReveal(guesses,roundIdx){
     MP.miniMap.invalidateSize();
     let allPts=[[loc.lat,loc.lng]];
 
-    // Real location
+    // Real location marker
     L.circleMarker([loc.lat,loc.lng],{radius:10,color:'#6ec97a',fillColor:'#6ec97a',fillOpacity:.8,weight:2}).addTo(MP.miniMap);
     L.marker([loc.lat,loc.lng],{icon:L.divIcon({className:'',html:`<div class="gl ok" style="background:rgba(110,201,122,.82);white-space:nowrap;font-size:12px;padding:3px 8px">${loc.name}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(MP.miniMap);
 
@@ -2076,7 +2085,7 @@ function mpShowRoundReveal(guesses,roundIdx){
       let isMe=g.uid===S.user?.id;
       allPts.push([g.lat,g.lng]);
       L.circleMarker([g.lat,g.lng],{radius:isMe?7:6,color:col,fillColor:col,fillOpacity:isMe?1:.7,weight:isMe?3:2}).addTo(MP.miniMap);
-      L.marker([g.lat,g.lng],{icon:L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;white-space:nowrap;font-weight:${isMe?'800':'600'};opacity:.9;font-family:var(--body)">${g.nick}${isMe?' ('+t('mpYou')+')':''}</div>`,iconSize:null,iconAnchor:[0,-12]})}).addTo(MP.miniMap);
+      L.marker([g.lat,g.lng],{icon:L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;white-space:nowrap;font-weight:${isMe?'800':'600'};font-family:var(--body)">${g.nick}${isMe?' ('+t('mpYou')+')':''}</div>`,iconSize:null,iconAnchor:[0,-12]})}).addTo(MP.miniMap);
       L.polyline([[g.lat,g.lng],[loc.lat,loc.lng]],{color:col,weight:isMe?2:1,dashArray:'6,8',opacity:.5}).addTo(MP.miniMap);
     });
 
@@ -2084,50 +2093,44 @@ function mpShowRoundReveal(guesses,roundIdx){
     else MP.miniMap.flyTo([loc.lat,loc.lng],4,{duration:.6});
   },300);
 
-  // Show result card with my score + next button (host only for next)
+  // Result card with "Dalej" for everyone
   setTimeout(()=>{
     let distTxt=myResult?((myResult.dist<1?`${Math.round(myResult.dist*1000)}m`:myResult.dist<100?`${myResult.dist.toFixed(1)}km`:`${Math.round(myResult.dist)}km`)):'—';
     let pts=myResult?myResult.pts:0;
     let emoji=pts>=4500?'🎯':pts>=3000?'👍':pts>=1000?'🤔':'😅';
-    // Scoreboard for this round
     let sorted=[...guesses].sort((a,b)=>b.pts-a.pts);
     let scRows=sorted.map(g=>{
       let isMe=g.uid===S.user?.id;
       let gd=g.dist<1?`${Math.round(g.dist*1000)}m`:g.dist<100?`${g.dist.toFixed(1)}km`:`${Math.round(g.dist)}km`;
       return `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px"><span style="color:${isMe?'var(--gold)':'var(--text2)'};font-weight:${isMe?'700':'400'}">${g.nick}</span><span style="font-family:var(--mono);color:var(--text2)">${gd} · +${g.pts}</span></div>`;
     }).join('');
-    let nextBtn=MP.isHost
-      ?`<button onclick="mpNextRound()" style="padding:10px 28px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px">${t('svNext')}</button>`
-      :`<div style="font-size:12px;color:var(--text2);margin-top:8px">${S.lang==='en'?'Waiting for host...':'Czekam na hosta...'}</div>`;
+    let nextBtn=`<button id="mpNextBtn" onclick="mpVoteNext()" style="padding:10px 28px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px">${S.lang==='en'?'Next round →':'Następna runda →'}</button>`;
     let ov=document.createElement('div');ov.className='svg-result-over-map';
     ov.innerHTML=`<div class="svg-result-card" style="max-width:320px"><div style="font-size:28px">${emoji}</div><div style="font-size:13px;color:var(--text2)">${loc.name}</div><div class="svg-dist">${distTxt}</div><div class="svg-score">+${pts} ${t('svPo')}</div><div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);width:100%">${scRows}</div>${nextBtn}</div>`;
     let m2=document.getElementById('svmini');if(m2)m2.appendChild(ov);
   },600);
 }
 
-function mpTimeUp(){
-  if(MP._guessed)return;
-  if(MP.guessLat!=null){mpDoGuess();}
-  else{
-    MP._guessed=true;
-    MP.roundResults.push({name:MP.locs[MP.round].name,dist:99999,pts:0,guessLat:null,guessLng:null});
-    sb.from('sv_players').update({score:MP.score,current_round:MP.round+1,round_results:MP.roundResults}).eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
-    let guessBtn=document.getElementById('svguess');if(guessBtn)guessBtn.style.display='none';
-    let wrap=document.querySelector('.svg-wrap');
-    if(wrap){
-      let wb=document.createElement('div');wb.id='mpWaitBadge';wb.className='mp-wait-badge fi show';
-      wb.innerHTML=`<span>⏰ ${t('svTimeUp')} — ${S.lang==='en'?'Waiting for others...':'Czekam na innych...'}</span>`;
-      wrap.appendChild(wb);
-    }
+// ══════════════════════════════════════════
+// NEXT ROUND (vote-based)
+// ══════════════════════════════════════════
+function mpVoteNext(){
+  let btn=document.getElementById('mpNextBtn');
+  if(btn){btn.textContent='✓';btn.disabled=true;}
+  if(MP.isHost){
+    _nextVotes.clear();
+    mpNextRound();
+    return;
   }
-  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
-  let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  _nextVotes.add(S.user?.id);
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'vote-next',payload:{uid:S.user.id}});
+  let needed=Math.ceil(MP.players.length/2);
+  if(_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
 }
 
 function mpNextRound(){
-  if(!MP.isHost)return; // Only host advances rounds
-  MP._revealSent=false;MP._revealShown=false;
-  // Broadcast next round to all
+  if(!MP.isHost)return;
+  MP._revealSent=false;MP._revealShown=false;_nextVotes.clear();
   if(MP.channel)MP.channel.send({type:'broadcast',event:'next-round',payload:{round:MP.round+1}});
   mpAdvanceRound();
 }
@@ -2157,6 +2160,9 @@ function mpEndGame(){
   RR();
 }
 
+// ══════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════
 function rMpResults(a){
   let sorted=[...MP.players].sort((a,b)=>(b.score||0)-(a.score||0));
   let podium=sorted.slice(0,3).map((p,i)=>{
@@ -2184,8 +2190,8 @@ function mpCleanup(){
   clearInterval(MP.roundTimerInterval);
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
-  MP.svPano=null;MP._guessed=false;MP._searching=false;
-  mmState='idle';
+  MP.svPano=null;MP._guessed=false;MP._searching=false;MP._autoStarting=false;
+  mmState='idle';_nextVotes.clear();
 }
 
 // Realtime Presence — online counter
