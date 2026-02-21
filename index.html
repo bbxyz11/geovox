@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GEOVOX — Modern geography learning</title>
+<title>GEOVOX — Ucz się geografii</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -213,8 +213,45 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .mp-notif-acts button.acc{background:rgba(110,201,122,.15);color:#6ec97a;border-color:rgba(110,201,122,.3)}
 .mp-notif-acts button.rej{background:rgba(224,92,108,.1);color:#e05c6c;border-color:rgba(224,92,108,.2)}
 
+/* Global account pill */
+.g-account{position:fixed;top:12px;right:12px;z-index:100;width:36px;height:36px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid var(--border);transition:border-color .2s}
+.g-account:hover{border-color:var(--gold)}
+.g-account img{width:100%;height:100%;object-fit:cover}
+/* Home split layout with ranking */
+.home-split{display:flex;gap:16px}
+.home-split .grid{flex:1}
+.home-rank{width:220px;flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;height:fit-content;position:sticky;top:16px}
+.hr-title{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:4px}
+.hr-sub{font-size:10px;color:var(--text3);margin-bottom:12px;font-family:var(--mono)}
+.hr-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px}
+.hr-pos{width:24px;text-align:center;font-weight:700}
+.hr-nick{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.hr-pts{font-family:var(--mono);font-size:12px;color:var(--gold);font-weight:600}
+.hr-loading{font-size:12px;color:var(--text3)}
+@media(max-width:768px){.home-split{flex-direction:column}.home-rank{width:100%}}
+/* Combined set card */
+.card.combined{border:1px solid rgba(212,168,67,.15);background:rgba(212,168,67,.03)}
+.card.combined .cname{color:var(--gold)}
+/* How to play banner */
+.how-banner{position:fixed;bottom:0;left:0;right:0;z-index:90;background:rgba(10,10,12,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);transform:translateY(calc(100% - 44px));transition:transform .4s var(--ease)}
+.how-banner.open{transform:translateY(0)}
+.how-toggle{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--gold)}
+.how-arr{transition:transform .3s;font-size:10px}
+.how-banner.open .how-arr{transform:rotate(180deg)}
+.how-body{padding:0 20px 20px;max-width:600px;margin:0 auto}
+.how-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:13px;color:var(--text2);line-height:1.5}
+.how-ic{font-size:24px;flex-shrink:0;margin-top:2px}
+.how-row b{color:var(--text);font-weight:700}
+/* Compass */
+.sv-compass{position:absolute;top:56px;right:12px;z-index:12;width:44px;height:44px;border-radius:50%;background:rgba(10,10,12,.75);backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out}
+.sv-compass-n{position:absolute;top:2px;font-size:9px;font-weight:800;color:#e05c6c;font-family:var(--mono)}
+.sv-compass-arrow{font-size:14px;color:var(--gold);transition:transform .15s ease-out}
+/* Timer flash */
+.timer-flash{animation:timerPulse .5s ease}
+@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
 /* 15s countdown overlay */
-.mp-countdown{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:20;font-size:72px;font-family:var(--mono);font-weight:900;color:rgba(224,92,108,.35);pointer-events:none;opacity:0;transition:opacity .3s,transform .3s}
+.mp-countdown{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:20;font-size:clamp(80px,18vw,140px);font-family:var(--mono);font-weight:900;color:rgba(224,92,108,.55);text-shadow:0 0 40px rgba(224,92,108,.3),0 0 80px rgba(224,92,108,.15);pointer-events:none;opacity:0;transition:opacity .3s,transform .3s}
 .mp-countdown.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 /* Wait badge */
@@ -615,6 +652,15 @@ const SETS = [
 {name:"Morze Czerwone",lat:19.9,lng:38.8,type:"polygon",shape:[[13.2,43.2],[12.5,43.3],[14.6,41.2],[15.5,39.9],[15.1,39.8],[18.1,38.6],[18.8,37.5],[22.0,36.9],[22.9,35.7],[23.9,35.8],[26.6,34.0],[28.0,34.4],[28.0,35.2],[24.3,37.5],[23.7,38.5],[21.0,39.3],[19.8,40.8],[17.4,42.3],[13.2,43.2]]},
 {name:"Morze Żółte",lat:36.4,lng:124.0,type:"polygon",shape:[[34.3,126.5],[33.3,126.2],[32.0,121.8],[32.7,120.8],[34.3,120.3],[34.9,119.2],[36.6,120.8],[37.0,122.5],[37.4,122.7],[37.8,120.9],[38.7,121.2],[40.0,124.3],[39.5,125.4],[38.8,125.2],[38.7,125.5],[38.1,124.7],[37.8,126.6],[36.9,127.0],[36.8,126.2],[35.9,126.8],[35.1,126.3],[34.3,126.5]]},
 {name:"Morze Karskie",lat:76,lng:75,type:"polygon",shape:[[72,56],[73,60],[74,65],[75,70],[76,75],[77,80],[79,85],[80,90],[80,95],[78,95],[76,90],[74,85],[72,80],[71,70],[71,62]]},
+{name:"Ochockie",lat:55,lng:150,type:"polygon",shape:[[52,140],[53,144],[54,148],[55,152],[57,155],[59,156],[60,155],[59,152],[57,148],[55,144],[53,142]]},
+{name:"Japońskie",lat:40,lng:135,type:"polygon",shape:[[35,130],[37,131],[39,132],[41,134],[43,136],[45,140],[44,141],[42,139],[40,137],[38,134],[36,132]]},
+{name:"Żółte",lat:35,lng:123,type:"polygon",shape:[[33,119],[34,118],[36,120],[38,123],[37,126],[35,126.5],[33,124]]},
+{name:"Wschodniochińskie",lat:29,lng:125,type:"polygon",shape:[[26,120],[28,119],[30,121],[32,125],[30,128],[27,128],[26,125]]},
+{name:"Południowochińskie",lat:13,lng:113,type:"polygon",shape:[[4,104],[6,103],[10,106],[14,108],[18,112],[21,118],[18,120],[14,119],[10,116],[7,112],[5,108]]},
+{name:"Arabskie",lat:16,lng:64,type:"polygon",shape:[[12,58],[15,54],[18,56],[21,58],[24,62],[22,68],[18,68],[14,66],[12,63]]},
+{name:"Kaspijskie",lat:42,lng:51,type:"polygon",shape:[[37,49.5],[38,48.5],[39.5,49],[41,49.5],[43,50],[45,50.5],[47,51.5],[47,52.5],[46,53],[44,52],[42,52],[40,52],[38,52],[37,51]]},
+{name:"Czerwone",lat:20,lng:38.5,type:"polygon",shape:[[13,43],[15,42],[18,40.5],[21,38.5],[24,36.5],[27,34],[28.5,33.5],[27.5,34.8],[24.5,36.5],[21,38.8],[18,40.8],[15,42.2],[13,43.5]]},
+{name:"Zatoka Tajlandzka",lat:10,lng:101,type:"polygon",shape:[[6,100],[7.5,99.5],[9,100],[11,101.5],[12.5,103],[13,104.5],[11,104.5],[9,103],[7,102]]}
 ]},
 {id:"az_gory",continent:"Azja",category:"Góry",color:"#c9943e",items:[
 {name:"Himalaje",lat:28.5,lng:85,type:"polyline",shape:[[27.2,77],[27.5,79],[28,81],[28.2,83],[28.5,85],[28.3,87],[28,89],[27.5,91],[27.8,93],[28,95]]},
@@ -873,6 +919,37 @@ const SETS = [
 ]}
 ];
 
+// Combined sets - generated dynamically
+const CATEGORIES_MAP={};
+const CONTINENTS_LIST=["Europa","Azja","Afryka","Ameryka Północna","Ameryka Południowa","Oceania"];
+const CATEGORY_GROUPS={"Morza i zatoki":"sea","Góry":"mnt","Niziny":"low","Półwyspy":"pen","Wyspy":"isl","Cieśniny i kanały":"str","Cieśniny":"str","Jeziora":"lk","Rzeki":"riv","Wyżyny":"hig","Kotliny":"bas","Pustynie":"des","Wielkie Jeziora":"lk","Morza, zatoki, kanały":"sea"};
+function buildCombinedSets(){
+  let byContinent={},byCategory={},all=[];
+  SETS.forEach(s=>{
+    if(!byContinent[s.continent])byContinent[s.continent]=[];
+    byContinent[s.continent].push(...s.items);
+    let cg=CATEGORY_GROUPS[s.category]||s.category;
+    if(!byCategory[cg])byCategory[cg]={items:[],label:s.category};
+    byCategory[cg].items.push(...s.items);
+    all.push(...s.items);
+  });
+  let combined=[];
+  // Per continent
+  Object.keys(byContinent).forEach(cont=>{
+    combined.push({id:'_c_'+cont.replace(/\s/g,'_'),continent:cont,category:'Wszystko — '+cont,color:'#d4a843',items:byContinent[cont],_combined:true});
+  });
+  // Per category across all
+  let catLabels={sea:'Morza i zatoki',mnt:'Góry',low:'Niziny',pen:'Półwyspy',isl:'Wyspy',str:'Cieśniny i kanały',lk:'Jeziora',riv:'Rzeki',hig:'Wyżyny',bas:'Kotliny',des:'Pustynie'};
+  Object.keys(byCategory).forEach(cg=>{
+    let lb=catLabels[cg]||byCategory[cg].label;
+    combined.push({id:'_g_'+cg,continent:'Świat',category:'Wszystkie '+lb.toLowerCase(),color:'#e0a83a',items:byCategory[cg].items,_combined:true});
+  });
+  // Everything
+  combined.push({id:'_all',continent:'Świat',category:'Wszystko w jednym',color:'#f0c850',items:all,_combined:true});
+  return combined;
+}
+const COMBINED_SETS=buildCombinedSets();
+
 const CONTINENTS=["Europa","Azja","Afryka","Ameryka Północna","Ameryka Południowa","Oceania"];
 const CI={"Europa":"🌍","Azja":"🏔️","Afryka":"🌅","Ameryka Północna":"🗽","Ameryka Południowa":"🌿","Oceania":"🦘"};
 const CV={"Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3},"Ameryka Północna":{c:[45,-95],z:3},"Ameryka Południowa":{c:[-15,-58],z:3},"Oceania":{c:[-25,140],z:4}};
@@ -896,7 +973,7 @@ mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Create room",mpJoin:"Join room",mpR
 
 function t(k){return S.lang==='en'?UI_EN[k]||UI_PL[k]||k:UI_PL[k]||k;}
 
-const CONT_EN={"Europa":"Europe","Azja":"Asia","Afryka":"Africa","Ameryka Północna":"North America","Ameryka Południowa":"South America","Oceania":"Oceania"};
+const CONT_EN={"Europa":"Europe","Azja":"Asia","Afryka":"Africa","Ameryka Północna":"North America","Ameryka Południowa":"South America","Oceania":"Oceania","Świat":"World"};
 const CAT_EN={"Morza i zatoki":"Seas and bays","Góry":"Mountains","Niziny":"Lowlands","Wyżyny":"Highlands","Rzeki":"Rivers","Jeziora":"Lakes","Wyspy":"Islands","Półwyspy":"Peninsulas","Cieśniny":"Straits","Pustynie":"Deserts","Kanały":"Canals"};
 function contN(pl){return S.lang==='en'?(CONT_EN[pl]||pl):pl;}
 function catN(pl){return S.lang==='en'?(CAT_EN[pl]||pl):pl;}
@@ -992,14 +1069,14 @@ function rLanding(a){
     auth=`<div class="tbar" style="position:absolute"><div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
-  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.1</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div></div></div>`;
+  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
 }
 
 function rStreetvox(a){
   let svModeNames={all:{n:t('svAll'),d:t('svAllD')},capitals:{n:t('svCap'),d:t('svCapD')},cities:{n:t('svCity'),d:t('svCityD')}};
   let modeCards=SV_MODES.map(m=>`<button class="mcard fi d3 ${SV.mode===m.id?'sv-active':''}" onclick="SV.mode='${m.id}';RR()" style="text-align:left${SV.mode===m.id?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${m.icon}</span><div><div class="ti">${svModeNames[m.id].n}</div><div class="ds">${svModeNames[m.id].d}</div></div></button>`).join('');
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${SV.timeLimit===v?' sv-sel':''}" onclick="SV.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
-  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">📍 ${t('svSolo')}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
+  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">📍 ${t('svSolo')}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" id="svRounds" min="1" max="20" value="${SV.rounds}" oninput="SV.rounds=+this.value;document.getElementById('svRval').textContent=this.value"><span class="sv-rval" id="svRval">${SV.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
@@ -1010,10 +1087,40 @@ function rStreetvox(a){
 
 function elPlural(n){if(S.lang==='en')return n===1?t('el1'):t('el5');return n===1?t('el1'):n<5?t('el24'):t('el5');}
 function rHome(a){
-  let sets=S.tab==="builtin"?SETS:S.cs,f=S.fc?sets.filter(s=>s.continent===S.fc):sets;
+  let allSets=S.tab==="builtin"?[...SETS,...COMBINED_SETS]:S.cs;
+  let f=S.fc?allSets.filter(s=>s.continent===S.fc):allSets;
   let statPill='';
   if(S.user){let av=S.user.user_metadata?.avatar_url||'',first=(S.user.user_metadata?.full_name||'').split(' ')[0]||'Stats';statPill=`<div class="hstat" onclick="S.v='profile';loadStats().then(()=>RR())"><img src="${av}" alt="" referrerpolicy="no-referrer"><span>📊 ${t('stats')}</span></div>`;}
-  a.innerHTML=`<div class="home"><div class="hdr"><svg class="geo-bg" viewBox="0 0 1000 500" fill="none"><path d="M165 130C170 125 180 122 185 128C195 130 200 125 220 122C230 130 240 128 258 132C265 140 275 135 282 142C290 150 295 148L295 150C285 155 278 165 270 170C260 170 255 165 245 167C235 172 225 168 218 175C210 182 200 178 192 185C185 190 175 186 168 192C160 198 155 196L155 130Z" fill="rgba(212,168,67,.6)"/><path d="M310 90C330 88 350 95 370 88C390 82 410 88 430 90C445 90 455 100 465 102C478 96 490 105 505 105C518 104 528 115 540 115L540 200C530 198 520 205 510 205C498 200 488 208 478 208C465 208 455 215 442 215C430 210 420 218 410 218C398 212 388 220 378 220C368 215 358 222 348 222C338 216 328 224 318 222L308 90Z" fill="rgba(212,168,67,.6)"/><path d="M560 95C580 88 600 96 620 90C640 88 660 96 680 95C700 94 715 102 730 102C745 100 755 108 770 108C785 108 790 112L790 250C778 248 765 255 752 255C738 250 728 258 715 258C705 258 695 265 682 265C672 260 662 268 652 268C642 264 632 272 622 272C612 268 602 275 592 276C582 272 572 280 562 280L562 95Z" fill="rgba(212,168,67,.6)"/><path d="M130 220C145 218 155 226 168 225C180 224 190 232 200 232C212 226 218 230L218 400C206 398 195 405 182 405C172 400 162 408 152 408C142 404 132 412 122 412L122 220Z" fill="rgba(212,168,67,.6)"/><path d="M750 260C765 258 778 266 790 265C802 264 815 272 825 275L825 380C815 378 805 385 792 385C782 380 772 388 762 384C752 378 748 382L748 260Z" fill="rgba(212,168,67,.6)"/></svg><button class="bk" onclick="S.v='landing';RR()" style="position:absolute;top:16px;left:16px;z-index:5">← GEOVOX</button>${statPill}<div class="ey fi">🌍 ${t('physMaps')}</div><h1 class="fi d1">${t('chooseSet')}</h1><p class="fi d2">${t('chooseSub')}</p></div><div class="bw"><div class="tabs fi d2"><button class="${S.tab==='builtin'?'a':''}" onclick="T('builtin')">${t('ready')}</button><button class="${S.tab==='custom'?'a':''}" onclick="T('custom')">${t('custom')}</button></div><div class="flt fi d3"><button class="${!S.fc?'a':''}" onclick="F(null)">${t('allF')}</button>${CONTINENTS.map(c=>`<button class="${S.fc===c?'a':''}" onclick="F('${c}')">${CI[c]} ${contN(c)}</button>`).join('')}</div>${S.tab==='custom'?`<button class="crt-btn fi d3" onclick="S.v='create';RR()">${t('createNew')}</button>`:''}<div class="grid">${f.map((s,i)=>`<div class="card fi" style="animation-delay:${.04*Math.min(i,12)}s" onclick="sel('${s.id}')"><div class="bar"></div>${S.tab==='custom'?`<button class="del" onclick="event.stopPropagation();S.cs=S.cs.filter(x=>x.id!=='${s.id}');RR()">✕</button>`:''}<div class="ctag">${CI[s.continent]||''} ${contN(s.continent||'').toUpperCase()}</div><div class="cname">${catN(s.category)}</div><div class="cnt">${s.items.length} ${elPlural(s.items.length)}</div></div>`).join('')}</div>${f.length===0?`<div class="empty">${S.tab==='custom'?t('noCust'):t('noSets')}</div>`:''}</div></div>`;
+  a.innerHTML=`<div class="home"><div class="hdr"><svg class="geo-bg" viewBox="0 0 1000 500" fill="none"><path d="M165 130C170 125 180 122 185 128C195 130 200 125 220 122C230 130 240 128 258 132C265 140 275 135 282 142C290 150 295 148L295 150C285 155 278 165 270 170C260 170 255 165 245 167C235 172 225 168 218 175C210 182 200 178 192 185C185 190 175 186 168 192C160 198 155 196L155 130Z" fill="rgba(212,168,67,.6)"/><path d="M310 90C330 88 350 95 370 88C390 82 410 88 430 90C445 90 455 100 465 102C478 96 490 105 505 105C518 104 528 115 540 115L540 200C530 198 520 205 510 205C498 200 488 208 478 208C465 208 455 215 442 215C430 210 420 218 410 218C398 212 388 220 378 220C368 215 358 222 348 222C338 216 328 224 318 222L308 90Z" fill="rgba(212,168,67,.6)"/><path d="M560 95C580 88 600 96 620 90C640 88 660 96 680 95C700 94 715 102 730 102C745 100 755 108 770 108C785 108 790 112L790 250C778 248 765 255 752 255C738 250 728 258 715 258C705 258 695 265 682 265C672 260 662 268 652 268C642 264 632 272 622 272C612 268 602 275 592 276C582 272 572 280 562 280L562 95Z" fill="rgba(212,168,67,.6)"/><path d="M130 220C145 218 155 226 168 225C180 224 190 232 200 232C212 226 218 230L218 400C206 398 195 405 182 405C172 400 162 408 152 408C142 404 132 412 122 412L122 220Z" fill="rgba(212,168,67,.6)"/><path d="M750 260C765 258 778 266 790 265C802 264 815 272 825 275L825 380C815 378 805 385 792 385C782 380 772 388 762 384C752 378 748 382L748 260Z" fill="rgba(212,168,67,.6)"/></svg><button class="bk" onclick="S.v='landing';RR()" style="position:absolute;top:16px;left:16px;z-index:5">← GEOVOX</button>${statPill}${accountPill()}<div class="ey fi">🌍 ${t('physMaps')}</div><h1 class="fi d1">${t('chooseSet')}</h1><p class="fi d2">${t('chooseSub')}</p></div><div class="bw"><div class="tabs fi d2"><button class="${S.tab==='builtin'?'a':''}" onclick="T('builtin')">${t('ready')}</button><button class="${S.tab==='custom'?'a':''}" onclick="T('custom')">${t('custom')}</button></div><div class="flt fi d3"><button class="${!S.fc?'a':''}" onclick="F(null)">${t('allF')}</button>${[...CONTINENTS,'Świat'].map(c=>`<button class="${S.fc===c?'a':''}" onclick="F('${c}')">${CI[c]||'🌐'} ${contN(c)}</button>`).join('')}</div>${S.tab==='custom'?`<button class="crt-btn fi d3" onclick="S.v='create';RR()">${t('createNew')}</button>`:''}<div class="home-split"><div class="grid">${f.map((s,i)=>`<div class="card fi${s._combined?' combined':''}" style="animation-delay:${.04*Math.min(i,12)}s" onclick="sel('${s.id}')"><div class="bar"${s._combined?' style="background:var(--gold)"':''}></div>${S.tab==='custom'?`<button class="del" onclick="event.stopPropagation();S.cs=S.cs.filter(x=>x.id!=='${s.id}');RR()">✕</button>`:''}<div class="ctag">${CI[s.continent]||'🌐'} ${contN(s.continent||'').toUpperCase()}</div><div class="cname">${catN(s.category)}</div><div class="cnt">${s.items.length} ${elPlural(s.items.length)}</div></div>`).join('')}</div><div class="home-rank" id="homeRank"><div class="hr-title">🏆 ${S.lang==='en'?'Top Players':'Ranking graczy'}</div><div class="hr-sub">${S.lang==='en'?'1st→5 · 2nd→3 · 3rd→2 · 4th+→0.5 pts':'1.→5 · 2.→3 · 3.→2 · 4.+→0.5 pkt'}</div><div class="hr-loading">...</div></div></div>${f.length===0?`<div class="empty">${S.tab==='custom'?t('noCust'):t('noSets')}</div>`:''}</div></div>`;
+  loadGlobalRanking();
+}
+async function loadGlobalRanking(){
+  let el=document.getElementById('homeRank');if(!el)return;
+  try{
+    const{data}=await sb.from('quiz_results').select('uid,nick,set_id,percentage,is_retry').eq('is_retry',false).gte('percentage',100).order('time',{ascending:true});
+    if(!data||!data.length){el.querySelector('.hr-loading').textContent=S.lang==='en'?'No data yet':'Brak danych';return;}
+    // Build ranking: per set_id, rank players by time. 1st=5pts, 2nd=3, 3rd=2, 4th+=0.5
+    let setRanks={};
+    data.forEach(r=>{
+      if(!setRanks[r.set_id])setRanks[r.set_id]=[];
+      if(!setRanks[r.set_id].find(x=>x.uid===r.uid))setRanks[r.set_id].push({uid:r.uid,nick:r.nick});
+    });
+    let pts={};
+    Object.values(setRanks).forEach(ranks=>{
+      ranks.forEach((r,i)=>{
+        let p=i===0?5:i===1?3:i===2?2:0.5;
+        pts[r.uid]=(pts[r.uid]||0)+p;
+        if(!pts['_n_'+r.uid])pts['_n_'+r.uid]=r.nick;
+      });
+    });
+    let sorted=Object.keys(pts).filter(k=>!k.startsWith('_n_')).map(uid=>({uid,nick:pts['_n_'+uid]||'?',pts:pts[uid]})).sort((a,b)=>b.pts-a.pts).slice(0,10);
+    let rows=sorted.map((r,i)=>{
+      let medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
+      let isMe=S.user&&r.uid===S.user.id;
+      return `<div class="hr-row"><div class="hr-pos">${medal}</div><div class="hr-nick" ${isMe?'style="color:var(--gold);font-weight:700"':''}>${r.nick}</div><div class="hr-pts">${r.pts}</div></div>`;
+    }).join('');
+    el.innerHTML=`<div class="hr-title">🏆 ${S.lang==='en'?'Top Players':'Ranking graczy'}</div><div class="hr-sub">${S.lang==='en'?'1st→5 · 2nd→3 · 3rd→2 · 4th+→0.5 pts':'1.→5 · 2.→3 · 3.→2 · 4.+→0.5 pkt'}</div>${rows}`;
+  }catch(e){console.error('rank err',e);}
 }
 
 function rCreate(a){a.innerHTML=`<div class="cr-scr"><div class="cr-in"><button class="bk" onclick="S.v='home';RR()">← ${t('back')}</button><h2 class="fi">${t('newSet')}</h2><div class="fld fi d1"><label>${t('cont')}</label><select id="cc">${CONTINENTS.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="fld fi d2"><label>${t('cat')}</label><input id="cn" placeholder="${t('catP')}"></div><div class="fld fi d3"><label>${t('elLbl')}</label><textarea id="ci" placeholder="Alpy, 46.5, 10\nKarpaty, 48, 22"></textarea></div><button class="sv-btn fi d4" onclick="saveC()">${t('saveSet')}</button></div></div>`;}
@@ -1112,7 +1219,7 @@ function doSkip(){if(S.fb)return;let cur=S.qi[S.ci];S.mis.push({n:cur.name,d:t('
 function startRetry(){let wi=S.mis.map(m=>m.item).filter(Boolean);if(!wi.length)return;S.retryMode=true;S._resultSaved=false;S._aborted=false;S.qi=shuf(wi);S._fullLen=S.qi.length;S.ci=0;S.sc=0;S.mis=[];S.fb=null;S.hint=false;S.v="quiz";RR();startTimer();}
 function T(t){S.tab=t;RR();}
 function F(c){S.fc=c;RR();}
-function sel(id){S.sel=[...SETS,...S.cs].find(s=>s.id===id);if(S.sel){S.v="mode";RR();}}
+function sel(id){S.sel=[...SETS,...COMBINED_SETS,...S.cs].find(s=>s.id===id);if(S.sel){S.v="mode";RR();}}
 function startQ(m){S.retryMode=false;S._resultSaved=false;S._aborted=false;if(m==="learn"){S.v="quiz";rLearn(document.getElementById("app"));return;}S.qi=shuf(S.sel.items);S._fullLen=S.qi.length;S.ci=0;S.sc=0;S.mis=[];S.fb=null;S.hint=false;S.v="quiz";RR();startTimer();}
 function endQ(){stopTimer();if(S.qi.length&&S.ci>0){S._aborted=true;S.qi=S.qi.slice(0,S.ci);S.v="results";RR();}else{S.v="home";mCl();RR();}}
 function saveC(){let co=document.getElementById("cc").value,ca=document.getElementById("cn").value.trim(),raw=document.getElementById("ci").value.trim();if(!ca||!raw)return;let items=raw.split("\n").map(l=>{let p=l.split(",").map(s=>s.trim());if(p.length>=3)return{name:p[0],lat:+p[1],lng:+p[2],type:"point",shape:[]};return null;}).filter(Boolean);if(!items.length){alert("Dodaj elementy");return;}S.cs.push({id:"c_"+Date.now(),continent:co,category:ca,color:"#d4a843",items});S.tab="custom";S.v="home";RR();}
@@ -1238,7 +1345,7 @@ function startSvGame(){
 function rSvGame(a){
   let loc=SV.locs[SV.round];
   let timeTxt=SV.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${SV.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>`;
 
   SV._startLat=loc.lat;SV._startLng=loc.lng;
   SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
@@ -1256,6 +1363,7 @@ function rSvGame(a){
     motionTrackingControl:false
   });
 
+  SV.svPano.addListener('pov_changed',()=>{let h=SV.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
   SV.miniMap=L.map('svmini',{center:[20,0],zoom:1,zoomControl:false,attributionControl:false});
   L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:18,minZoom:1}).addTo(SV.miniMap);
   L.control.zoom({position:'topright'}).addTo(SV.miniMap);
@@ -1278,11 +1386,11 @@ function rSvGame(a){
       let el=document.getElementById('svtimer');
       let elapsed=Math.floor((Date.now()-SV.timerStart)/1000);
       let left=SV.timeLimit-elapsed;
-      if(el){el.textContent=left>0?left+'s':'0s';if(left<=5)el.style.color='#e05c6c';}
+      if(el){el.textContent=left>0?left+'s':'0s';if(left<=5){el.style.color='#e05c6c';el.style.fontSize='22px';el.style.fontWeight='900';el.classList.toggle('timer-flash');}}
       if(left<=0){clearInterval(SV.roundTimerInterval);svTimeUp();}
     },500);
   }else{
-    SV.roundTimerInterval=setInterval(()=>{let el=document.getElementById('svtimer');if(el){let s=Math.floor((Date.now()-SV.timerStart)/1000);el.textContent=fmtTime(s);}},500);
+    SV.roundTimerInterval=setInterval(()=>{let el=document.getElementById('svtimer');if(el){let s=Math.floor((Date.now()-SV.timerStart)/1000);el.textContent=fmtTime(s);}},1000);
   }
 }
 
@@ -1399,8 +1507,25 @@ function rSettings(a){
   a.innerHTML=`<div class="sett"><div class="sett-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button><h2 class="fi">${t('sett')}</h2><div class="nick-box fi d1"><label>${t('nickL')}</label><div class="nick-row"><input id="nickInput" value="${S.nickname}" maxlength="20" placeholder="${t('nickP')}"><button onclick="doSaveNick()">${t('save')}</button></div><div class="nick-ok" id="nickOk">${t('nickOk')}</div></div></div></div>`;
 }
 async function doSaveNick(){let v=document.getElementById('nickInput')?.value;if(!v)return;let res=await saveNickname(v);if(res.ok){let el=document.getElementById('nickOk');if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}}}
+function accountPill(){
+  if(!S.user)return '';
+  let av=S.user.user_metadata?.avatar_url||'';
+  return `<div class="g-account" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"></div>`;
+}
 initAuth().then(async()=>{await loadNickname();if(S.user&&!S._hasNick){S.v='nickpick';}
   initInviteListener();
+  // Prevent tab switch from resetting timers
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      // Tab regained focus - restore SV pano position if needed
+      if(S.v==='svgame'&&SV.svPano&&SV._startLat!=null){
+        // Don't reset - position is maintained by Street View API
+      }
+      if(S.v==='mpgame'&&MP.svPano&&MP._startLat!=null){
+        // Same for MP
+      }
+    }
+  });
   RR();
 });
 
@@ -1692,7 +1817,7 @@ async function mpStartGame(){
 // ══════════════════════════════════════════
 function mpStartMatchmaking(){
   if(!S.user)return;
-  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=true;
+  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=false;
   S.v='mpsearch';RR();
   MP._searchInterval=setInterval(()=>{
     mmTime++;
@@ -1715,7 +1840,7 @@ async function mpDoMatchmaking(){
         let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',lb.id).eq('status','waiting').maybeSingle();
         if(!lobby)continue;
         MP.lobby=lobby;MP.isHost=false;MP.rushMode=true;
-        MP.mode='mm';MP.rounds=6;MP.timeLimit=0;
+        MP.mode='mm';MP.rounds=5;MP.timeLimit=0;
         await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
         mpSubscribe(lobby.id);
         mmState='found';
@@ -1790,6 +1915,17 @@ async function mpInviteFriendFromLobby(uid,nick){
   await mpSendInvite(uid,nick);
   let el=document.getElementById('inv-'+uid);
   if(el){el.textContent='✓';el.disabled=true;}
+}
+// Quick invite: create room + invite friend in one click
+async function mpQuickInvite(uid,nick){
+  if(!S.user)return;
+  if(!MP.lobby){
+    MP.mode='all';MP.rounds=5;MP.timeLimit=0;MP.rushMode=false;
+    let lobby=await mpCreateLobby({mode:'all',rounds:5,timeLimit:0});
+    if(!lobby)return;
+  }
+  await mpSendInvite(uid,nick);
+  S.v='mpwait';RR();
 }
 
 // ══════════════════════════════════════════
@@ -1936,7 +2072,7 @@ function rMpGame(a){
     timeTxt=`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`;
   }
 
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div><div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>`;
 
   MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
   MP._15sTimer=null;MP._15sStart=null;
@@ -1945,6 +2081,7 @@ function rMpGame(a){
     disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
   });
 
+  MP.svPano.addListener('pov_changed',()=>{let h=MP.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
   let miniEl=document.getElementById('svmini');
   MP.miniMap=L.map(miniEl,{attributionControl:false,zoomControl:false}).setView([20,0],1);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(MP.miniMap);
@@ -1987,7 +2124,8 @@ function mpUpdateScoreboard(){
   el.innerHTML=sorted.map(p=>{
     let isMe=p.user_id===S.user?.id;
     let roundDone=(p.current_round||0)>MP.round;
-    return `<div class="mp-sb-row"><span class="mp-sb-nick${isMe?' you':''}">${p.nickname||'?'}</span><span class="mp-sb-pts">${p.score||0}<span class="mp-sb-status ${roundDone?'done':'guessing'}"></span></span></div>`;
+    // Hide live scores during round - only show status
+    return `<div class="mp-sb-row"><span class="mp-sb-nick${isMe?' you':''}">${p.nickname||'?'}</span><span class="mp-sb-pts"><span class="mp-sb-status ${roundDone?'done':'guessing'}"></span></span></div>`;
   }).join('');
 }
 
@@ -2098,7 +2236,7 @@ function mpShowRoundReveal(guesses,roundIdx){
     let nextBtn=`<button id="mpNextBtn" onclick="mpVoteNext()" style="padding:10px 28px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px">${S.lang==='en'?'Next round →':'Następna runda →'}</button>`;
     let ov=document.createElement('div');ov.className='svg-result-over-map';
     ov.innerHTML=`<div class="svg-result-card" style="max-width:320px"><div style="font-size:28px">${emoji}</div><div style="font-size:13px;color:var(--text2)">${loc.name}</div><div class="svg-dist">${distTxt}</div><div class="svg-score">+${pts} ${t('svPo')}</div><div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);width:100%">${scRows}</div>${nextBtn}</div>`;
-    let m2=document.getElementById('svmini');if(m2)m2.appendChild(ov);
+    let wrap=document.querySelector('.svg-wrap');if(wrap)wrap.appendChild(ov);
     setTimeout(()=>ov.classList.add('show'),50);
   },600);
 }
