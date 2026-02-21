@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GEOVOX — Ucz się geografii</title>
+<title>GEOVOX — Modern geography learning</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -1701,7 +1701,7 @@ async function mpStartGame(){
 // ══════════════════════════════════════════
 function mpStartMatchmaking(){
   if(!S.user)return;
-  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=false;
+  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=true;
   S.v='mpsearch';RR();
   MP._searchInterval=setInterval(()=>{
     mmTime++;
@@ -1724,7 +1724,7 @@ async function mpDoMatchmaking(){
         let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',lb.id).eq('status','waiting').maybeSingle();
         if(!lobby)continue;
         MP.lobby=lobby;MP.isHost=false;MP.rushMode=true;
-        MP.mode='mm';MP.rounds=5;MP.timeLimit=0;
+        MP.mode='mm';MP.rounds=6;MP.timeLimit=0;
         await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
         mpSubscribe(lobby.id);
         mmState='found';
