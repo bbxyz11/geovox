@@ -21,6 +21,19 @@
   --mono:'JetBrains Mono',monospace;
   --ease:cubic-bezier(0.16,1,0.3,1);--radius:14px;--radius-sm:10px;
 }
+/* Game settings gear panel */
+.gear-btn{position:fixed;top:12px;right:12px;z-index:900;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:rgba(6,6,10,.75);backdrop-filter:blur(8px);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;pointer-events:auto}
+.gear-btn:hover{background:var(--surface);color:var(--gold);border-color:var(--gold)}
+.gear-panel{position:fixed;top:56px;right:12px;z-index:900;width:240px;background:rgba(12,12,16,.95);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:none;pointer-events:auto}
+.gear-panel.open{display:block;animation:fadeIn .2s ease}
+.gear-title{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px}
+.gear-group{margin-bottom:14px}
+.gear-label{font-size:11px;color:var(--text2);margin-bottom:6px;font-weight:600}
+.gear-opts{display:flex;gap:4px;flex-wrap:wrap}
+.gear-opt{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11px;font-family:var(--body);cursor:pointer;transition:all .15s}
+.gear-opt:hover{border-color:var(--text2)}
+.gear-opt.gear-sel{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
+.gear-sep{height:1px;background:var(--border);margin:12px 0}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-font-smoothing:antialiased}
 body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;height:100vh;width:100vw}
@@ -543,7 +556,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .sv-opp{font-size:11px;color:var(--text2);margin-left:4px}
 
 /* Leaflet */
-.leaflet-container{background:#07070a !important}
+.leaflet-container{background:#07070a}
 .leaflet-control-zoom{border:1px solid var(--border) !important;border-radius:7px !important;overflow:hidden}
 .leaflet-control-zoom a{background:var(--surface-solid) !important;color:var(--text) !important;border-bottom:1px solid var(--border) !important;width:30px !important;height:30px !important;line-height:30px !important;font-size:15px !important}
 .leaflet-control-zoom a:hover{background:var(--surface2) !important}
@@ -1013,6 +1026,61 @@ const CV={"Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3
 
 let S={v:"landing",tab:"builtin",fc:null,cs:[],sel:null,qi:[],ci:0,sc:0,mis:[],fb:null,map:null,hint:false,retryMode:false,user:null,stats:null,history:null,svHistory:null,svStats:null,profileTab:'maps',menuOpen:false,timerStart:null,timerInterval:null,nickname:'Anonim',leaderboard:null,lang:'pl'};
 
+// ═══ GAME PREFERENCES ═══
+let GP={mapTheme:'dark',compassSize:'normal',minimapSize:'normal'};
+try{let saved=localStorage.getItem('gvPrefs');if(saved)Object.assign(GP,JSON.parse(saved));}catch(e){}
+function saveGP(){try{localStorage.setItem('gvPrefs',JSON.stringify(GP));}catch(e){}}
+function gpSetMap(v){GP.mapTheme=v;saveGP();document.querySelectorAll('.gear-opt[data-g="map"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMapTheme();}
+function gpSetCompass(v){GP.compassSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="compass"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
+function gpSetMinimap(v){GP.minimapSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="minimap"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMinimap();}
+function gpTileUrl(){
+  if(GP.mapTheme==='light')return'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  if(GP.mapTheme==='voyager')return'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  if(GP.mapTheme==='satellite')return'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  return'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+}
+function gpApplyMapTheme(){
+  // Swap tile layers on all active maps
+  [SV.miniMap,MP.miniMap,S.map].forEach(m=>{if(!m)return;m.eachLayer(l=>{if(l._url&&l._url.includes('{z}'))m.removeLayer(l);});L.tileLayer(gpTileUrl(),{maxZoom:18,minZoom:1}).addTo(m);});
+  // Leaflet container bg
+  let bg=GP.mapTheme==='dark'?'#07070a':GP.mapTheme==='light'?'#e8e0d0':'#1a1a2e';
+  document.querySelectorAll('.leaflet-container').forEach(el=>el.style.background=bg);
+}
+function gpApplyCompass(){let el=document.getElementById('svCompass');if(!el)return;el.style.transform=GP.compassSize==='hidden'?'scale(0)':GP.compassSize==='small'?'scale(0.7)':'scale(1)';el.style.opacity=GP.compassSize==='hidden'?'0':'1';}
+function gpApplyMinimap(){let el=document.getElementById('svmini');if(!el)return;
+  if(GP.minimapSize==='small'){el.style.width='25vw';el.style.height='18vh';}
+  else if(GP.minimapSize==='large'){el.style.width='45vw';el.style.height='35vh';}
+  else{el.style.width='35vw';el.style.height='25vh';}
+  let m=SV.miniMap||MP.miniMap;if(m)setTimeout(()=>m.invalidateSize(),100);
+}
+let _gearOpen=false;
+function toggleGear(){_gearOpen=!_gearOpen;let p=document.getElementById('gearPanel');if(p)p.classList.toggle('open',_gearOpen);}
+function gearHTML(){
+  let ml=S.lang==='en';
+  return `<button class="gear-btn" onclick="toggleGear()">⚙️</button>
+<div class="gear-panel" id="gearPanel">
+<div class="gear-title">${ml?'Game settings':'Ustawienia gry'}</div>
+<div class="gear-group"><div class="gear-label">🗺️ ${ml?'Map theme':'Styl mapy'}</div><div class="gear-opts">
+<button class="gear-opt${GP.mapTheme==='dark'?' gear-sel':''}" data-g="map" data-v="dark" onclick="gpSetMap('dark')">🌑 ${ml?'Dark':'Ciemna'}</button>
+<button class="gear-opt${GP.mapTheme==='light'?' gear-sel':''}" data-g="map" data-v="light" onclick="gpSetMap('light')">☀️ ${ml?'Light':'Jasna'}</button>
+<button class="gear-opt${GP.mapTheme==='voyager'?' gear-sel':''}" data-g="map" data-v="voyager" onclick="gpSetMap('voyager')">🧭 Voyager</button>
+<button class="gear-opt${GP.mapTheme==='satellite'?' gear-sel':''}" data-g="map" data-v="satellite" onclick="gpSetMap('satellite')">🛰️ ${ml?'Satellite':'Satelita'}</button>
+</div></div>
+<div class="gear-sep"></div>
+<div class="gear-group"><div class="gear-label">🧭 ${ml?'Compass':'Kompas'}</div><div class="gear-opts">
+<button class="gear-opt${GP.compassSize==='normal'?' gear-sel':''}" data-g="compass" data-v="normal" onclick="gpSetCompass('normal')">${ml?'Normal':'Normalny'}</button>
+<button class="gear-opt${GP.compassSize==='small'?' gear-sel':''}" data-g="compass" data-v="small" onclick="gpSetCompass('small')">${ml?'Small':'Mały'}</button>
+<button class="gear-opt${GP.compassSize==='hidden'?' gear-sel':''}" data-g="compass" data-v="hidden" onclick="gpSetCompass('hidden')">${ml?'Hidden':'Ukryty'}</button>
+</div></div>
+<div class="gear-sep"></div>
+<div class="gear-group"><div class="gear-label">📍 ${ml?'Minimap size':'Rozmiar minimapy'}</div><div class="gear-opts">
+<button class="gear-opt${GP.minimapSize==='small'?' gear-sel':''}" data-g="minimap" data-v="small" onclick="gpSetMinimap('small')">${ml?'Small':'Mała'}</button>
+<button class="gear-opt${GP.minimapSize==='normal'?' gear-sel':''}" data-g="minimap" data-v="normal" onclick="gpSetMinimap('normal')">${ml?'Normal':'Normalna'}</button>
+<button class="gear-opt${GP.minimapSize==='large'?' gear-sel':''}" data-g="minimap" data-v="large" onclick="gpSetMinimap('large')">${ml?'Large':'Duża'}</button>
+</div></div>
+</div>`;
+}
+
 // ═══ i18n SYSTEM ═══
 const UI_PL={subtitle:"Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.",physMaps:"Mapy fizyczne",physDesc:"Morza, góry, rzeki, wyspy, pustynie — wskazuj elementy na interaktywnej mapie świata",avail:"Dostępne",soon:"Wkrótce",soonT:"Wkrótce...",soonD:"Nowe tryby nauki pojawią się w kolejnych aktualizacjach platformy",svDesc:"Rozpoznaj lokalizację na podstawie widoku Street View — eksploruj i zgaduj!",chooseSet:"Wybierz <span>zestaw</span>",chooseSub:"Wskazuj elementy geograficzne na interaktywnej mapie",ready:"Gotowe zestawy",custom:"Własne zestawy",allF:"Wszystkie",el1:"element",el24:"elementy",el5:"elementów",noSets:"Brak zestawów.",noCust:"Brak własnych zestawów — stwórz pierwszy.",createNew:"+ Stwórz nowy zestaw",stats:"Statystyki",clickM:"Wskaż na mapie",clickD:"Klikaj w miejsca, gdzie znajduje się dany element — sprawdź swoją wiedzę!",learnM:"Tryb nauki",learnD:"Przeglądaj lokalizacje elementów na mapie — bez presji czasu",start:"Rozpocznij",explore:"Eksploruj",lb:"Ranking najlepszych",noLb:"Brak bezbłędnych wyników — bądź pierwszy!",ok:"OK",bad:"ŹLE",nr:"NR",back:"Wróć",hit:"Trafione!",close:"Blisko",fromT:"km od celu",skip:"Pominięto",exc:"Doskonale!",good:"Dobra robota!",notBad:"Nieźle!",keep:"Ćwicz dalej!",corr:"poprawnych odpowiedzi",abort:"(przerwano)",toRev:"Elementy do powtórki",retry:"Popraw się",retryA:"Spróbuj jeszcze raz",menu:"← Menu",again:"Zagraj ponownie",perf:"bezbłędnie! 🏆",myStats:"Moje statystyki",done:"Ukończone testy",avg:"Średni wynik",best:"Najlepszy wynik",retrySes:"sesji \"Popraw się\" (nie liczone do średniej)",hist:"Historia",noRes:"Brak wyników — zagraj swój pierwszy quiz!",toRev2:"do powtórki",sett:"Ustawienia",nickL:"Twój nick (widoczny w rankingach)",nickP:"Wpisz nick...",save:"Zapisz",nickOk:"✓ Nick zapisany!",newSet:"Nowy zestaw",cont:"Kontynent",cat:"Kategoria",catP:"np. Góry, Rzeki...",elLbl:"Elementy — nazwa, szer. geogr., dł. geogr.",saveSet:"Zapisz zestaw",svSolo:"STREETVOX · SOLO",svCfg:"Konfiguracja gry",svCfgS:"Dostosuj grę do swoich preferencji",svGM:"Tryb gry",svRnd:"Liczba rund",svTL:"Limit czasu na rundę",svNL:"Bez limitu",svStart:"🎯 Rozpocznij grę",svMP:"Multiplayer",svMPD:"Rywalizuj z innymi graczami w czasie rzeczywistym",svAll:"Wszystkie lokalizacje",svAllD:"Losowe lokalizacje z całego świata",svCap:"Tylko stolice",svCapD:"Stolice państw z całego świata",svCity:"Znane miasta",svCityD:"Najbardziej rozpoznawalne miasta świata",svGuess:"Zgaduj!",svRound:"RUNDA",svPts:"pkt",svEnd:"Zakończ",svNext:"Następna runda →",svTimeUp:"Czas minął!",svPo:"punktów",svMax:"możliwych punktów",svBk:"← StreetVox",svSearch:"Szukanie lokalizacji...",svUnk:"Nieznana lokalizacja",login:"Zaloguj się",logout:"Wyloguj się",learnT:"TRYB NAUKI",elem:"ELEM.",lang:"Język",
 // Nick picker
@@ -1277,7 +1345,7 @@ function rMode(a){let s=S.sel;
   });
 }
 
-function rQuiz(a){let s=S.sel,items=S.qi,idx=S.ci,cur=items[idx];let lb=S.retryMode?(S.lang==='en'?"RETRY":"POPRAW SIĘ"):(S.lang==='en'?"POINT ON MAP":"WSKAŻ NA MAPIE");a.innerHTML=`<div class="qw"><div class="qbar"><button class="qbk" onclick="endQ()">✕ ${t('svEnd')}</button><div class="qc"><div class="ql">${lb}</div><div class="qn">${gn(cur.name)}</div></div><div class="qs"><div class="qtimer" id="qtimer">0s</div><div class="qst"><div class="qv" style="color:var(--correct)">${S.sc}</div><div class="qll">${t('ok')}</div></div><div class="qst"><div class="qv" style="color:var(--wrong)">${S.mis.length}</div><div class="qll">${t('bad')}</div></div><div class="qst"><div class="qv">${idx+1}/${items.length}</div><div class="qll">${t('nr')}</div></div></div></div><div class="qpg"><div class="qf" style="width:${(idx/items.length)*100}%"></div></div><div id="map"></div><button class="mbtn hb" onclick="doHint()">💡 ${S.lang==='en'?'Hint':'Podpowiedź'}</button><button class="mbtn sb" onclick="doSkip()">${S.lang==='en'?'Skip →':'Pomiń →'}</button></div>`;initMap(false);}
+function rQuiz(a){let s=S.sel,items=S.qi,idx=S.ci,cur=items[idx];let lb=S.retryMode?(S.lang==='en'?"RETRY":"POPRAW SIĘ"):(S.lang==='en'?"POINT ON MAP":"WSKAŻ NA MAPIE");a.innerHTML=`<div class="qw"><div class="qbar"><button class="qbk" onclick="endQ()">✕ ${t('svEnd')}</button><div class="qc"><div class="ql">${lb}</div><div class="qn">${gn(cur.name)}</div></div><div class="qs"><div class="qtimer" id="qtimer">0s</div><div class="qst"><div class="qv" style="color:var(--correct)">${S.sc}</div><div class="qll">${t('ok')}</div></div><div class="qst"><div class="qv" style="color:var(--wrong)">${S.mis.length}</div><div class="qll">${t('bad')}</div></div><div class="qst"><div class="qv">${idx+1}/${items.length}</div><div class="qll">${t('nr')}</div></div></div></div><div class="qpg"><div class="qf" style="width:${(idx/items.length)*100}%"></div></div>${gearHTML()}<div id="map"></div><button class="mbtn hb" onclick="doHint()">💡 ${S.lang==='en'?'Hint':'Podpowiedź'}</button><button class="mbtn sb" onclick="doSkip()">${S.lang==='en'?'Skip →':'Pomiń →'}</button></div>`;initMap(false);}
 
 function rLearn(a){let s=S.sel;a.innerHTML=`<div class="qw"><div class="qbar"><button class="qbk" onclick="S.v='mode';mCl();RR()">← ${t('back')}</button><div class="qc"><div class="ql">${t('learnT')}</div><div class="qn">${catN(s.category)}</div></div><div class="qs"><div class="qst"><div class="qv">${s.items.length}</div><div class="qll">${t('elem')}</div></div></div></div><div id="map"></div></div>`;initMap(true);}
 
@@ -1339,7 +1407,7 @@ function initMap(learn){
   let s=S.sel,v=CV[s.continent]||{c:[20,0],z:2};mCl();
   S.map=L.map("map",{center:v.c,zoom:v.z,zoomControl:false,attributionControl:false});
   L.control.zoom({position:'topright'}).addTo(S.map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:12,minZoom:2}).addTo(S.map);
+  L.tileLayer(gpTileUrl(),{maxZoom:12,minZoom:2}).addTo(S.map);
   if(learn){let pts=[];s.items.forEach(it=>{let c='#d4a843';if(it.shape&&it.shape.length){if(it.type==="polygon")L.polygon(it.shape,{color:c,fillColor:c,fillOpacity:.18,weight:1.5,opacity:.55}).addTo(S.map);else L.polyline(it.shape,{color:c,weight:2.5,opacity:.65}).addTo(S.map);it.shape.forEach(p=>pts.push(p));}L.marker([it.lat,it.lng],{icon:L.divIcon({className:'',html:`<div class="gl ok" style="background:rgba(212,168,67,.82)">${gn(it.name)}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(S.map);L.circleMarker([it.lat,it.lng],{radius:3,color:'#f0c850',fillColor:'#d4a843',fillOpacity:1,weight:1.5}).addTo(S.map);pts.push([it.lat,it.lng]);});if(pts.length>1)S.map.fitBounds(L.latLngBounds(pts),{padding:[50,50]});}
   else{S.map.on("click",e=>mapClick(e.latlng.lat,e.latlng.lng));}
 }
@@ -1528,7 +1596,7 @@ function startSvGame(){
 function rSvGame(a){
   let loc=SV.locs[SV.round];
   let timeTxt=SV.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${SV.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div>${gearHTML()}<div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>`;
 
   SV._startLat=loc.lat;SV._startLng=loc.lng;SV._guessed=false;
   SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
@@ -1548,7 +1616,7 @@ function rSvGame(a){
 
   SV.svPano.addListener('pov_changed',()=>{let h=SV.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
   SV.miniMap=L.map('svmini',{center:[20,0],zoom:1,zoomControl:false,attributionControl:false});
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:18,minZoom:1}).addTo(SV.miniMap);
+  L.tileLayer(gpTileUrl(),{maxZoom:18,minZoom:1}).addTo(SV.miniMap);
   L.control.zoom({position:'topright'}).addTo(SV.miniMap);
 
   SV.guessMarker=null;SV.guessLat=null;SV.guessLng=null;
@@ -1575,6 +1643,8 @@ function rSvGame(a){
   }else{
     SV.roundTimerInterval=setInterval(()=>{let el=document.getElementById('svtimer');if(el){let s=Math.floor((Date.now()-SV.timerStart)/1000);el.textContent=fmtTime(s);}},1000);
   }
+  // Apply game preferences
+  gpApplyCompass();gpApplyMinimap();_gearOpen=false;
 }
 
 function svTimeUp(){
@@ -2384,7 +2454,7 @@ function rMpGame(a){
     timeTxt=`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`;
   }
 
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div>${gearHTML()}<div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>`;
 
   MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
   MP._15sTimer=null;MP._15sStart=null;
@@ -2396,7 +2466,7 @@ function rMpGame(a){
   MP.svPano.addListener('pov_changed',()=>{let h=MP.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
   let miniEl=document.getElementById('svmini');
   MP.miniMap=L.map(miniEl,{attributionControl:false,zoomControl:false}).setView([20,0],1);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(MP.miniMap);
+  L.tileLayer(gpTileUrl(),{maxZoom:18}).addTo(MP.miniMap);
   MP.guessMarker=null;MP.guessLat=null;MP.guessLng=null;
   MP.miniMap.on('click',e=>{
     if(MP._guessed)return;
@@ -2424,6 +2494,7 @@ function rMpGame(a){
     },500);
   }
   mpUpdateScoreboard();
+  gpApplyCompass();gpApplyMinimap();_gearOpen=false;
 }
 
 function mpGoBack(){
