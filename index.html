@@ -245,7 +245,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .how-ic{font-size:24px;flex-shrink:0;margin-top:2px}
 .how-row b{color:var(--text);font-weight:700}
 /* Compass */
-.sv-compass{position:absolute;top:auto;bottom:140px;right:12px;z-index:12;width:44px;height:44px;border-radius:50%;background:rgba(10,10,12,.75);backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out}
+.sv-compass{position:absolute;top:auto;bottom:140px;left:12px;z-index:12;width:44px;height:44px;border-radius:50%;background:rgba(10,10,12,.75);backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out}
 .sv-compass-n{position:absolute;top:2px;font-size:9px;font-weight:800;color:#e05c6c;font-family:var(--mono)}
 .sv-compass-arrow{font-size:14px;color:var(--gold);transition:transform .15s ease-out}
 /* Timer flash */
@@ -1074,7 +1074,7 @@ function rLanding(a){
     auth=`<div class="tbar" style="position:absolute"><div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
-  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.3</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
+  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
 }
 
 function rStreetvox(a){
@@ -1537,12 +1537,32 @@ initAuth().then(async()=>{await loadNickname();if(S.user&&!S._hasNick){S.v='nick
   // Prevent tab switch from resetting timers
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden){
-      // Tab regained focus - restore SV pano position if needed
-      if(S.v==='svgame'&&SV.svPano&&SV._startLat!=null){
-        // Don't reset - position is maintained by Street View API
+      // Tab regained focus — catch up timers
+      // SV solo: check if time ran out while away
+      if(S.v==='svgame'&&SV.timeLimit>0&&SV.timerStart){
+        let elapsed=Math.floor((Date.now()-SV.timerStart)/1000);
+        let left=SV.timeLimit-elapsed;
+        let el=document.getElementById('svtimer');
+        if(el)el.textContent=left>0?left+'s':'0s';
+        if(left<=0){clearInterval(SV.roundTimerInterval);svTimeUp();}
       }
-      if(S.v==='mpgame'&&MP.svPano&&MP._startLat!=null){
-        // Same for MP
+      // SV solo: update elapsed time display (no limit)
+      if(S.v==='svgame'&&!SV.timeLimit&&SV.timerStart){
+        let el=document.getElementById('svtimer');
+        if(el)el.textContent=fmtTime(Math.floor((Date.now()-SV.timerStart)/1000));
+      }
+      // MP: check if time ran out while away
+      if(S.v==='mpgame'&&MP.timerStart){
+        let isRush=MP.rushMode||(MP.lobby&&MP.lobby.mode==='mm');
+        if(!isRush&&MP.timeLimit){
+          let left=MP.timeLimit-Math.floor((Date.now()-MP.timerStart)/1000);
+          if(left<=0&&!MP._guessed){clearInterval(MP.roundTimerInterval);mpTimeUp();}
+        }
+        // MP rush 15s: check if 15s expired while away
+        if(MP._15sStart&&!MP._guessed){
+          let left=15-Math.floor((Date.now()-MP._15sStart)/1000);
+          if(left<=0){clearInterval(MP._15sTimer);MP._15sTimer=null;mpTimeUp();}
+        }
       }
     }
   });
