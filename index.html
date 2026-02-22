@@ -2081,10 +2081,9 @@ function mpSubscribeAsync(lobbyId){
       }
     });
 
-    // Someone guessed → 15s countdown for others (rush mode)
+    // Someone guessed → 15s countdown for ALL (including self via self:true)
     MP.channel.on('broadcast',{event:'player-guessed'},(payload)=>{
-      if(MP._guessed)return;
-      // Ignore own broadcast (self:true enabled)
+      // Ignore own broadcast (we already started our own countdown in mpDoGuess)
       if(payload.payload&&payload.payload.uid===S.user?.id)return;
       let isRush=MP.rushMode||(MP.lobby&&MP.lobby.mode==='mm');
       if(isRush&&!MP._15sTimer)mp15sCountdown();
@@ -2449,8 +2448,7 @@ async function mpDoGuess(){
   if(MP._guessed)return;
   MP._guessed=true;
   clearInterval(MP.roundTimerInterval);
-  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
-  let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  // Don't clear 15s timer — guesser keeps their countdown running too
 
   let loc=MP.locs[MP.round];
   let dist=MP.guessLat!=null?hav(MP.guessLat,MP.guessLng,loc.lat,loc.lng):99999;
@@ -2460,10 +2458,12 @@ async function mpDoGuess(){
 
   await sb.from('sv_players').update({score:MP.score,current_round:MP.round+1,round_results:MP.roundResults}).eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
 
-  // Rush mode: broadcast that I guessed → 15s for others
+  // Rush mode: broadcast that I guessed → 15s for others AND self
   let isRush=MP.rushMode||(MP.lobby.mode==='mm');
   if(isRush&&MP.channel){
     MP.channel.send({type:'broadcast',event:'player-guessed',payload:{uid:S.user.id,nick:S.nickname}});
+    // Start 15s countdown for myself too (I'm the first guesser)
+    if(!MP._15sTimer)mp15sCountdown();
   }
 
   // Show waiting badge
