@@ -2049,7 +2049,7 @@ function mpStopMatchmaking(){
 function mpSubscribeAsync(lobbyId){
   return new Promise((resolve)=>{
     if(MP.channel)MP.channel.unsubscribe();
-    MP.channel=sb.channel('lobby-'+lobbyId);
+    MP.channel=sb.channel('lobby-'+lobbyId,{config:{broadcast:{self:true}}});
 
     // Player join/leave → refresh
     MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
@@ -2073,7 +2073,10 @@ function mpSubscribeAsync(lobbyId){
     // Someone guessed → 15s countdown for others (rush mode)
     MP.channel.on('broadcast',{event:'player-guessed'},(payload)=>{
       if(MP._guessed)return;
-      if(!MP._15sTimer)mp15sCountdown();
+      // Ignore own broadcast (self:true enabled)
+      if(payload.payload&&payload.payload.uid===S.user?.id)return;
+      let isRush=MP.rushMode||(MP.lobby&&MP.lobby.mode==='mm');
+      if(isRush&&!MP._15sTimer)mp15sCountdown();
     });
 
     // Round reveal → show all guesses on map
