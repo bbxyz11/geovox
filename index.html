@@ -288,6 +288,44 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .lang-sw button.la{background:var(--gold-dim);color:var(--gold);border-color:rgba(212,168,67,.3)}
 
 /* StreetVox sub-modes */
+/* StreetVox Hub */
+.sv-hub{min-height:100vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;align-items:center}
+.sv-hub-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sv-hub-bg .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12}
+.sv-hub-bg .o1{width:500px;height:500px;background:var(--gold);top:-15%;left:-10%}
+.sv-hub-bg .o2{width:400px;height:400px;background:#6ec97a;bottom:-10%;right:-10%}
+.sv-hub-bg .o3{width:300px;height:300px;background:#e05c6c;top:40%;left:50%}
+.sv-hub-bg .grd{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 0%,var(--bg) 70%)}
+.sv-hub-inner{position:relative;z-index:1;max-width:520px;width:100%;padding:36px 20px 60px}
+.sv-hub-hero{text-align:center;margin:32px 0 36px}
+.sv-hub-icon{font-size:56px;margin-bottom:8px}
+.sv-hub-logo{font-family:var(--serif);font-size:clamp(36px,8vw,52px);font-weight:700;letter-spacing:-1px;line-height:1.1}
+.sv-hub-sub{color:var(--text2);font-size:14px;margin-top:10px;max-width:360px;margin-left:auto;margin-right:auto;line-height:1.5}
+.sv-hub-cards{display:flex;flex-direction:column;gap:12px}
+.sv-hub-card{display:flex;align-items:center;gap:16px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;text-align:left;transition:all .2s ease;width:100%}
+.sv-hub-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.sv-hub-card.mp-quick{border-color:rgba(212,168,67,.25);background:linear-gradient(135deg,var(--surface) 0%,rgba(212,168,67,.04) 100%)}
+.sv-hub-card.mp-quick:hover{border-color:var(--gold);background:linear-gradient(135deg,var(--surface) 0%,rgba(212,168,67,.08) 100%)}
+.sv-hc-icon{font-size:32px;flex-shrink:0;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(212,168,67,.08)}
+.sv-hc-body{flex:1;min-width:0}
+.sv-hc-title{font-family:var(--body);font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.sv-hc-desc{font-size:12px;color:var(--text2);line-height:1.45}
+.sv-hc-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sv-hc-tag{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(212,168,67,.1);color:var(--gold);font-weight:600}
+.sv-hc-arrow{font-size:20px;color:var(--gold);flex-shrink:0;opacity:.6;transition:opacity .2s}
+.sv-hub-card:hover .sv-hc-arrow{opacity:1}
+/* MP join code section */
+.mp-join-section{margin-top:20px}
+.mp-join-divider{text-align:center;position:relative;margin-bottom:16px}
+.mp-join-divider::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
+.mp-join-divider span{position:relative;background:var(--bg);padding:0 16px;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
+.mp-join-row{display:flex;gap:8px}
+.mp-join-input{flex:1;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;text-align:center}
+.mp-join-input:focus{border-color:var(--gold);outline:none}
+.mp-join-btn{padding:10px 20px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.mp-join-btn:hover{opacity:.85}
+@media(max-width:480px){.sv-hub-card{padding:16px;gap:12px}.sv-hc-icon{width:40px;height:40px;font-size:24px}}
+
 .sv-scr{height:100vh;overflow-y:auto;padding:36px 20px;display:flex;flex-direction:column;align-items:center}
 .sv-in{max-width:480px;width:100%;text-align:center}
 .sv-in h2{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-.5px}
@@ -1065,7 +1103,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.lusr')&&!e.target.c
 function shuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function hav(a,b,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
 
-function RR(){let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,streetvox:rStreetvox,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
+function RR(){let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
 
 const GSVG=`<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
 
@@ -1084,15 +1122,43 @@ function rLanding(a){
 }
 
 function rStreetvox(a){
+  a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>${accountPill()}</div>
+<div class="sv-hub-hero fi">
+<div class="sv-hub-icon">📍</div>
+<div class="sv-hub-logo"><span style="color:var(--text)">Street</span><span style="color:var(--gold)">Vox</span></div>
+<p class="sv-hub-sub">${S.lang==='en'?'Explore Street View panoramas and guess your location':'Eksploruj panoramy Street View i zgadnij swoją lokalizację'}</p>
+</div>
+<div class="sv-hub-cards">
+<button class="sv-hub-card fi d2" onclick="S.v='svsolo';RR()">
+<div class="sv-hc-icon">🎯</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">${S.lang==='en'?'Singleplayer':'Singleplayer'}</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Play solo — choose mode, rounds, and time limit':'Graj sam — wybierz tryb, rundy i limit czasu'}</div>
+</div>
+<div class="sv-hc-arrow">→</div>
+</button>
+<button class="sv-hub-card fi d3" onclick="if(!S.user){loginGoogle();return;}S.v='mplobby';loadFriends().then(()=>RR())">
+<div class="sv-hc-icon">👥</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">Multiplayer</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Quick 1v1 match or create a private room with friends':'Szybki mecz 1v1 lub prywatny pokój ze znajomymi'}</div>
+</div>
+<div class="sv-hc-arrow">→</div>
+</button>
+</div>
+</div></div>`;
+}
+
+function rSvSolo(a){
   let svModeNames={all:{n:t('svAll'),d:t('svAllD')},capitals:{n:t('svCap'),d:t('svCapD')},cities:{n:t('svCity'),d:t('svCityD')}};
   let modeCards=SV_MODES.map(m=>`<button class="mcard fi d3 ${SV.mode===m.id?'sv-active':''}" onclick="SV.mode='${m.id}';RR()" style="text-align:left${SV.mode===m.id?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${m.icon}</span><div><div class="ti">${svModeNames[m.id].n}</div><div class="ds">${svModeNames[m.id].d}</div></div></button>`).join('');
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${SV.timeLimit===v?' sv-sel':''}" onclick="SV.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
-  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">📍 ${t('svSolo')}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
+  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🎯 ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" id="svRounds" min="1" max="20" value="${SV.rounds}" oninput="SV.rounds=+this.value;document.getElementById('svRval').textContent=this.value"><span class="sv-rval" id="svRval">${SV.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
 <button class="sv-start fi d4" onclick="startSvGame()">${t('svStart')}</button>
-<button class="mcard fi d4" style="margin-top:8px" onclick="if(!S.user){loginGoogle();return;}S.v='mplobby';loadFriends().then(()=>RR())"><span class="ic">👥</span><div><div class="ti">${t('svMP')}</div><div class="ds">${t('svMPD')}</div><div class="mtag on" style="margin-top:10px">${S.user?'→':t('login')}</div></div></button>
 </div></div>`;
 }
 
@@ -2018,14 +2084,40 @@ async function mpQuickInvite(uid,nick){
 function rMpLobby(a){
   if(!S.user){S.v='landing';RR();return;}
 
-  a.innerHTML=`<div class="mp-scr"><div class="mp-in"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>
-<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">👥 ${t('mpTitle')}</div>
-<div class="mp-cards">
-<button class="mp-card fi d2" onclick="mpStartMatchmaking()"><span class="ic">🎲</span><div><div class="ti">${t('mpRandom')} · 1v1</div><div class="ds">${S.lang==='en'?'Instant match — first to guess triggers 15s for opponent':'Natychmiastowe dopasowanie — kto zgadnie pierwszy, uruchamia 15s'}</div></div></button>
-<button class="mp-card fi d2" style="opacity:.45;cursor:default"><span class="ic">👥</span><div><div class="ti">2v2</div><div class="ds">${t('soon')}</div></div></button>
+  let joinCode=`<div class="mp-join-section fi d4">
+<div class="mp-join-divider"><span>${S.lang==='en'?'or join by code':'lub dołącz kodem'}</span></div>
+<div class="mp-join-row"><input id="mpJoinCode" class="mp-join-input" placeholder="${S.lang==='en'?'Enter room code':'Wpisz kod pokoju'}" maxlength="8"><button class="mp-join-btn" onclick="let c=document.getElementById('mpJoinCode').value.trim();if(c)mpJoinLobby(c)">${S.lang==='en'?'Join':'Dołącz'}</button></div>
+</div>`;
+
+  a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div>
+<div class="sv-hub-hero fi" style="padding-bottom:16px">
+<div class="sv-hub-icon">👥</div>
+<div class="sv-hub-logo"><span style="color:var(--text)">Multi</span><span style="color:var(--gold)">player</span></div>
+<p class="sv-hub-sub">${S.lang==='en'?'Compete with other players in real time':'Rywalizuj z innymi graczami w czasie rzeczywistym'}</p>
 </div>
-<button class="mp-card fi d3" onclick="S.v='mpcreate';RR()"><span class="ic">🏠</span><div><div class="ti">${t('mpCreate')}</div><div class="ds">${S.lang==='en'?'Create a private room and invite friends':'Stwórz prywatny pokój i zaproś znajomych'}</div></div></button>
-<button class="bk fi d4" onclick="S._frReturn='mplobby';loadFriends().then(()=>{S.v='friends';RR();})" style="margin-top:12px">⚙️ ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
+<div class="sv-hub-cards">
+<button class="sv-hub-card mp-quick fi d2" onclick="mpStartMatchmaking()">
+<div class="sv-hc-icon">⚡</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">${S.lang==='en'?'Quick match · 1v1':'Szybki mecz · 1v1'}</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Instant matchmaking — 5 rounds, rush mode enabled. First to guess triggers 15s for opponent':'Automatyczne dopasowanie — 5 rund, tryb rush. Kto zgadnie pierwszy, uruchamia 15s'}</div>
+<div class="sv-hc-tags"><span class="sv-hc-tag">5 ${S.lang==='en'?'rounds':'rund'}</span><span class="sv-hc-tag">${S.lang==='en'?'Rush 15s':'Rush 15s'}</span><span class="sv-hc-tag">${S.lang==='en'?'Random':'Losowy'}</span></div>
+</div>
+<div class="sv-hc-arrow">⚔️</div>
+</button>
+<button class="sv-hub-card fi d3" onclick="S.v='mpcreate';RR()">
+<div class="sv-hc-icon">🏠</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">${S.lang==='en'?'Private room':'Prywatny pokój'}</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Create a custom room — choose mode, rounds, time, and invite friends':'Stwórz pokój — wybierz tryb, rundy, czas i zaproś znajomych'}</div>
+<div class="sv-hc-tags"><span class="sv-hc-tag">${S.lang==='en'?'Custom settings':'Własne ustawienia'}</span><span class="sv-hc-tag">${S.lang==='en'?'2-8 players':'2-8 graczy'}</span></div>
+</div>
+<div class="sv-hc-arrow">→</div>
+</button>
+</div>
+${joinCode}
+<button class="bk fi d5" onclick="S._frReturn='mplobby';loadFriends().then(()=>{S.v='friends';RR();})" style="margin-top:8px">👥 ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
 </div></div>`;
 }
 
