@@ -921,6 +921,8 @@ const SETS = [
 ]}
 ];
 
+const CONT_EN={"Europa":"Europe","Azja":"Asia","Afryka":"Africa","Ameryka Północna":"North America","Ameryka Południowa":"South America","Oceania":"Oceania","Świat":"World"};
+
 // Combined sets - generated dynamically
 const CATEGORIES_MAP={};
 const CONTINENTS_LIST=["Europa","Azja","Afryka","Ameryka Północna","Ameryka Południowa","Oceania"];
@@ -976,7 +978,6 @@ mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Create room",mpJoin:"Join room",mpR
 
 function t(k){return S.lang==='en'?UI_EN[k]||UI_PL[k]||k:UI_PL[k]||k;}
 
-const CONT_EN={"Europa":"Europe","Azja":"Asia","Afryka":"Africa","Ameryka Północna":"North America","Ameryka Południowa":"South America","Oceania":"Oceania","Świat":"World"};
 const CAT_EN={"Morza i zatoki":"Seas and bays","Góry":"Mountains","Niziny":"Lowlands","Wyżyny":"Highlands","Rzeki":"Rivers","Jeziora":"Lakes","Wyspy":"Islands","Półwyspy":"Peninsulas","Cieśniny":"Straits","Pustynie":"Deserts","Kanały":"Canals"};
 function contN(pl){return S.lang==='en'?(CONT_EN[pl]||pl):pl;}
 function catN(pl){return S.lang==='en'?(CAT_EN[pl]||pl):pl;}
