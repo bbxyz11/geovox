@@ -2097,6 +2097,18 @@ function mpSubscribeAsync(lobbyId){
       if(MP.isHost&&_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
     });
 
+    // Rematch → host restarted the room, go back to waiting
+    MP.channel.on('broadcast',{event:'rematch'},()=>{
+      if(MP.isHost)return; // host already handled it
+      MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
+      MP._guessed=false;MP._autoStarting=false;
+      if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+      if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+      MP.svPano=null;_nextVotes.clear();
+      if(MP.lobby)MP.lobby.status='waiting';
+      mpRefreshPlayers().then(()=>{S.v='mpwait';RR();});
+    });
+
     MP.channel.subscribe((status)=>{
       if(status==='SUBSCRIBED')resolve();
     });
@@ -2587,17 +2599,43 @@ function rMpResults(a){
     }).join('');
     roundRows+=`<div class="mpr-rnd"><div class="mpr-rnd-title">${t('mpRound')} ${r+1} — ${loc.name}</div>${rows}</div>`;
   }
-  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();S.v='streetvox';RR()">${t('svBk')}</button><button class="rb-f" onclick="mpCleanup();S.v='mplobby';RR()">${t('again')}</button></div></div></div>`;
+  let isPrivate=MP.lobby&&MP.lobby.mode!=='mm';
+  let againBtn=isPrivate
+    ?(MP.isHost
+      ?`<button class="rb-f" onclick="mpRematch()">${S.lang==='en'?'🔄 Rematch':'🔄 Zagraj ponownie'}</button>`
+      :`<button class="rb-f" id="rematchWait" disabled style="opacity:.6">${S.lang==='en'?'Waiting for host...':'Czekam na hosta...'}</button>`)
+    :`<button class="rb-f" onclick="mpCleanup();S.v='mplobby';RR()">${t('again')}</button>`;
+  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();S.v='streetvox';RR()">${t('svBk')}</button>${againBtn}</div></div></div>`;
 }
 
 function mpCleanup(){
   if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
-  MP.lobby=null;MP.players=[];MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];
+  MP.lobby=null;MP.players=[];MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
   clearInterval(MP.roundTimerInterval);
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
   MP.svPano=null;MP._guessed=false;MP._searching=false;MP._autoStarting=false;
   mmState='idle';_nextVotes.clear();
+}
+
+async function mpRematch(){
+  if(!MP.isHost||!MP.lobby)return;
+  // Reset lobby to waiting
+  await sb.from('sv_lobbies').update({status:'waiting',locs:null,started_at:null}).eq('id',MP.lobby.id);
+  // Reset all player scores
+  await sb.from('sv_players').update({score:0,current_round:0,round_results:[]}).eq('lobby_id',MP.lobby.id);
+  // Reset local state
+  MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
+  MP._guessed=false;MP._autoStarting=false;
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+  MP.svPano=null;_nextVotes.clear();
+  // Broadcast rematch to all players
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'rematch',payload:{}});
+  // Refresh and go to waiting room
+  await mpRefreshPlayers();
+  MP.lobby.status='waiting';
+  S.v='mpwait';RR();
 }
 
 // Realtime Presence — online counter
