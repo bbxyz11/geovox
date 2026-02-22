@@ -1074,7 +1074,7 @@ function rLanding(a){
     auth=`<div class="tbar" style="position:absolute"><div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
-  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.4 TEST</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
+  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
 }
 
 function rStreetvox(a){
@@ -1271,7 +1271,7 @@ const SV_MODES=[
   {id:"cities",name:"Znane miasta",icon:"🏙️",desc:"Najbardziej rozpoznawalne miasta świata"}
 ];
 
-let SV={round:0,rounds:5,score:0,guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,locs:[],roundResults:[],timerStart:null,timerInterval:null,timeLimit:0,mode:"all",roundTimerInterval:null,roundTimeLeft:0};
+let SV={round:0,rounds:5,score:0,guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,locs:[],roundResults:[],timerStart:null,timerInterval:null,timeLimit:0,mode:"all",roundTimerInterval:null,roundTimeLeft:0,_guessed:false};
 
 function svShuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 
@@ -1363,7 +1363,7 @@ function rSvGame(a){
   let timeTxt=SV.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${SV.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
   a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>`;
 
-  SV._startLat=loc.lat;SV._startLng=loc.lng;
+  SV._startLat=loc.lat;SV._startLng=loc.lng;SV._guessed=false;
   SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
     position:{lat:loc.lat,lng:loc.lng},
     pov:{heading:Math.random()*360,pitch:0},
@@ -1411,6 +1411,7 @@ function rSvGame(a){
 }
 
 function svTimeUp(){
+  if(SV._guessed)return;
   // Auto-submit with 0 points if no guess, or submit current guess
   if(SV.guessLat!==null){svDoGuess();}
   else{
@@ -1430,7 +1431,8 @@ function svGoBack(){
 }
 
 function svDoGuess(){
-  if(SV.guessLat===null)return;
+  if(SV.guessLat===null||SV._guessed)return;
+  SV._guessed=true;
   clearInterval(SV.roundTimerInterval);
   document.getElementById('svguess').disabled=true;
   let loc=SV.locs[SV.round];
@@ -1763,54 +1765,8 @@ async function mpLeaveLobby(){
 // REALTIME SUBSCRIBE
 // ══════════════════════════════════════════
 function mpSubscribe(lobbyId){
-  if(MP.channel)MP.channel.unsubscribe();
-  MP.channel=sb.channel('lobby-'+lobbyId);
-
-  // Player join/leave → refresh
-  MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
-
-  // Lobby status changes
-  MP.channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'sv_lobbies',filter:`id=eq.${lobbyId}`},async(payload)=>{
-    MP.lobby=payload.new;
-    if(payload.new.status==='playing'&&(S.v==='mpwait'||S.v==='mpsearch')){
-      MP.locs=payload.new.locs||[];
-      MP.round=0;MP.score=0;MP.roundResults=[];MP._guessed=false;
-      MP._revealSent=false;MP._revealShown=false;
-      // Restore rush mode: always on for matchmaking, or from checkbox in private rooms
-      if(payload.new.mode==='mm')MP.rushMode=true;
-      mpStopMatchmaking();
-      S.v='mpcountdown';RR();
-    }
-    if(payload.new.status==='finished'&&S.v==='mpgame'){
-      await mpRefreshPlayers();S.v='mpresults';RR();
-    }
-  });
-
-  // Someone guessed → 15s countdown for others (rush mode)
-  MP.channel.on('broadcast',{event:'player-guessed'},(payload)=>{
-    if(MP._guessed)return;
-    if(!MP._15sTimer)mp15sCountdown();
-  });
-
-  // Round reveal → show all guesses on map
-  MP.channel.on('broadcast',{event:'round-reveal'},(payload)=>{
-    let d=payload.payload;
-    if(d&&d.guesses)mpShowRoundReveal(d.guesses,d.round);
-  });
-
-  // Next round → advance for non-host
-  MP.channel.on('broadcast',{event:'next-round'},(payload)=>{
-    if(!MP.isHost){MP.round=payload.payload.round-1;_nextVotes.clear();mpAdvanceRound();}
-  });
-
-  // Vote next → count votes, host triggers advance at majority
-  MP.channel.on('broadcast',{event:'vote-next'},(payload)=>{
-    _nextVotes.add(payload.payload.uid);
-    let needed=Math.ceil(MP.players.length/2);
-    if(MP.isHost&&_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
-  });
-
-  MP.channel.subscribe();
+  // Fire-and-forget wrapper for non-matchmaking uses
+  mpSubscribeAsync(lobbyId);
   mpRefreshPlayers();
 }
 
@@ -1855,11 +1811,13 @@ async function mpStartGame(){
 }
 
 // ══════════════════════════════════════════
-// MATCHMAKING (1v1)
+// MATCHMAKING (1v1) — with reliability fixes
 // ══════════════════════════════════════════
 function mpStartMatchmaking(){
   if(!S.user)return;
-  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=false;
+  // Clean up any old stale lobbies this user created
+  sb.from('sv_lobbies').delete().eq('host_id',S.user.id).eq('status','waiting').eq('mode','mm').then(()=>{});
+  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=false;MP.lobby=null;
   S.v='mpsearch';RR();
   MP._searchInterval=setInterval(()=>{
     mmTime++;
@@ -1870,8 +1828,9 @@ function mpStartMatchmaking(){
 
 async function mpDoMatchmaking(){
   if(mmState!=='searching')return;
-  // Look for waiting mm lobbies by OTHER players
-  const{data:lobbies}=await sb.from('sv_lobbies').select('id,host_id').eq('status','waiting').eq('mode','mm').order('created_at',{ascending:true}).limit(10);
+  // Look for waiting mm lobbies by OTHER players, created in last 5 min
+  let cutoff=new Date(Date.now()-5*60*1000).toISOString();
+  const{data:lobbies}=await sb.from('sv_lobbies').select('id,host_id,created_at').eq('status','waiting').eq('mode','mm').gte('created_at',cutoff).order('created_at',{ascending:true}).limit(10);
   if(lobbies){
     for(let lb of lobbies){
       if(lb.host_id===S.user.id)continue;
@@ -1883,8 +1842,9 @@ async function mpDoMatchmaking(){
         if(!lobby)continue;
         MP.lobby=lobby;MP.isHost=false;MP.rushMode=true;
         MP.mode='mm';MP.rounds=5;MP.timeLimit=0;
+        // Subscribe FIRST, then insert player (so host's realtime catches it)
+        await mpSubscribeAsync(lobby.id);
         await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
-        mpSubscribe(lobby.id);
         mmState='found';
         // Refresh to get both players
         setTimeout(async()=>{await mpRefreshPlayers();RR();},600);
@@ -1896,14 +1856,89 @@ async function mpDoMatchmaking(){
   if(!MP.lobby){
     await mpCreateLobby({mode:'mm',rounds:5,timeLimit:0});
     MP.rushMode=true;
+    // Start host fallback polling: check if someone joined my lobby
+    mpStartHostPolling();
   }
   if(mmState==='searching')setTimeout(mpDoMatchmaking,2500);
+}
+
+// Host fallback: poll sv_players count every 3s in case realtime misses the INSERT
+let _hostPollInterval=null;
+function mpStartHostPolling(){
+  if(_hostPollInterval)clearInterval(_hostPollInterval);
+  _hostPollInterval=setInterval(async()=>{
+    if(!MP.lobby||!MP.isHost||mmState!=='searching'){clearInterval(_hostPollInterval);_hostPollInterval=null;return;}
+    const{data}=await sb.from('sv_players').select('id').eq('lobby_id',MP.lobby.id);
+    if(data&&data.length>=2){
+      clearInterval(_hostPollInterval);_hostPollInterval=null;
+      await mpRefreshPlayers();
+      if(MP.players.length>=2)mpCheckAutoStart();
+    }
+  },3000);
 }
 
 function mpStopMatchmaking(){
   mmState='idle';mmTime=0;
   clearInterval(MP._searchInterval);
+  if(_hostPollInterval){clearInterval(_hostPollInterval);_hostPollInterval=null;}
   MP._searching=false;
+}
+
+// Subscribe and wait for SUBSCRIBED status before continuing
+function mpSubscribeAsync(lobbyId){
+  return new Promise((resolve)=>{
+    if(MP.channel)MP.channel.unsubscribe();
+    MP.channel=sb.channel('lobby-'+lobbyId);
+
+    // Player join/leave → refresh
+    MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
+
+    // Lobby status changes
+    MP.channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'sv_lobbies',filter:`id=eq.${lobbyId}`},async(payload)=>{
+      MP.lobby=payload.new;
+      if(payload.new.status==='playing'&&(S.v==='mpwait'||S.v==='mpsearch')){
+        MP.locs=payload.new.locs||[];
+        MP.round=0;MP.score=0;MP.roundResults=[];MP._guessed=false;
+        MP._revealSent=false;MP._revealShown=false;
+        if(payload.new.mode==='mm')MP.rushMode=true;
+        mpStopMatchmaking();
+        S.v='mpcountdown';RR();
+      }
+      if(payload.new.status==='finished'&&S.v==='mpgame'){
+        await mpRefreshPlayers();S.v='mpresults';RR();
+      }
+    });
+
+    // Someone guessed → 15s countdown for others (rush mode)
+    MP.channel.on('broadcast',{event:'player-guessed'},(payload)=>{
+      if(MP._guessed)return;
+      if(!MP._15sTimer)mp15sCountdown();
+    });
+
+    // Round reveal → show all guesses on map
+    MP.channel.on('broadcast',{event:'round-reveal'},(payload)=>{
+      let d=payload.payload;
+      if(d&&d.guesses)mpShowRoundReveal(d.guesses,d.round);
+    });
+
+    // Next round → advance for non-host
+    MP.channel.on('broadcast',{event:'next-round'},(payload)=>{
+      if(!MP.isHost){MP.round=payload.payload.round-1;_nextVotes.clear();mpAdvanceRound();}
+    });
+
+    // Vote next → count votes, host triggers advance at majority
+    MP.channel.on('broadcast',{event:'vote-next'},(payload)=>{
+      _nextVotes.add(payload.payload.uid);
+      let needed=Math.ceil(MP.players.length/2);
+      if(MP.isHost&&_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
+    });
+
+    MP.channel.subscribe((status)=>{
+      if(status==='SUBSCRIBED')resolve();
+    });
+    // Timeout fallback — resolve after 3s even if no SUBSCRIBED
+    setTimeout(resolve,3000);
+  });
 }
 
 // Host: auto-start when 2nd player joins mm lobby
@@ -1913,6 +1948,7 @@ async function mpCheckAutoStart(){
   if(MP._autoStarting)return;
   MP._autoStarting=true;
   clearInterval(MP._searchInterval);
+  if(_hostPollInterval){clearInterval(_hostPollInterval);_hostPollInterval=null;}
   mmState='found';
   if(S.v==='mpsearch')RR();
   // Show found screen 2.5s, then auto-start game
