@@ -261,7 +261,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .mp-wait-badge.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* Countdown screen 3-2-1 */
-.mpc-scr{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:var(--bg)}
+.mpc-scr{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;background:var(--bg);padding:20px}
+.mpc-cards{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;max-width:700px}
+.mpc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;min-width:180px;text-align:center;transition:all .3s}
+.mpc-card.mpc-me{border-color:rgba(212,168,67,.4);box-shadow:0 0 20px rgba(212,168,67,.08)}
+.mpc-nick{font-size:clamp(16px,3.5vw,22px);font-weight:800;color:var(--text);font-family:var(--body);margin-bottom:12px}
+.mpc-me .mpc-nick{color:var(--gold)}
+.mpc-stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mpc-stat{display:flex;flex-direction:column;align-items:center;padding:6px 4px;background:rgba(255,255,255,.02);border-radius:6px}
+.mpc-sv{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--gold)}
+.mpc-sl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.mpc-vs-big{font-family:var(--mono);font-size:clamp(14px,3vw,20px);font-weight:900;color:var(--text2);letter-spacing:3px}
+@media(max-width:480px){.mpc-cards{flex-direction:column}.mpc-card{width:100%;max-width:260px}}
 .mpc-players{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
 .mpc-name{font-size:clamp(18px,4vw,28px);font-weight:800;color:var(--text);font-family:var(--body)}
 .mpc-name.you{color:var(--gold)}
@@ -1161,7 +1172,7 @@ function rLanding(a){
     auth=`<div class="tbar" style="position:absolute"><div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
-  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.1</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
+  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.2</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
 }
 
 function rStreetvox(a){
@@ -2312,13 +2323,35 @@ ${friendsData.accepted.length?`<div style="font-family:var(--mono);font-size:10p
 // COUNTDOWN SCREEN (3-2-1-START)
 // ══════════════════════════════════════════
 function rMpCountdown(a){
-  let playerNames=MP.players.map(p=>{
+  // Build player cards with placeholder stats
+  let playerCards=MP.players.map(p=>{
     let isMe=p.user_id===S.user?.id;
-    return `<span class="mpc-name${isMe?' you':''}">${p.nickname||'?'}</span>`;
+    return `<div class="mpc-card${isMe?' mpc-me':''}" id="mpc-${p.user_id}">
+<div class="mpc-nick">${p.nickname||'?'}</div>
+<div class="mpc-stats-row" id="mpcStats-${p.user_id}"><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'games':'gier'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'avg':'średnia'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'best':'najlepszy'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'wins':'wygrane'}</span></div></div>
+</div>`;
   });
-  let vs=playerNames.join('<span class="mpc-vs">VS</span>');
-  a.innerHTML=`<div class="mpc-scr"><div class="mpc-players fi">${vs}</div><div class="mpc-num" id="mpcNum">3</div></div>`;
-  let nums=['3','2','1','START!'];
+  let sep=MP.players.length===2?'<div class="mpc-vs-big">VS</div>':'<div class="mpc-vs-big">⚔️</div>';
+  let cards=playerCards.join(sep);
+
+  a.innerHTML=`<div class="mpc-scr"><div class="mpc-cards fi">${cards}</div><div class="mpc-num" id="mpcNum">3</div></div>`;
+
+  // Fetch stats for all players asynchronously
+  MP.players.forEach(async(p)=>{
+    try{
+      const{data}=await sb.from('sv_results').select('score,max_score,is_win,game_type').eq('user_id',p.user_id);
+      let el=document.getElementById('mpcStats-'+p.user_id);
+      if(!el||!data)return;
+      let games=data.length;
+      let avg=games?Math.round(data.reduce((a,r)=>a+(r.score||0),0)/games):0;
+      let best=games?Math.max(...data.map(r=>r.score||0)):0;
+      let wins=data.filter(r=>r.is_win).length;
+      el.innerHTML=`<div class="mpc-stat"><span class="mpc-sv">${games}</span><span class="mpc-sl">${S.lang==='en'?'games':'gier'}</span></div><div class="mpc-stat"><span class="mpc-sv">${avg}</span><span class="mpc-sl">${S.lang==='en'?'avg':'średnia'}</span></div><div class="mpc-stat"><span class="mpc-sv">${best}</span><span class="mpc-sl">${S.lang==='en'?'best':'najlepszy'}</span></div><div class="mpc-stat"><span class="mpc-sv">${wins}</span><span class="mpc-sl">${S.lang==='en'?'wins':'wygrane'}</span></div>`;
+    }catch(e){}
+  });
+
+  // Countdown animation
+  let nums=['5','4','3','2','1','START!'];
   let i=0;
   let iv=setInterval(()=>{
     i++;
@@ -2604,8 +2637,8 @@ function rMpResults(a){
     ?(MP.isHost
       ?`<button class="rb-f" onclick="mpRematch()">${S.lang==='en'?'🔄 Rematch':'🔄 Zagraj ponownie'}</button>`
       :`<button class="rb-f" id="rematchWait" disabled style="opacity:.6">${S.lang==='en'?'Waiting for host...':'Czekam na hosta...'}</button>`)
-    :`<button class="rb-f" onclick="mpCleanup();S.v='mplobby';RR()">${t('again')}</button>`;
-  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();S.v='streetvox';RR()">${t('svBk')}</button>${againBtn}</div></div></div>`;
+    :'';
+  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();S.v='streetvox';RR()">${t('svBk')}</button>${isPrivate?'':'<button class="rb-f" onclick="mpCleanup();mpStartMatchmaking()">'+( S.lang==='en'?'⚡ New match':'⚡ Nowy mecz')+'</button>'}${againBtn}</div></div></div>`;
 }
 
 function mpCleanup(){
