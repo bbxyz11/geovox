@@ -2708,11 +2708,6 @@ async function mpQuickInvite(uid,nick){
 function rMpLobby(a){
   if(!S.user){S.v='landing';RR();return;}
 
-  let joinCode=`<div class="mp-join-section fi d4">
-<div class="mp-join-divider"><span>${S.lang==='en'?'or join by code':'lub dołącz kodem'}</span></div>
-<div class="mp-join-row"><input id="mpJoinCode" class="mp-join-input" placeholder="${S.lang==='en'?'Enter room code':'Wpisz kod pokoju'}" maxlength="8"><button class="mp-join-btn" onclick="let c=document.getElementById('mpJoinCode').value.trim();if(c)mpJoinLobby(c)">${S.lang==='en'?'Join':'Dołącz'}</button></div>
-</div>`;
-
   a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div>
 <div class="sv-hub-hero fi" style="padding-bottom:16px">
@@ -2740,7 +2735,6 @@ function rMpLobby(a){
 <div class="sv-hc-arrow">→</div>
 </button>
 </div>
-${joinCode}
 <button class="bk fi d5" onclick="S._frReturn='mplobby';loadFriends().then(()=>{S.v='friends';RR();})" style="margin-top:8px">👥 ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
 </div></div>`;
 }
