@@ -1891,22 +1891,34 @@ function rSvGame(a){
   a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
 
   SV._startLat=loc.lat;SV._startLng=loc.lng;SV._guessed=false;
-  SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
-    position:{lat:loc.lat,lng:loc.lng},
-    pov:{heading:Math.random()*360,pitch:0},
-    zoom:0,
-    disableDefaultUI:true,
-    showRoadLabels:false,
-    linksControl:true,
-    panControl:true,
-    zoomControl:true,
-    addressControl:false,
-    fullscreenControl:false,
-    motionTracking:false,
-    motionTrackingControl:false
-  });
 
-  SV.svPano.addListener('pov_changed',()=>{let h=SV.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+  // Find nearest actual panorama to avoid black screens
+  let svService=new google.maps.StreetViewService();
+  svService.getPanorama({location:{lat:loc.lat,lng:loc.lng},radius:5000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR},
+  (data,status)=>{
+    let panoOpts={
+      pov:{heading:Math.random()*360,pitch:0},
+      zoom:0,
+      disableDefaultUI:true,
+      showRoadLabels:false,
+      linksControl:true,
+      panControl:true,
+      zoomControl:true,
+      addressControl:false,
+      fullscreenControl:false,
+      motionTracking:false,
+      motionTrackingControl:false
+    };
+    if(status===google.maps.StreetViewStatus.OK){
+      panoOpts.position=data.location.latLng;
+    }else{
+      panoOpts.position={lat:loc.lat,lng:loc.lng};
+    }
+    SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),panoOpts);
+
+    SV.svPano.addListener('pov_changed',()=>{let h=SV.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+  }); // end svService.getPanorama callback
+
   SV.miniMap=L.map('svmini',{center:[20,0],zoom:1,zoomControl:false,attributionControl:false});
   L.tileLayer(gpTileUrl(),{maxZoom:18,minZoom:1}).addTo(SV.miniMap);
   L.control.zoom({position:'topright'}).addTo(SV.miniMap);
@@ -2886,12 +2898,18 @@ function rMpGame(a){
 
   MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
   MP._15sTimer=null;MP._15sStart=null;
-  MP.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
-    position:{lat:loc.lat,lng:loc.lng},pov:{heading:Math.random()*360,pitch:0},zoom:0,
-    disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
-  });
 
-  MP.svPano.addListener('pov_changed',()=>{let h=MP.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+  // Find nearest actual panorama
+  let svService2=new google.maps.StreetViewService();
+  svService2.getPanorama({location:{lat:loc.lat,lng:loc.lng},radius:5000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR},
+  (data,status)=>{
+    let pos=status===google.maps.StreetViewStatus.OK?data.location.latLng:{lat:loc.lat,lng:loc.lng};
+    MP.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
+      position:pos,pov:{heading:Math.random()*360,pitch:0},zoom:0,
+      disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
+    });
+    MP.svPano.addListener('pov_changed',()=>{let h=MP.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+  });
   let miniEl=document.getElementById('svmini');
   MP.miniMap=L.map(miniEl,{attributionControl:false,zoomControl:false}).setView([20,0],1);
   L.tileLayer(gpTileUrl(),{maxZoom:18}).addTo(MP.miniMap);
