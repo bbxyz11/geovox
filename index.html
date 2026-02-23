@@ -185,6 +185,24 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .cookie-accept:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(212,168,67,.3)}
 .cookie-reject{padding:8px 20px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .2s}
 .cookie-reject:hover{border-color:var(--text2);color:var(--text)}
+/* What's New banner */
+.wnew-trigger{position:fixed;top:50%;right:0;z-index:200;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:mixed;padding:12px 8px;background:var(--gold);color:var(--bg);font-size:11px;font-weight:700;font-family:var(--body);cursor:pointer;border-radius:var(--radius-sm) 0 0 var(--radius-sm);letter-spacing:.5px;transition:all .25s var(--ease);box-shadow:-2px 0 16px rgba(212,168,67,.2)}
+.wnew-trigger:hover{padding-right:12px;box-shadow:-4px 0 24px rgba(212,168,67,.3)}
+.wnew-panel{position:fixed;top:0;right:-400px;bottom:0;width:380px;max-width:90vw;z-index:300;background:var(--surface-solid);border-left:1px solid var(--border);box-shadow:-8px 0 40px rgba(0,0,0,.4);transition:right .35s var(--ease);overflow-y:auto;padding:28px 24px}
+.wnew-panel.open{right:0}
+.wnew-overlay{position:fixed;inset:0;z-index:299;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:all .3s}
+.wnew-overlay.open{opacity:1;visibility:visible}
+.wnew-ver{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.wnew-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--text);margin-bottom:16px}
+.wnew-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;padding:4px 8px;transition:color .2s}
+.wnew-close:hover{color:var(--text)}
+.wnew-item{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.wnew-item:last-child{border-bottom:none}
+.wnew-item-tag{display:inline-block;font-size:9px;font-family:var(--mono);padding:3px 8px;border-radius:12px;font-weight:600;letter-spacing:.5px;margin-bottom:6px}
+.wnew-tag-new{background:rgba(110,201,122,.15);color:#6ec97a}
+.wnew-tag-fix{background:rgba(224,92,108,.15);color:#e05c6c}
+.wnew-tag-change{background:rgba(212,168,67,.15);color:var(--gold)}
+.wnew-item-text{font-size:13px;color:var(--text2);line-height:1.55}
 /* Demo showcases */
 .demo-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px}
 .demo-block{margin-bottom:48px}
@@ -1357,15 +1375,20 @@ function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLa
 const GSVG=`<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
 
 function setLang(l){S.lang=l;RR();}
+function requireLogin(){
+  if(S.user)return true;
+  _authMode='register';S.v='auth';RR();
+  return false;
+}
 function rLanding(a){
   let pl=S.lang!=='en';
   let authBtn='';
   if(!S.user){
     authBtn=`<div class="tbar"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog-styled" onclick="_authMode='register';S.v='auth';RR()">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div></div>`;
   }else{
-    let av=S.user.user_metadata?.avatar_url||'',nm=S.user.user_metadata?.full_name||S.user.email||'User';
-    let first=nm.split(' ')[0];
-    authBtn=`<div class="tbar" style="position:absolute"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+    let av=S.user.user_metadata?.avatar_url||'';
+    let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
+    authBtn=`<div class="tbar" style="position:absolute"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
   a.innerHTML=`<div class="landing">
@@ -1379,8 +1402,8 @@ function rLanding(a){
 <p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
 </div>
 <div class="lmodes">
-<div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div>
-<div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
+<div class="lmc fi d3" onclick="if(requireLogin()){S.v='home';RR()}"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div>
+<div class="lmc fi d4" onclick="if(requireLogin()){S.v='streetvox';RR()}"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
 <div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div>
 </div>
 
@@ -1399,7 +1422,7 @@ function rLanding(a){
 <div class="demo-block" id="secMaps">
 <div class="demo-header">
 <h3>🌍 ${pl?'Mapy <span>fizyczne</span>':'Physical <span>Maps</span>'}</h3>
-<button class="demo-play" onclick="S.v='home';RR()">▶ ${pl?'Zagraj':'Play'}</button>
+<button class="demo-play" onclick="if(requireLogin()){S.v='home';RR()}">▶ ${pl?'Zagraj':'Play'}</button>
 </div>
 <div class="demo-desc">${pl?'Wskazuj elementy geograficzne na interaktywnej mapie świata. Im bliżej klikniesz, tym więcej punktów. Gotowe zestawy podzielone na kontynenty — morza, góry, rzeki, wyspy, pustynie i jeziora.':'Point to geographic features on an interactive world map. The closer you click, the more points. Ready-made sets divided by continents — seas, mountains, rivers, islands, deserts and lakes.'}</div>
 <div class="demo-window">
@@ -1418,7 +1441,7 @@ function rLanding(a){
 <div class="demo-block" id="secSV">
 <div class="demo-header">
 <h3>📍 Street<span>Vox</span></h3>
-<button class="demo-play" onclick="S.v='streetvox';RR()">▶ ${pl?'Zagraj':'Play'}</button>
+<button class="demo-play" onclick="if(requireLogin()){S.v='streetvox';RR()}">▶ ${pl?'Zagraj':'Play'}</button>
 </div>
 <div class="demo-desc">${pl?'Zostań wrzucony w losowe miejsce na świecie i zgadnij gdzie jesteś. Ponad 312 lokalizacji z 6 kontynentów. Graj solo lub w multiplayer — kto zgadnie pierwszy, uruchamia 15-sekundowe odliczanie!':'Get dropped in a random location and guess where you are. Over 312 locations from 6 continents. Play solo or multiplayer — first to guess triggers a 15-second countdown!'}</div>
 <div class="demo-window">
@@ -1467,6 +1490,7 @@ function rLanding(a){
 <h4>Bartosz Budziszewski</h4>
 <p>${pl?'Twórca i developer GEOVOX. 19 lat, Milanówek. Tworzę, bo to po prostu kocham — od pierwszego komputera złożonego w wieku 12 lat wiedziałem, że chcę budować rzeczy, które ludzie naprawdę używają. <i>„Wszyscy wiedzieli, że to niemożliwe, aż przyszedł głupiec, który nie wiedział i to zrobił."</i>':'Creator and developer of GEOVOX. 19 years old, Milanówek, Poland. I build because I simply love it — ever since assembling my first computer at 12, I knew I wanted to create things people actually use. <i>"Everyone knew it was impossible, until a fool who didn\'t know came along and did it."</i>'}</p>
 <p style="margin-top:6px"><a href="mailto:kontakt@geovox.pl">📧 kontakt@geovox.pl</a></p>
+<p style="margin-top:4px;display:flex;gap:12px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--gold);font-size:12px">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--gold);font-size:12px">💼 LinkedIn</a></p>
 </div>
 </div>
 </div>
@@ -1474,6 +1498,7 @@ function rLanding(a){
 <!-- FOOTER -->
 <div class="land-footer">
 <div class="land-footer-ver">GEOVOX Beta 1.5.7 · © 2026</div>
+<div style="display:flex;gap:16px;justify-content:center;margin-bottom:10px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">💼 LinkedIn</a></div>
 <div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
 </div>
 
@@ -2163,7 +2188,7 @@ function rTerms(a){
 function accountPill(){
   if(!S.user)return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}</div>`;
   let av=S.user.user_metadata?.avatar_url||'';
-  let nm=(S.user.user_metadata?.full_name||'').split(' ')[0]||'';
+  let nm=S.nickname||(S.user.user_metadata?.full_name||'').split(' ')[0]||'';
   return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="S.v='profile';closeGMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn=S.v;closeGMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeGMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div></div>`;
 }
 let _gmOpen=false;
@@ -3154,6 +3179,53 @@ async function mpRematch(){
 }
 
 // ══════════════════════════════════════════
+// WHAT'S NEW BANNER
+// ══════════════════════════════════════════
+const CHANGELOG={
+  version:'Beta 1.5.7',
+  items:[
+    {tag:'new',text:{pl:'System dźwięków — efekty dźwiękowe w grze z możliwością wyłączenia w ustawieniach',en:'Sound system — in-game sound effects with toggle in settings'}},
+    {tag:'new',text:{pl:'Strona „Zarejestruj się / Zaloguj się" — nowy ekran logowania w kolorystyce GEOVOX',en:'"Sign up / Log in" page — new auth screen matching GEOVOX colors'}},
+    {tag:'new',text:{pl:'Banner „Co nowego?" — informacje o zmianach w każdej aktualizacji',en:'"What\'s new?" banner — update notes for every release'}},
+    {tag:'new',text:{pl:'Cookie banner zgodny z RODO — Google Analytics ładuje się tylko po zgodzie',en:'GDPR cookie banner — Google Analytics loads only after consent'}},
+    {tag:'new',text:{pl:'Linki do Instagrama i LinkedIn w sekcji o projekcie',en:'Instagram and LinkedIn links in the about section'}},
+    {tag:'change',text:{pl:'Wymagane logowanie, by grać w którykolwiek tryb',en:'Login required to play any game mode'}},
+    {tag:'change',text:{pl:'Nick gracza wyświetlany zamiast imienia z Google',en:'Player nickname shown instead of Google name'}},
+    {tag:'change',text:{pl:'Nowy adres kontaktowy: kontakt@geovox.pl',en:'New contact email: kontakt@geovox.pl'}},
+    {tag:'fix',text:{pl:'Naprawiono timer Rush — zatrzymuje się gdy wszyscy zgadną lub czas minie',en:'Fixed Rush timer — stops when all players guess or time runs out'}},
+    {tag:'fix',text:{pl:'Naprawiono rematch w pokojach prywatnych — brak glitchy po ponownej grze',en:'Fixed rematch in private rooms — no more glitches after replay'}}
+  ]
+};
+
+let _wnewOpen=false;
+function toggleWnew(){
+  _wnewOpen=!_wnewOpen;
+  let p=document.getElementById('wnewPanel'),o=document.getElementById('wnewOverlay');
+  if(p)p.classList.toggle('open',_wnewOpen);
+  if(o)o.classList.toggle('open',_wnewOpen);
+  if(_wnewOpen)localStorage.setItem('gvLastSeen',CHANGELOG.version);
+}
+function injectWnewBanner(){
+  if(document.getElementById('wnewTrigger'))return;
+  let pl=S.lang!=='en';
+  let unseen=localStorage.getItem('gvLastSeen')!==CHANGELOG.version;
+  let dot=unseen?'<div style="position:absolute;top:6px;left:2px;width:7px;height:7px;border-radius:50%;background:#e05c6c"></div>':'';
+  let trig=document.createElement('div');trig.id='wnewTrigger';trig.className='wnew-trigger';trig.onclick=toggleWnew;
+  trig.innerHTML=`${dot}${pl?'Co nowego?':'What\'s new?'}`;
+  document.body.appendChild(trig);
+
+  let ov=document.createElement('div');ov.id='wnewOverlay';ov.className='wnew-overlay';ov.onclick=toggleWnew;
+  document.body.appendChild(ov);
+
+  let tagLabel={new:pl?'NOWOŚĆ':'NEW',fix:pl?'NAPRAWA':'FIX',change:pl?'ZMIANA':'CHANGE'};
+  let tagCls={new:'wnew-tag-new',fix:'wnew-tag-fix',change:'wnew-tag-change'};
+  let items=CHANGELOG.items.map(it=>`<div class="wnew-item"><span class="wnew-item-tag ${tagCls[it.tag]}">${tagLabel[it.tag]}</span><div class="wnew-item-text">${it.text[pl?'pl':'en']}</div></div>`).join('');
+  let pan=document.createElement('div');pan.id='wnewPanel';pan.className='wnew-panel';
+  pan.innerHTML=`<button class="wnew-close" onclick="toggleWnew()">✕</button><div class="wnew-ver">${CHANGELOG.version}</div><div class="wnew-title">${pl?'Co nowego?':'What\'s new?'}</div>${items}`;
+  document.body.appendChild(pan);
+}
+
+// ══════════════════════════════════════════
 // SOUND SYSTEM
 // ══════════════════════════════════════════
 const GV_SFX={
@@ -3205,7 +3277,7 @@ function initPresence(){
 }
 initPresence();
 // Splash screen
-setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();},600);},2200);
+setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();injectWnewBanner();},600);},2200);
 </script>
 </body>
 </html>
