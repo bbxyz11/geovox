@@ -39,6 +39,17 @@
 .gear-opt:hover{border-color:var(--text2)}
 .gear-opt.gear-sel{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:700}
 .gear-sep{height:1px;background:var(--border);margin:12px 0}
+/* Legal pages */
+.legal-page{position:fixed;inset:0;z-index:100;padding:24px;overflow-y:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
+.legal-in{max-width:680px;margin:0 auto}
+.legal-in h2{font-family:var(--serif);color:var(--text);font-size:clamp(22px,4vw,30px);margin:20px 0 8px}
+.legal-date{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:1px;margin-bottom:24px}
+.legal-body h3{font-size:15px;color:var(--gold);font-weight:700;margin:20px 0 8px;font-family:var(--body)}
+.legal-body p{font-size:13px;color:var(--text2);line-height:1.7;margin:4px 0}
+.legal-body a{color:var(--gold);text-decoration:underline}
+.legal-footer{display:flex;gap:16px;justify-content:center;margin-top:16px;padding:12px 0}
+.legal-footer a{font-size:11px;color:var(--text3);text-decoration:none;cursor:pointer;transition:color .2s;font-family:var(--mono);letter-spacing:.5px}
+.legal-footer a:hover{color:var(--gold)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-font-smoothing:antialiased}
 body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;height:100vh;width:100vw}
@@ -82,9 +93,64 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .hstat span{font-size:12px;font-weight:700;color:var(--text)}
 
 /* ═══════════ LANDING ═══════════ */
-.landing{height:100vh;overflow-y:auto;position:relative}
+.landing{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .landing::-webkit-scrollbar{width:4px}
 .landing::-webkit-scrollbar-thumb{background:rgba(212,168,67,0.12);border-radius:10px}
+
+/* Landing sections below fold */
+.land-section{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:60px 24px 40px}
+.land-divider{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto 40px;opacity:.4}
+.land-sh{font-family:var(--serif);font-size:clamp(22px,4vw,32px);font-weight:700;color:var(--text);text-align:center;margin-bottom:8px}
+.land-ss{font-size:clamp(13px,2vw,15px);color:var(--text2);text-align:center;max-width:500px;margin:0 auto 32px;line-height:1.6}
+.land-modes{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:600px){.land-modes{grid-template-columns:1fr 1fr}}
+.land-mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:all .3s var(--ease)}
+.land-mode-card:hover{border-color:var(--border-hover);transform:translateY(-2px)}
+.land-mode-card .lmc-icon{font-size:32px;margin-bottom:12px}
+.land-mode-card .lmc-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px}
+.land-mode-card .lmc-desc{font-size:13px;color:var(--text2);line-height:1.65}
+.land-mode-card .lmc-features{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.land-mode-card .lmc-feat{font-size:10px;font-family:var(--mono);padding:4px 10px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
+.land-about{display:grid;grid-template-columns:1fr;gap:20px;margin-top:8px}
+@media(min-width:600px){.land-about{grid-template-columns:1fr 1fr}}
+.land-about-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.land-about-card h4{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px;font-family:var(--body)}
+.land-about-card p{font-size:13px;color:var(--text2);line-height:1.65}
+.land-about-card a{color:var(--gold);text-decoration:none}
+.land-creator{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:20px}
+.land-creator-av{font-size:40px;flex-shrink:0}
+.land-creator-info h4{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.land-creator-info p{font-size:12px;color:var(--text2);line-height:1.6}
+.land-creator-info a{color:var(--gold);text-decoration:none}
+.land-footer{text-align:center;padding:32px 24px 48px;position:relative;z-index:1}
+.land-footer-ver{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:8px}
+.scroll-hint{text-align:center;padding:20px 0 0;animation:scrollBounce 2.5s ease-in-out infinite;position:relative;z-index:1}
+.scroll-hint span{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:1px}
+.scroll-hint-arrow{display:block;font-size:18px;color:var(--gold);opacity:.5;margin-top:4px}
+@keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+/* Landing navbar */
+.land-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:rgba(6,6,10,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.land-nav-logo{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-1px;cursor:pointer}
+.land-nav-logo .w{color:#fff}.land-nav-logo .g{color:var(--gold-bright)}
+.land-nav-right{display:flex;align-items:center;gap:8px}
+.land-nav .lang-sw{position:static;display:flex;gap:4px}
+.land-nav .lang-sw button{padding:4px 8px;font-size:11px}
+/* Demo showcases */
+.demo-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px}
+.demo-block{margin-bottom:48px}
+.demo-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.demo-header h3{font-family:var(--serif);font-size:clamp(18px,3.5vw,24px);font-weight:700;color:var(--text)}
+.demo-header h3 span{color:var(--gold)}
+.demo-play{padding:10px 24px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-weight:700;font-family:var(--body);font-size:13px;cursor:pointer;transition:all .2s}
+.demo-play:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(212,168,67,.3)}
+.demo-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px;max-width:600px}
+.demo-window{border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;position:relative;background:#0a0a0e}
+.demo-window-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,215,0,.03);border-bottom:1px solid var(--border)}
+.demo-window-dot{width:8px;height:8px;border-radius:50%}
+.demo-window-body{position:relative;height:340px;overflow:hidden}
+@media(max-width:600px){.demo-window-body{height:260px}}
+.demo-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.demo-tag{font-size:10px;font-family:var(--mono);padding:4px 10px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
 
 /* Depth background */
 .lbg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -1231,22 +1297,174 @@ document.addEventListener('click',e=>{if(!e.target.closest('.lusr')&&!e.target.c
 function shuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function hav(a,b,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
 
-function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
+function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
 
 const GSVG=`<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
 
 function setLang(l){S.lang=l;RR();}
 function rLanding(a){
-  let auth='';
+  let pl=S.lang!=='en';
+  let authBtn='';
   if(!S.user){
-    auth=`<div class="tbar"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog" onclick="loginGoogle()">${GSVG}<span>${t('login')}</span></button></div></div>`;
+    authBtn=`<button class="llog" onclick="loginGoogle()">${GSVG}<span>${t('login')}</span></button>`;
   }else{
     let av=S.user.user_metadata?.avatar_url||'',nm=S.user.user_metadata?.full_name||S.user.email||'User';
     let first=nm.split(' ')[0];
-    auth=`<div class="tbar" style="position:absolute"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+    authBtn=`<div class="g-account" style="position:relative"><div class="lusr" onclick="toggleMenu()" style="padding:8px 18px 8px 8px"><img src="${av}" alt="" referrerpolicy="no-referrer" style="width:32px;height:32px"><div><div class="un" style="font-size:13px">${first}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
-  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
-  a.innerHTML=`<div class="landing"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="lin">${langSw}${auth}<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div><div class="lcred fi d1"></div><div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.5</div><div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div><p class="lsub fi d2">${t('subtitle')}</p></div><div class="lmodes"><div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div><div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div><div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div></div><div class="how-banner" id="howBanner"><div class="how-toggle" onclick="document.getElementById('howBanner').classList.toggle('open')"><span>${S.lang==='en'?'❓ How to play':'❓ Jak grać'}</span><span class="how-arr">▲</span></div><div class="how-body"><div class="how-row"><span class="how-ic">🌍</span><div><b>${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</b><br>${S.lang==='en'?'Point to seas, mountains, rivers on an interactive map. The closer you click, the better!':'Wskazuj morza, góry, rzeki na interaktywnej mapie. Im bliżej klikniesz, tym lepiej!'}</div></div><div class="how-row"><span class="how-ic">📍</span><div><b>StreetVox</b><br>${S.lang==='en'?'Guess your location from Google Street View panoramas. Solo or multiplayer!':'Zgadnij lokalizację z panoram Google Street View. Solo lub multiplayer!'}</div></div><div class="how-row"><span class="how-ic">👥</span><div><b>Multiplayer</b><br>${S.lang==='en'?'Play with friends or find a random opponent. First to guess triggers 15s countdown!':'Graj ze znajomymi lub szukaj losowego przeciwnika. Kto zgadnie pierwszy, uruchamia 15s!'}</div></div></div></div></div></div>`;
+  a.innerHTML=`<div class="landing">
+<div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div>
+
+<!-- NAVBAR -->
+<div class="land-nav">
+<div class="land-nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span class="w">GEO</span><span class="g">VOX</span></div>
+<div class="land-nav-right">
+<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>
+${gearInline()}
+${authBtn}
+</div>
+</div>
+
+<!-- HERO -->
+<div class="lin">
+<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div>
+<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.6</div>
+<div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div>
+<p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
+</div>
+<div class="lmodes">
+<div class="lmc fi d3" onclick="S.v='home';RR()"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div>
+<div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
+<div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div>
+</div>
+</div>
+
+<!-- SCROLL HINT -->
+<div class="scroll-hint"><span>${pl?'Odkryj więcej':'Discover more'}</span><div class="scroll-hint-arrow">▼</div></div>
+
+<!-- INTERACTIVE DEMOS -->
+<div class="demo-section">
+
+<div class="demo-block">
+<div class="demo-header">
+<h3>🌍 ${pl?'Mapy <span>fizyczne</span>':'Physical <span>Maps</span>'}</h3>
+<button class="demo-play" onclick="S.v='home';RR()">▶ ${pl?'Zagraj':'Play'}</button>
+</div>
+<div class="demo-desc">${pl?'Wskazuj elementy geograficzne na interaktywnej mapie świata. Im bliżej klikniesz, tym więcej punktów. Gotowe zestawy podzielone na kontynenty — morza, góry, rzeki, wyspy, pustynie i jeziora.':'Point to geographic features on an interactive world map. The closer you click, the more points. Ready-made sets divided by continents — seas, mountains, rivers, islands, deserts and lakes.'}</div>
+<div class="demo-window">
+<div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:8px;font-family:var(--mono)">geovox.pl — ${pl?'Mapy fizyczne':'Physical Maps'}</span></div>
+<div class="demo-window-body" id="demoMap1"></div>
+</div>
+<div class="demo-tags">
+<span class="demo-tag">${pl?'Gotowe zestawy':'Ready sets'}</span>
+<span class="demo-tag">${pl?'Własne zestawy':'Custom sets'}</span>
+<span class="demo-tag">${pl?'Tryb nauki':'Learn mode'}</span>
+<span class="demo-tag">${pl?'Podpowiedzi':'Hints'}</span>
+<span class="demo-tag">${pl?'Ranking globalny':'Global ranking'}</span>
+</div>
+</div>
+
+<div class="demo-block">
+<div class="demo-header">
+<h3>📍 Street<span>Vox</span></h3>
+<button class="demo-play" onclick="S.v='streetvox';RR()">▶ ${pl?'Zagraj':'Play'}</button>
+</div>
+<div class="demo-desc">${pl?'Zostań wrzucony w losowe miejsce na świecie i zgadnij gdzie jesteś. Ponad 312 lokalizacji z 6 kontynentów. Graj solo lub w multiplayer — kto zgadnie pierwszy, uruchamia 15-sekundowe odliczanie!':'Get dropped in a random location and guess where you are. Over 312 locations from 6 continents. Play solo or multiplayer — first to guess triggers a 15-second countdown!'}</div>
+<div class="demo-window">
+<div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:8px;font-family:var(--mono)">geovox.pl — StreetVox</span></div>
+<div class="demo-window-body" id="demoSV"></div>
+</div>
+<div class="demo-tags">
+<span class="demo-tag">${pl?'312 lokalizacji':'312 locations'}</span>
+<span class="demo-tag">Solo & Multiplayer</span>
+<span class="demo-tag">Rush 15s</span>
+<span class="demo-tag">${pl?'Pokoje prywatne':'Private rooms'}</span>
+<span class="demo-tag">Matchmaking 1v1</span>
+</div>
+</div>
+
+</div>
+
+<!-- O PROJEKCIE -->
+<div class="land-section">
+<div class="land-divider"></div>
+<h2 class="land-sh">${pl?'O projekcie':'About the project'}</h2>
+<p class="land-ss">${pl?'GEOVOX to autorski projekt edukacyjny tworzony z pasji do geografii i technologii':'GEOVOX is an original educational project created from a passion for geography and technology'}</p>
+
+<div class="land-about">
+<div class="land-about-card">
+<h4>🎯 ${pl?'Misja':'Mission'}</h4>
+<p>${pl?'GEOVOX powstał, aby uczynić naukę geografii angażującą i dostępną dla każdego. Zamiast suchego zapamiętywania — interaktywne wskazywanie na mapie, eksploracja Street View i rywalizacja z innymi graczami.':'GEOVOX was created to make learning geography engaging and accessible to everyone. Instead of dry memorization — interactive pointing on maps, Street View exploration, and competing with other players.'}</p>
+</div>
+<div class="land-about-card">
+<h4>🛠️ ${pl?'Technologia':'Technology'}</h4>
+<p>${pl?'Zbudowany jako Single Page Application w czystym JavaScript. Multiplayer w czasie rzeczywistym, interaktywne mapy i panoramy Street View — wszystko w jednym pliku, bez frameworków.':'Built as a Single Page Application in vanilla JavaScript. Real-time multiplayer, interactive maps and Street View panoramas — all in a single file, no frameworks.'}</p>
+</div>
+<div class="land-about-card">
+<h4>📊 ${pl?'Funkcje':'Features'}</h4>
+<p>${pl?'System rankingów globalnych, szczegółowe statystyki gier, system znajomych z zaproszeniami, personalizacja mapy (ciemna, jasna, satelita, voyager), dwujęzyczny interfejs PL/EN, responsywny design na mobile i desktop.':'Global ranking system, detailed game statistics, friend system with invitations, map customization (dark, light, satellite, voyager), bilingual PL/EN interface, responsive design for mobile and desktop.'}</p>
+</div>
+<div class="land-about-card">
+<h4>🗺️ ${pl?'Zawartość':'Content'}</h4>
+<p>${pl?'Ponad 312 lokalizacji Street View na 6 kontynentach. Zestawy map fizycznych obejmujące morza, góry, rzeki, wyspy, pustynie i jeziora Europy, Azji, obu Ameryk, Afryki i Oceanii. Baza stale się rozrasta.':'Over 312 Street View locations across 6 continents. Physical map sets covering seas, mountains, rivers, islands, deserts and lakes of Europe, Asia, both Americas, Africa and Oceania. The database is constantly growing.'}</p>
+</div>
+</div>
+
+<div class="land-creator">
+<div class="land-creator-av">👨‍💻</div>
+<div class="land-creator-info">
+<h4>Bartosz Budziszewski</h4>
+<p>${pl?'Twórca i developer GEOVOX. 19 lat, Milanówek. Tworzę, bo to po prostu kocham — od pierwszego komputera złożonego w wieku 12 lat wiedziałem, że chcę budować rzeczy, które ludzie naprawdę używają. <i>„Wszyscy wiedzieli, że to niemożliwe, aż przyszedł głupiec, który nie wiedział i to zrobił."</i>':'Creator and developer of GEOVOX. 19 years old, Milanówek, Poland. I build because I simply love it — ever since assembling my first computer at 12, I knew I wanted to create things people actually use. <i>"Everyone knew it was impossible, until a fool who didn\'t know came along and did it."</i>'}</p>
+<p style="margin-top:6px"><a href="mailto:bbudziszewski06@gmail.com">📧 bbudziszewski06@gmail.com</a></p>
+</div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="land-footer">
+<div class="land-footer-ver">GEOVOX Beta 1.5.6 · © 2026</div>
+<div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
+</div>
+
+</div>`;
+
+  // Initialize demo maps
+  setTimeout(()=>{
+    // Demo 1: Physical maps - interactive Leaflet map with sample markers
+    let dm1=document.getElementById('demoMap1');
+    if(dm1){
+      let m=L.map(dm1,{zoomControl:true,attributionControl:false,scrollWheelZoom:true,dragging:true}).setView([30,10],2);
+      L.tileLayer(gpTileUrl(),{maxZoom:10,minZoom:2}).addTo(m);
+      let pts=[
+        {lat:35.5,lng:24,name:pl?'Morze Śródziemne':'Mediterranean Sea'},
+        {lat:27.5,lng:86.9,name:pl?'Mt. Everest':'Mt. Everest'},
+        {lat:-3.4,lng:29.2,name:pl?'Jezioro Tanganika':'Lake Tanganyika'},
+        {lat:71,lng:40,name:pl?'Morze Barentsa':'Barents Sea'},
+        {lat:-22.9,lng:-43.2,name:'Rio de Janeiro'},
+        {lat:46.5,lng:6.6,name:pl?'Alpy':'Alps'}
+      ];
+      pts.forEach(p=>{
+        L.circleMarker([p.lat,p.lng],{radius:6,color:'#d4a843',fillColor:'#d4a843',fillOpacity:.7,weight:1}).addTo(m).bindPopup('<b style="font-family:var(--body)">'+p.name+'</b>');
+      });
+    }
+    // Demo 2: StreetVox - Google Street View panorama
+    let dm2=document.getElementById('demoSV');
+    if(dm2&&window.google){
+      new google.maps.StreetViewPanorama(dm2,{
+        position:{lat:48.8584,lng:2.2945},
+        pov:{heading:60,pitch:15},
+        zoom:1,
+        addressControl:false,
+        showRoadLabels:false,
+        fullscreenControl:false,
+        motionTracking:false,
+        motionTrackingControl:false,
+        linksControl:true,
+        panControl:true,
+        zoomControl:true
+      });
+    }
+  },200);
 }
 
 function rStreetvox(a){
@@ -1773,6 +1991,103 @@ function rSettings(a){
   a.innerHTML=`<div class="sett"><div class="sett-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button><h2 class="fi">${t('sett')}</h2><div class="nick-box fi d1"><label>${t('nickL')}</label><div class="nick-row"><input id="nickInput" value="${S.nickname}" maxlength="20" placeholder="${t('nickP')}"><button onclick="doSaveNick()">${t('save')}</button></div><div class="nick-ok" id="nickOk">${t('nickOk')}</div></div></div></div>`;
 }
 async function doSaveNick(){let v=document.getElementById('nickInput')?.value;if(!v)return;let res=await saveNickname(v);let el=document.getElementById('nickOk');if(res.ok){if(el){el.textContent=t('nickOk');el.style.color='var(--correct)';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}}else{if(el){let msg=res.err==='taken'?t('npTaken'):res.err==='cooldown'?(S.lang==='en'?`You can change nick in ${res.days} day(s)`:`Możesz zmienić nick za ${res.days} dni`):res.err==='short'?t('npShort'):'Error';el.textContent=msg;el.style.color='var(--wrong)';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}}}
+
+function rPrivacy(a){
+  let pl=S.lang!=='en';
+  a.innerHTML=`<div class="legal-page"><div class="legal-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>
+<h2 class="fi">${pl?'Polityka prywatności':'Privacy Policy'}</h2>
+<div class="legal-date fi d1">${pl?'Ostatnia aktualizacja: 23 lutego 2026':'Last updated: February 23, 2026'}</div>
+<div class="legal-body fi d2">
+<h3>1. ${pl?'Administrator danych':'Data Controller'}</h3>
+<p>${pl?'Administratorem danych osobowych jest <b>Bartosz Budziszewski</b>, prowadzący serwis GEOVOX (geovox.pl). Kontakt: <b>bbudziszewski06@gmail.com</b>.':'The data controller is <b>Bartosz Budziszewski</b>, operating the GEOVOX service (geovox.pl). Contact: <b>bbudziszewski06@gmail.com</b>.'}</p>
+
+<h3>2. ${pl?'Jakie dane zbieramy':'What data we collect'}</h3>
+<p>${pl?'Przetwarzamy następujące dane:':'We process the following data:'}</p>
+<p>• ${pl?'<b>Dane z konta Google</b> — imię, adres e-mail, zdjęcie profilowe (przekazywane przez Google OAuth podczas logowania)':'<b>Google account data</b> — name, email address, profile picture (provided by Google OAuth during login)'}</p>
+<p>• ${pl?'<b>Nick użytkownika</b> — wybierany samodzielnie, widoczny publicznie w rankingach':'<b>Username</b> — chosen by the user, publicly visible in rankings'}</p>
+<p>• ${pl?'<b>Wyniki gier</b> — punkty, rundy, tryb gry, data rozgrywki':'<b>Game results</b> — scores, rounds, game mode, date of play'}</p>
+<p>• ${pl?'<b>Dane techniczne</b> — preferencje gry zapisywane lokalnie w przeglądarce (localStorage)':'<b>Technical data</b> — game preferences stored locally in the browser (localStorage)'}</p>
+
+<h3>3. ${pl?'Cel przetwarzania':'Purpose of processing'}</h3>
+<p>${pl?'Dane przetwarzamy w celu:':'We process data for the following purposes:'}</p>
+<p>• ${pl?'Zapewnienia funkcjonalności platformy (konto, rankingi, multiplayer, statystyki)':'Providing platform functionality (account, rankings, multiplayer, statistics)'}</p>
+<p>• ${pl?'Umożliwienia systemu znajomych i zaproszeń':'Enabling the friend system and invitations'}</p>
+<p>• ${pl?'Poprawy jakości usługi':'Improving service quality'}</p>
+<p>${pl?'Podstawa prawna: art. 6 ust. 1 lit. a) i b) RODO.':'Legal basis: Art. 6(1)(a) and (b) GDPR.'}</p>
+
+<h3>4. ${pl?'Przechowywanie danych':'Data storage'}</h3>
+<p>${pl?'Dane przechowywane są na serwerach <b>Supabase</b> (infrastruktura AWS, region EU). Dane są przechowywane przez czas posiadania konta. Usunięcie konta skutkuje usunięciem wszystkich powiązanych danych.':'Data is stored on <b>Supabase</b> servers (AWS infrastructure, EU region). Data is retained for the duration of the account. Deleting the account results in deletion of all associated data.'}</p>
+
+<h3>5. ${pl?'Usługi zewnętrzne':'Third-party services'}</h3>
+<p>• <b>Google OAuth</b> — ${pl?'uwierzytelnianie użytkowników':'user authentication'}</p>
+<p>• <b>Google Maps / Street View</b> — ${pl?'wyświetlanie map i panoram (<a href="https://policies.google.com/privacy" target="_blank" style="color:var(--gold)">polityka prywatności Google</a>)':'displaying maps and panoramas (<a href="https://policies.google.com/privacy" target="_blank" style="color:var(--gold)">Google Privacy Policy</a>)'}</p>
+<p>• <b>Supabase</b> — ${pl?'baza danych i uwierzytelnianie':'database and authentication'}</p>
+<p>• <b>Vercel</b> — ${pl?'hosting strony':'website hosting'}</p>
+
+<h3>6. ${pl?'Twoje prawa':'Your rights'}</h3>
+<p>${pl?'Zgodnie z RODO masz prawo do:':'Under the GDPR, you have the right to:'}</p>
+<p>• ${pl?'Dostępu do swoich danych':'Access your data'}</p>
+<p>• ${pl?'Sprostowania danych':'Rectification of data'}</p>
+<p>• ${pl?'Usunięcia danych ("prawo do bycia zapomnianym")':'Erasure of data ("right to be forgotten")'}</p>
+<p>• ${pl?'Ograniczenia przetwarzania':'Restriction of processing'}</p>
+<p>• ${pl?'Przenoszenia danych':'Data portability'}</p>
+<p>• ${pl?'Cofnięcia zgody w dowolnym momencie':'Withdrawal of consent at any time'}</p>
+<p>${pl?'Aby skorzystać z tych praw, skontaktuj się z nami: <b>bbudziszewski06@gmail.com</b>':'To exercise these rights, contact us: <b>bbudziszewski06@gmail.com</b>'}</p>
+
+<h3>7. ${pl?'Pliki cookies i localStorage':'Cookies and localStorage'}</h3>
+<p>${pl?'GEOVOX wykorzystuje:':'GEOVOX uses:'}</p>
+<p>• ${pl?'<b>Cookies sesyjne</b> — niezbędne do działania uwierzytelniania Supabase':'<b>Session cookies</b> — necessary for Supabase authentication'}</p>
+<p>• ${pl?'<b>localStorage</b> — przechowywanie preferencji gry (styl mapy, rozmiar minimapy) wyłącznie w przeglądarce użytkownika':'<b>localStorage</b> — storing game preferences (map style, minimap size) only in the user\'s browser'}</p>
+<p>${pl?'Nie stosujemy cookies analitycznych ani marketingowych.':'We do not use analytical or marketing cookies.'}</p>
+
+<h3>8. ${pl?'Osoby niepełnoletnie':'Minors'}</h3>
+<p>${pl?'Platforma jest przeznaczona dla osób, które ukończyły 16 lat. Osoby poniżej 16. roku życia mogą korzystać z platformy wyłącznie za zgodą rodzica lub opiekuna prawnego.':'The platform is intended for persons aged 16 and above. Persons under 16 may use the platform only with parental or legal guardian consent.'}</p>
+</div></div></div>`;
+}
+
+function rTerms(a){
+  let pl=S.lang!=='en';
+  a.innerHTML=`<div class="legal-page"><div class="legal-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>
+<h2 class="fi">${pl?'Regulamin':'Terms of Service'}</h2>
+<div class="legal-date fi d1">${pl?'Ostatnia aktualizacja: 23 lutego 2026':'Last updated: February 23, 2026'}</div>
+<div class="legal-body fi d2">
+<h3>1. ${pl?'Postanowienia ogólne':'General provisions'}</h3>
+<p>${pl?'Niniejszy regulamin określa zasady korzystania z platformy GEOVOX dostępnej pod adresem <b>geovox.pl</b>. Korzystanie z platformy oznacza akceptację niniejszego regulaminu.':'These terms of service govern the use of the GEOVOX platform available at <b>geovox.pl</b>. Using the platform constitutes acceptance of these terms.'}</p>
+
+<h3>2. ${pl?'Opis usługi':'Service description'}</h3>
+<p>${pl?'GEOVOX to bezpłatna platforma edukacyjna do nauki geografii, oferująca:':'GEOVOX is a free educational geography learning platform, offering:'}</p>
+<p>• ${pl?'Quizy z map fizycznych (morza, góry, rzeki)':'Physical map quizzes (seas, mountains, rivers)'}</p>
+<p>• ${pl?'Tryb StreetVox — rozpoznawanie lokalizacji z Google Street View':'StreetVox mode — location recognition from Google Street View'}</p>
+<p>• ${pl?'Tryb multiplayer — gra z innymi użytkownikami':'Multiplayer mode — playing with other users'}</p>
+<p>• ${pl?'Rankingi, statystyki i system znajomych':'Rankings, statistics and friend system'}</p>
+
+<h3>3. ${pl?'Konto użytkownika':'User account'}</h3>
+<p>${pl?'Rejestracja odbywa się wyłącznie przez logowanie kontem Google. Użytkownik wybiera unikalny nick widoczny w rankingach. Użytkownik jest odpowiedzialny za bezpieczeństwo swojego konta Google.':'Registration is done exclusively through Google account login. The user chooses a unique nickname visible in rankings. The user is responsible for the security of their Google account.'}</p>
+
+<h3>4. ${pl?'Zasady korzystania':'Rules of use'}</h3>
+<p>${pl?'Użytkownik zobowiązuje się do:':'The user agrees to:'}</p>
+<p>• ${pl?'Korzystania z platformy zgodnie z jej przeznaczeniem':'Using the platform in accordance with its purpose'}</p>
+<p>• ${pl?'Nieużywania wulgarnych lub obraźliwych nicków':'Not using vulgar or offensive nicknames'}</p>
+<p>• ${pl?'Niestosowania oszustw, botów ani exploitów':'Not using cheats, bots or exploits'}</p>
+<p>• ${pl?'Nieutrudniania gry innym użytkownikom':'Not disrupting the game for other users'}</p>
+<p>• ${pl?'Przestrzegania prawa obowiązującego w Polsce i UE':'Complying with applicable laws in Poland and the EU'}</p>
+
+<h3>5. ${pl?'Naruszenie regulaminu':'Violation of terms'}</h3>
+<p>${pl?'W przypadku naruszenia regulaminu zastrzegamy sobie prawo do: zawieszenia lub usunięcia konta, usunięcia wyników z rankingów, ograniczenia dostępu do funkcji multiplayer.':'In case of violation of these terms, we reserve the right to: suspend or delete the account, remove results from rankings, restrict access to multiplayer features.'}</p>
+
+<h3>6. ${pl?'Własność intelektualna':'Intellectual property'}</h3>
+<p>${pl?'Wszystkie elementy platformy (kod, grafika, design) stanowią własność GEOVOX. Mapy i panoramy Street View są własnością Google Inc. i są wykorzystywane zgodnie z warunkami Google Maps Platform.':'All platform elements (code, graphics, design) are the property of GEOVOX. Maps and Street View panoramas are the property of Google Inc. and are used in accordance with Google Maps Platform terms.'}</p>
+
+<h3>7. ${pl?'Odpowiedzialność':'Liability'}</h3>
+<p>${pl?'Platforma udostępniana jest w wersji Beta "tak jak jest" (as is). Nie gwarantujemy nieprzerwanego dostępu do usługi. Nie ponosimy odpowiedzialności za utratę danych wynikającą z awarii technicznych.':'The platform is provided in Beta version "as is." We do not guarantee uninterrupted access to the service. We are not liable for data loss resulting from technical failures.'}</p>
+
+<h3>8. ${pl?'Zmiany regulaminu':'Changes to terms'}</h3>
+<p>${pl?'Zastrzegamy sobie prawo do zmiany regulaminu. O istotnych zmianach użytkownicy zostaną poinformowani na stronie głównej platformy.':'We reserve the right to change these terms. Users will be informed about significant changes on the platform homepage.'}</p>
+
+<h3>9. ${pl?'Kontakt':'Contact'}</h3>
+<p>${pl?'Pytania i zgłoszenia: <b>bbudziszewski06@gmail.com</b>':'Questions and reports: <b>bbudziszewski06@gmail.com</b>'}</p>
+</div></div></div>`;
+}
 function accountPill(){
   if(!S.user)return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}</div>`;
   let av=S.user.user_metadata?.avatar_url||'';
