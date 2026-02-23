@@ -546,8 +546,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .svg-round{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1.5px;font-weight:700}
 .svg-pts{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
 .svg-timer{font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:700}
-.svg-minimap{position:absolute;bottom:20px;right:16px;width:320px;height:220px;border-radius:var(--radius);border:2px solid rgba(212,168,67,.2);overflow:hidden;z-index:10;transition:all .3s var(--ease);box-shadow:0 8px 32px rgba(0,0,0,.5)}
-.svg-minimap:hover{width:450px;height:310px}
+.svg-minimap{position:absolute;bottom:20px;right:16px;width:220px;aspect-ratio:16/9;border-radius:var(--radius);border:2px solid rgba(212,168,67,.2);overflow:hidden;z-index:10;transition:all .35s var(--ease);box-shadow:0 8px 32px rgba(0,0,0,.5);transform-origin:bottom right}
+.svg-minimap:hover{width:500px;z-index:20;border-color:rgba(212,168,67,.4);box-shadow:0 12px 48px rgba(0,0,0,.7)}
 .svg-minimap.sv-expanded{width:100%!important;height:100%!important;bottom:0!important;right:0!important;border-radius:0!important;border:none!important;z-index:15;transition:all .6s cubic-bezier(.4,0,.2,1)}
 .svg-minimap .leaflet-container{width:100%;height:100%;background:#0a0a0c}
 .svg-guess-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;padding:12px 36px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;transition:all .3s var(--ease);letter-spacing:.5px}
@@ -1195,12 +1195,11 @@ const CV={"Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3
 let S={v:"landing",tab:"builtin",fc:null,cs:[],sel:null,qi:[],ci:0,sc:0,mis:[],fb:null,map:null,hint:false,retryMode:false,user:null,stats:null,history:null,svHistory:null,svStats:null,profileTab:'maps',menuOpen:false,timerStart:null,timerInterval:null,nickname:'Anonim',leaderboard:null,lang:'pl'};
 
 // ═══ GAME PREFERENCES ═══
-let GP={mapTheme:'dark',compassSize:'normal',minimapSize:'normal'};
+let GP={mapTheme:'dark',compassSize:'normal'};
 try{let saved=localStorage.getItem('gvPrefs');if(saved)Object.assign(GP,JSON.parse(saved));}catch(e){}
 function saveGP(){try{localStorage.setItem('gvPrefs',JSON.stringify(GP));}catch(e){}}
 function gpSetMap(v){GP.mapTheme=v;saveGP();document.querySelectorAll('.gear-opt[data-g="map"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMapTheme();}
 function gpSetCompass(v){GP.compassSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="compass"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
-function gpSetMinimap(v){GP.minimapSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="minimap"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMinimap();}
 function gpTileUrl(){
   if(GP.mapTheme==='light')return'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
   if(GP.mapTheme==='voyager')return'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
@@ -1215,12 +1214,6 @@ function gpApplyMapTheme(){
   document.querySelectorAll('.leaflet-container').forEach(el=>el.style.background=bg);
 }
 function gpApplyCompass(){let el=document.getElementById('svCompass');if(!el)return;el.style.transform=GP.compassSize==='hidden'?'scale(0)':GP.compassSize==='small'?'scale(0.7)':'scale(1)';el.style.opacity=GP.compassSize==='hidden'?'0':'1';}
-function gpApplyMinimap(){let el=document.getElementById('svmini');if(!el)return;
-  if(GP.minimapSize==='small'){el.style.width='25vw';el.style.height='18vh';}
-  else if(GP.minimapSize==='large'){el.style.width='45vw';el.style.height='35vh';}
-  else{el.style.width='35vw';el.style.height='25vh';}
-  let m=SV.miniMap||MP.miniMap;if(m)setTimeout(()=>m.invalidateSize(),100);
-}
 let _gearOpen=false;
 function toggleGear(e){if(e)e.stopPropagation();_gearOpen=!_gearOpen;let p=document.getElementById('gearPanel');if(p)p.classList.toggle('open',_gearOpen);}
 document.addEventListener('click',e=>{if(_gearOpen&&!e.target.closest('.gear-panel')&&!e.target.closest('.gear-btn-inline')&&!e.target.closest('.gear-btn-game')){_gearOpen=false;let p=document.getElementById('gearPanel');if(p)p.classList.remove('open');}});
@@ -1239,12 +1232,6 @@ function gearPanel(isTop){
 <button class="gear-opt${GP.compassSize==='normal'?' gear-sel':''}" data-g="compass" data-v="normal" onclick="gpSetCompass('normal')">${ml?'Normal':'Normalny'}</button>
 <button class="gear-opt${GP.compassSize==='small'?' gear-sel':''}" data-g="compass" data-v="small" onclick="gpSetCompass('small')">${ml?'Small':'Mały'}</button>
 <button class="gear-opt${GP.compassSize==='hidden'?' gear-sel':''}" data-g="compass" data-v="hidden" onclick="gpSetCompass('hidden')">${ml?'Hidden':'Ukryty'}</button>
-</div></div>
-<div class="gear-sep"></div>
-<div class="gear-group"><div class="gear-label">📍 ${ml?'Minimap size':'Rozmiar minimapy'}</div><div class="gear-opts">
-<button class="gear-opt${GP.minimapSize==='small'?' gear-sel':''}" data-g="minimap" data-v="small" onclick="gpSetMinimap('small')">${ml?'Small':'Mała'}</button>
-<button class="gear-opt${GP.minimapSize==='normal'?' gear-sel':''}" data-g="minimap" data-v="normal" onclick="gpSetMinimap('normal')">${ml?'Normal':'Normalna'}</button>
-<button class="gear-opt${GP.minimapSize==='large'?' gear-sel':''}" data-g="minimap" data-v="large" onclick="gpSetMinimap('large')">${ml?'Large':'Duża'}</button>
 </div></div>
 <div class="gear-sep"></div>
 <div class="gear-group"><div class="gear-label">🔊 ${ml?'Sounds':'Dźwięki'}</div><div class="gear-opts">
@@ -1404,7 +1391,7 @@ function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLa
 
 const GSVG=`<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
 
-function setLang(l){S.lang=l;RR();}
+function setLang(l){S.lang=l;injectWnewBanner();injectBugButton();RR();}
 function requireLogin(){
   if(S.user)return true;
   _authMode='register';S.v='auth';RR();
@@ -1427,7 +1414,7 @@ function rLanding(a){
 <!-- HERO -->
 <div class="lin">${langSw}${authBtn}
 <div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div>
-<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.7</div>
+<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.8</div>
 <div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div>
 <p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
 </div>
@@ -1528,7 +1515,7 @@ function rLanding(a){
 
 <!-- FOOTER -->
 <div class="land-footer">
-<div class="land-footer-ver">GEOVOX Beta 1.5.7 · © 2026</div>
+<div class="land-footer-ver">GEOVOX Beta 1.5.8 · © 2026</div>
 <div style="display:flex;gap:16px;justify-content:center;margin-bottom:10px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">💼 LinkedIn</a></div>
 <div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
 </div>
@@ -1897,7 +1884,7 @@ function startSvGame(){
     SV.locs=[];
     let found=0;
     let app=document.getElementById('app');
-    app.innerHTML=`<div class="sv-scr" style="justify-content:center"><div style="text-align:center"><div style="font-size:48px;margin-bottom:16px">🌍</div><div style="font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:1px" id="svLoadTxt">${t('svSearch')} 0/${SV.rounds}</div></div></div>`;
+    app.innerHTML=`<div class="sv-scr" style="justify-content:center">${loadingGlobe(t('svSearch')+' 0/'+SV.rounds)}</div>`;
     function findNext(){
       if(found>=SV.rounds){S.v='svgame';RR();return;}
       svFindPanorama((loc)=>{
@@ -1953,6 +1940,8 @@ function rSvGame(a){
   SV.miniMap=L.map('svmini',{center:[20,0],zoom:1,zoomControl:false,attributionControl:false});
   L.tileLayer(gpTileUrl(),{maxZoom:18,minZoom:1}).addTo(SV.miniMap);
   L.control.zoom({position:'topright'}).addTo(SV.miniMap);
+  document.getElementById('svmini')?.addEventListener('mouseenter',()=>{setTimeout(()=>{if(SV.miniMap)SV.miniMap.invalidateSize();},50);});
+  document.getElementById('svmini')?.addEventListener('mouseleave',()=>{setTimeout(()=>{if(SV.miniMap)SV.miniMap.invalidateSize();},50);});
 
   SV.guessMarker=null;SV.guessLat=null;SV.guessLng=null;
   SV.miniMap.on('click',e=>{
@@ -1979,7 +1968,7 @@ function rSvGame(a){
     SV.roundTimerInterval=setInterval(()=>{let el=document.getElementById('svtimer');if(el){let s=Math.floor((Date.now()-SV.timerStart)/1000);el.textContent=fmtTime(s);}},1000);
   }
   // Apply game preferences
-  gpApplyCompass();gpApplyMinimap();_gearOpen=false;
+  gpApplyCompass();_gearOpen=false;
 }
 
 function svTimeUp(){
@@ -2786,7 +2775,7 @@ function rMpSearch(a){
     status=S.lang==='en'?'Opponent found!':'Znaleziono przeciwnika!';
     sub=`<div style="font-size:18px;margin-top:12px">${names}</div>`;
   }else{
-    icon='<div class="mpw-spinner"></div>';
+    icon=`<div style="position:relative;width:100px;height:100px;margin:0 auto;overflow:visible"><div class="globe-ring"></div><div class="globe"><div class="globe-line gl1"></div><div class="globe-line gl2"></div><div class="globe-line gl3"></div></div><div class="orbit-text"><svg viewBox="0 0 220 220"><defs><path id="lcp2" d="M110,110 m-98,0 a98,98 0 1,1 196,0 a98,98 0 1,1 -196,0"/></defs><text><textPath href="#lcp2">GEOVOX · GEOVOX · GEOVOX · </textPath></text></svg></div></div>`;
     status=S.lang==='en'?'Searching for opponent...':'Wyszukiwanie przeciwnika...';
     sub=`<div style="font-size:12px;color:var(--text2);margin-top:4px">${S.lang==='en'?'Players online':'Graczy online'}: ${onlineCount||1}</div>`;
   }
@@ -2938,6 +2927,8 @@ function rMpGame(a){
   let miniEl=document.getElementById('svmini');
   MP.miniMap=L.map(miniEl,{attributionControl:false,zoomControl:false}).setView([20,0],1);
   L.tileLayer(gpTileUrl(),{maxZoom:18}).addTo(MP.miniMap);
+  miniEl?.addEventListener('mouseenter',()=>{setTimeout(()=>{if(MP.miniMap)MP.miniMap.invalidateSize();},50);});
+  miniEl?.addEventListener('mouseleave',()=>{setTimeout(()=>{if(MP.miniMap)MP.miniMap.invalidateSize();},50);});
   MP.guessMarker=null;MP.guessLat=null;MP.guessLng=null;
   MP.miniMap.on('click',e=>{
     if(MP._guessed)return;
@@ -2965,7 +2956,7 @@ function rMpGame(a){
     },500);
   }
   mpUpdateScoreboard();
-  gpApplyCompass();gpApplyMinimap();_gearOpen=false;
+  gpApplyCompass();_gearOpen=false;
 }
 
 function mpGoBack(){
@@ -3255,7 +3246,8 @@ async function submitBug(){
   }
 }
 function injectBugButton(){
-  if(document.getElementById('bugTrigger'))return;
+  ['bugTrigger','bugOverlay','bugPanel'].forEach(id=>{let el=document.getElementById(id);if(el)el.remove();});
+  _bugOpen=false;
   let pl=S.lang!=='en';
   let trig=document.createElement('button');trig.id='bugTrigger';trig.className='bug-trigger';
   trig.onclick=toggleBug;trig.innerHTML='🐛';trig.title=pl?'Zgłoś błąd':'Report a bug';
@@ -3281,16 +3273,15 @@ function injectBugButton(){
 // WHAT'S NEW BANNER
 // ══════════════════════════════════════════
 const CHANGELOG={
-  version:'Beta 1.5.7',
+  version:'Beta 1.5.8',
   items:[
-    {tag:'new',text:{pl:'Strona „Zarejestruj się / Zaloguj się" — nowy ekran logowania w kolorystyce GEOVOX',en:'"Sign up / Log in" page — new auth screen matching GEOVOX colors'}},
-    {tag:'new',text:{pl:'Banner „Co nowego?" — informacje o zmianach w każdej aktualizacji',en:'"What\'s new?" banner — update notes for every release'}},
-    {tag:'new',text:{pl:'Cookie banner zgodny z RODO — Google Analytics ładuje się tylko po zgodzie',en:'GDPR cookie banner — Google Analytics loads only after consent'}},
-    {tag:'new',text:{pl:'Linki do Instagrama i LinkedIn w sekcji o projekcie',en:'Instagram and LinkedIn links in the about section'}},
-    {tag:'change',text:{pl:'Nick gracza wyświetlany zamiast imienia z Google',en:'Player nickname shown instead of Google name'}},
-    {tag:'change',text:{pl:'Nowy adres kontaktowy: kontakt@geovox.pl',en:'New contact email: kontakt@geovox.pl'}},
-    {tag:'fix',text:{pl:'Naprawiono timer Rush — zatrzymuje się gdy wszyscy zgadną lub czas minie',en:'Fixed Rush timer — stops when all players guess or time runs out'}},
-    {tag:'fix',text:{pl:'Naprawiono rematch w pokojach prywatnych — brak glitchy po ponownej grze',en:'Fixed rematch in private rooms — no more glitches after replay'}}
+    {tag:'new',text:{pl:'Animacja ładowania z globusem GEOVOX zamiast ciemnego ekranu',en:'GEOVOX globe loading animation instead of dark screen'}},
+    {tag:'new',text:{pl:'Minimapa powiększa się po najechaniu myszką (format 16:9)',en:'Minimap enlarges on hover (16:9 aspect ratio)'}},
+    {tag:'new',text:{pl:'Tryb „Mapy polityczne" zapowiedziany na stronie głównej',en:'"Political Maps" mode announced on landing page'}},
+    {tag:'change',text:{pl:'Usunięto ustawienie rozmiaru minimapy — zastąpione przez hover',en:'Removed minimap size setting — replaced with hover zoom'}},
+    {tag:'change',text:{pl:'Usunięto pole „Wpisz kod pokoju" z multiplayer',en:'Removed "Enter room code" field from multiplayer'}},
+    {tag:'fix',text:{pl:'Panel ustawień zamyka się po kliknięciu poza nim',en:'Settings panel closes when clicking outside'}},
+    {tag:'fix',text:{pl:'Panel „Co nowego?" poprawnie przełącza język',en:'"What\'s new?" panel correctly switches language'}}
   ]
 };
 
@@ -3303,7 +3294,8 @@ function toggleWnew(){
   if(_wnewOpen)localStorage.setItem('gvLastSeen',CHANGELOG.version);
 }
 function injectWnewBanner(){
-  if(document.getElementById('wnewTrigger'))return;
+  // Remove old ones if re-injecting (language change)
+  ['wnewTrigger','wnewOverlay','wnewPanel'].forEach(id=>{let el=document.getElementById(id);if(el)el.remove();});
   let pl=S.lang!=='en';
   let unseen=localStorage.getItem('gvLastSeen')!==CHANGELOG.version;
   let dot=unseen?'<div style="position:absolute;top:6px;left:2px;width:7px;height:7px;border-radius:50%;background:#e05c6c"></div>':'';
@@ -3353,6 +3345,18 @@ function sfx(name){
 }
 function sfxToggle(v){_sfxEnabled=v;localStorage.setItem('gvSfx',v?'on':'off');}
 function sfxSetVol(v){_sfxVolume=v;localStorage.setItem('gvSfxVol',v);Object.values(_sfxCache).forEach(a=>a.volume=v);}
+
+function loadingGlobe(text){
+  return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:var(--bg)">
+<div style="text-align:center">
+<div style="position:relative;width:120px;height:120px;margin:0 auto 20px">
+<div class="globe-ring"></div>
+<div class="globe"><div class="globe-line gl1"></div><div class="globe-line gl2"></div><div class="globe-line gl3"></div></div>
+<div class="orbit-text"><svg viewBox="0 0 220 220"><defs><path id="lcp" d="M110,110 m-98,0 a98,98 0 1,1 196,0 a98,98 0 1,1 -196,0"/></defs><text><textPath href="#lcp">GEOVOX · GEOVOX · GEOVOX · </textPath></text></svg></div>
+</div>
+<div style="font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:1px" id="svLoadTxt">${text}</div>
+</div></div>`;
+}
 
 // Realtime Presence — online counter
 let presenceChannel=null;
