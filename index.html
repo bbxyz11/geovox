@@ -10,6 +10,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
 <style>
 :root{
   --bg:#06060a;--surface:rgba(255,215,0,0.025);--surface-solid:#0c0c10;--surface2:rgba(255,215,0,0.05);
@@ -135,6 +150,41 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .land-nav-right{display:flex;align-items:center;gap:8px}
 .land-nav .lang-sw{position:static;display:flex;gap:4px}
 .land-nav .lang-sw button{padding:4px 8px;font-size:11px}
+/* Landing nav pills */
+.land-pills{display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap;position:relative;z-index:1}
+.land-pill{padding:8px 18px;border-radius:30px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;font-family:var(--body);font-weight:600;cursor:pointer;transition:all .25s var(--ease);text-decoration:none;white-space:nowrap}
+.land-pill:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px)}
+/* Auth button themed */
+.llog-styled{display:inline-flex;align-items:center;gap:10px;padding:10px 24px;border-radius:40px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .25s var(--ease);backdrop-filter:blur(8px)}
+.llog-styled:hover{border-color:var(--gold);background:var(--gold-dim);transform:translateY(-1px)}
+.llog-styled svg{width:18px;height:18px}
+/* Auth page */
+.auth-page{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow-y:auto}
+.auth-card{max-width:400px;width:90%;padding:40px 32px;text-align:center}
+.auth-logo{font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:-2px;margin-bottom:8px}
+.auth-logo .w{color:#fff}.auth-logo .g{color:var(--gold-bright)}
+.auth-sub{font-size:14px;color:var(--text2);margin-bottom:32px;line-height:1.5}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:15px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .25s var(--ease)}
+.auth-google:hover{border-color:var(--gold);background:var(--gold-dim);transform:translateY(-1px)}
+.auth-google svg{width:22px;height:22px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--text3);font-size:11px;font-family:var(--mono);letter-spacing:1px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-switch{font-size:13px;color:var(--text2);margin-top:24px}
+.auth-switch a{color:var(--gold);cursor:pointer;font-weight:600;text-decoration:none}
+.auth-switch a:hover{text-decoration:underline}
+.auth-back{display:inline-block;margin-top:20px;font-size:12px;color:var(--text3);cursor:pointer;transition:color .2s}
+.auth-back:hover{color:var(--gold)}
+.auth-features{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 8px}
+.auth-feat{font-size:10px;font-family:var(--mono);padding:5px 12px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
+/* Cookie banner */
+.cookie-bar{position:fixed;bottom:0;left:0;right:0;z-index:9000;background:rgba(12,12,16,.97);backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;animation:fadeIn .4s ease}
+.cookie-bar-text{font-size:12px;color:var(--text2);line-height:1.5;flex:1;min-width:200px}
+.cookie-bar-text a{color:var(--gold);cursor:pointer;text-decoration:underline}
+.cookie-bar-btns{display:flex;gap:8px;flex-shrink:0}
+.cookie-accept{padding:8px 20px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-size:12px;font-weight:700;font-family:var(--body);cursor:pointer;transition:all .2s}
+.cookie-accept:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(212,168,67,.3)}
+.cookie-reject{padding:8px 20px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .2s}
+.cookie-reject:hover{border-color:var(--text2);color:var(--text)}
 /* Demo showcases */
 .demo-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px}
 .demo-block{margin-bottom:48px}
@@ -1297,7 +1347,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.lusr')&&!e.target.c
 function shuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function hav(a,b,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
 
-function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
+function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,auth:rAuth,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
 
 const GSVG=`<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
 
@@ -1306,29 +1356,20 @@ function rLanding(a){
   let pl=S.lang!=='en';
   let authBtn='';
   if(!S.user){
-    authBtn=`<button class="llog" onclick="loginGoogle()">${GSVG}<span>${t('login')}</span></button>`;
+    authBtn=`<div class="tbar"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog-styled" onclick="_authMode='register';S.v='auth';RR()">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div></div>`;
   }else{
     let av=S.user.user_metadata?.avatar_url||'',nm=S.user.user_metadata?.full_name||S.user.email||'User';
     let first=nm.split(' ')[0];
-    authBtn=`<div class="g-account" style="position:relative"><div class="lusr" onclick="toggleMenu()" style="padding:8px 18px 8px 8px"><img src="${av}" alt="" referrerpolicy="no-referrer" style="width:32px;height:32px"><div><div class="un" style="font-size:13px">${first}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+    authBtn=`<div class="tbar" style="position:absolute"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${first}</div></div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
+  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
   a.innerHTML=`<div class="landing">
 <div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div>
 
-<!-- NAVBAR -->
-<div class="land-nav">
-<div class="land-nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span class="w">GEO</span><span class="g">VOX</span></div>
-<div class="land-nav-right">
-<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>
-${gearInline()}
-${authBtn}
-</div>
-</div>
-
 <!-- HERO -->
-<div class="lin">
+<div class="lin">${langSw}${authBtn}
 <div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div>
-<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.6</div>
+<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.7</div>
 <div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div>
 <p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
 </div>
@@ -1337,15 +1378,20 @@ ${authBtn}
 <div class="lmc fi d4" onclick="S.v='streetvox';RR()"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
 <div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div>
 </div>
-</div>
 
-<!-- SCROLL HINT -->
-<div class="scroll-hint"><span>${pl?'Odkryj więcej':'Discover more'}</span><div class="scroll-hint-arrow">▼</div></div>
+<!-- NAV PILLS + SCROLL HINT -->
+<div class="land-pills fi d6">
+<a class="land-pill" onclick="document.getElementById('secMaps').scrollIntoView({behavior:'smooth'})">🌍 ${pl?'Mapy fizyczne':'Physical Maps'}</a>
+<a class="land-pill" onclick="document.getElementById('secSV').scrollIntoView({behavior:'smooth'})">📍 StreetVox</a>
+<a class="land-pill" onclick="document.getElementById('secAbout').scrollIntoView({behavior:'smooth'})">💡 ${pl?'O projekcie':'About'}</a>
+</div>
+<div class="scroll-hint fi d6"><span>${pl?'Odkryj więcej':'Discover more'}</span><div class="scroll-hint-arrow">▼</div></div>
+</div>
 
 <!-- INTERACTIVE DEMOS -->
 <div class="demo-section">
 
-<div class="demo-block">
+<div class="demo-block" id="secMaps">
 <div class="demo-header">
 <h3>🌍 ${pl?'Mapy <span>fizyczne</span>':'Physical <span>Maps</span>'}</h3>
 <button class="demo-play" onclick="S.v='home';RR()">▶ ${pl?'Zagraj':'Play'}</button>
@@ -1364,7 +1410,7 @@ ${authBtn}
 </div>
 </div>
 
-<div class="demo-block">
+<div class="demo-block" id="secSV">
 <div class="demo-header">
 <h3>📍 Street<span>Vox</span></h3>
 <button class="demo-play" onclick="S.v='streetvox';RR()">▶ ${pl?'Zagraj':'Play'}</button>
@@ -1386,7 +1432,7 @@ ${authBtn}
 </div>
 
 <!-- O PROJEKCIE -->
-<div class="land-section">
+<div class="land-section" id="secAbout">
 <div class="land-divider"></div>
 <h2 class="land-sh">${pl?'O projekcie':'About the project'}</h2>
 <p class="land-ss">${pl?'GEOVOX to autorski projekt edukacyjny tworzony z pasji do geografii i technologii':'GEOVOX is an original educational project created from a passion for geography and technology'}</p>
@@ -1422,7 +1468,7 @@ ${authBtn}
 
 <!-- FOOTER -->
 <div class="land-footer">
-<div class="land-footer-ver">GEOVOX Beta 1.5.6 · © 2026</div>
+<div class="land-footer-ver">GEOVOX Beta 1.5.7 · © 2026</div>
 <div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
 </div>
 
@@ -1430,7 +1476,6 @@ ${authBtn}
 
   // Initialize demo maps
   setTimeout(()=>{
-    // Demo 1: Physical maps - interactive Leaflet map with sample markers
     let dm1=document.getElementById('demoMap1');
     if(dm1){
       let m=L.map(dm1,{zoomControl:true,attributionControl:false,scrollWheelZoom:true,dragging:true}).setView([30,10],2);
@@ -1447,21 +1492,14 @@ ${authBtn}
         L.circleMarker([p.lat,p.lng],{radius:6,color:'#d4a843',fillColor:'#d4a843',fillOpacity:.7,weight:1}).addTo(m).bindPopup('<b style="font-family:var(--body)">'+p.name+'</b>');
       });
     }
-    // Demo 2: StreetVox - Google Street View panorama
     let dm2=document.getElementById('demoSV');
     if(dm2&&window.google){
       new google.maps.StreetViewPanorama(dm2,{
         position:{lat:48.8584,lng:2.2945},
-        pov:{heading:60,pitch:15},
-        zoom:1,
-        addressControl:false,
-        showRoadLabels:false,
-        fullscreenControl:false,
-        motionTracking:false,
-        motionTrackingControl:false,
-        linksControl:true,
-        panControl:true,
-        zoomControl:true
+        pov:{heading:60,pitch:15},zoom:1,
+        addressControl:false,showRoadLabels:false,fullscreenControl:false,
+        motionTracking:false,motionTrackingControl:false,
+        linksControl:true,panControl:true,zoomControl:true
       });
     }
   },200);
@@ -1992,6 +2030,32 @@ function rSettings(a){
 }
 async function doSaveNick(){let v=document.getElementById('nickInput')?.value;if(!v)return;let res=await saveNickname(v);let el=document.getElementById('nickOk');if(res.ok){if(el){el.textContent=t('nickOk');el.style.color='var(--correct)';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}}else{if(el){let msg=res.err==='taken'?t('npTaken'):res.err==='cooldown'?(S.lang==='en'?`You can change nick in ${res.days} day(s)`:`Możesz zmienić nick za ${res.days} dni`):res.err==='short'?t('npShort'):'Error';el.textContent=msg;el.style.color='var(--wrong)';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}}}
 
+let _authMode='register';
+function rAuth(a){
+  let pl=S.lang!=='en';
+  let isReg=_authMode==='register';
+  a.innerHTML=`<div class="auth-page"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="auth-card" style="position:relative;z-index:1">
+<div class="auth-logo"><span class="w">GEO</span><span class="g">VOX</span></div>
+<p class="auth-sub">${isReg
+  ?(pl?'Dołącz do GEOVOX — ucz się geografii, rywalizuj z graczami z całego świata i śledź swoje postępy.':'Join GEOVOX — learn geography, compete with players worldwide and track your progress.')
+  :(pl?'Witaj z powrotem! Zaloguj się, aby kontynuować naukę.':'Welcome back! Log in to continue learning.')
+}</p>
+<div class="auth-features">
+<span class="auth-feat">${pl?'Rankingi':'Rankings'}</span>
+<span class="auth-feat">${pl?'Statystyki':'Statistics'}</span>
+<span class="auth-feat">Multiplayer</span>
+<span class="auth-feat">${pl?'Znajomi':'Friends'}</span>
+</div>
+<button class="auth-google" onclick="loginGoogle()">${GSVG}<span>${isReg?(pl?'Zarejestruj się przez Google':'Sign up with Google'):(pl?'Zaloguj się przez Google':'Log in with Google')}</span></button>
+<div class="auth-divider">${isReg?(pl?'lub':'or'):(pl?'lub':'or')}</div>
+<div class="auth-switch">${isReg
+  ?(pl?'Masz już konto? <a onclick="_authMode=\'login\';RR()">Zaloguj się</a>':'Already have an account? <a onclick="_authMode=\'login\';RR()">Log in</a>')
+  :(pl?'Nie masz konta? <a onclick="_authMode=\'register\';RR()">Zarejestruj się</a>':'Don\'t have an account? <a onclick="_authMode=\'register\';RR()">Sign up</a>')
+}</div>
+<div class="auth-back" onclick="S.v='landing';RR()">← ${pl?'Wróć na stronę główną':'Back to homepage'}</div>
+</div></div>`;
+}
+
 function rPrivacy(a){
   let pl=S.lang!=='en';
   a.innerHTML=`<div class="legal-page"><div class="legal-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>
@@ -2023,6 +2087,7 @@ function rPrivacy(a){
 <p>• <b>Google Maps / Street View</b> — ${pl?'wyświetlanie map i panoram (<a href="https://policies.google.com/privacy" target="_blank" style="color:var(--gold)">polityka prywatności Google</a>)':'displaying maps and panoramas (<a href="https://policies.google.com/privacy" target="_blank" style="color:var(--gold)">Google Privacy Policy</a>)'}</p>
 <p>• <b>Supabase</b> — ${pl?'baza danych i uwierzytelnianie':'database and authentication'}</p>
 <p>• <b>Vercel</b> — ${pl?'hosting strony':'website hosting'}</p>
+<p>• <b>Google Analytics</b> — ${pl?'analityka ruchu na stronie (po wyrażeniu zgody, <a href="https://policies.google.com/privacy" target="_blank" style="color:var(--gold)">polityka prywatności Google</a>)':'traffic analytics (after consent, <a href="https://policies.google.com/privacy" target="_blank" style="color:var(--gold)">Google Privacy Policy</a>)'}</p>
 
 <h3>6. ${pl?'Twoje prawa':'Your rights'}</h3>
 <p>${pl?'Zgodnie z RODO masz prawo do:':'Under the GDPR, you have the right to:'}</p>
@@ -2038,7 +2103,8 @@ function rPrivacy(a){
 <p>${pl?'GEOVOX wykorzystuje:':'GEOVOX uses:'}</p>
 <p>• ${pl?'<b>Cookies sesyjne</b> — niezbędne do działania uwierzytelniania Supabase':'<b>Session cookies</b> — necessary for Supabase authentication'}</p>
 <p>• ${pl?'<b>localStorage</b> — przechowywanie preferencji gry (styl mapy, rozmiar minimapy) wyłącznie w przeglądarce użytkownika':'<b>localStorage</b> — storing game preferences (map style, minimap size) only in the user\'s browser'}</p>
-<p>${pl?'Nie stosujemy cookies analitycznych ani marketingowych.':'We do not use analytical or marketing cookies.'}</p>
+<p>• ${pl?'<b>Cookies analityczne</b> (Google Analytics) — zbieranie anonimowych danych o ruchu na stronie (liczba wizyt, źródła ruchu, czas spędzony na stronie). Ładowane wyłącznie po wyrażeniu zgody przez użytkownika':'<b>Analytical cookies</b> (Google Analytics) — collecting anonymous traffic data (visits, traffic sources, time spent on site). Loaded only after user consent'}</p>
+<p>${pl?'Nie stosujemy cookies marketingowych. Cookies analityczne możesz zaakceptować lub odrzucić — banner wyświetli się przy pierwszej wizycie.':'We do not use marketing cookies. You can accept or reject analytical cookies — a banner will appear on your first visit.'}</p>
 
 <h3>8. ${pl?'Osoby niepełnoletnie':'Minors'}</h3>
 <p>${pl?'Platforma jest przeznaczona dla osób, które ukończyły 16 lat. Osoby poniżej 16. roku życia mogą korzystać z platformy wyłącznie za zgodą rodzica lub opiekuna prawnego.':'The platform is intended for persons aged 16 and above. Persons under 16 may use the platform only with parental or legal guardian consent.'}</p>
@@ -2099,6 +2165,13 @@ function toggleGMenu(){_gmOpen=!_gmOpen;let m=document.getElementById('gmenu');i
 function closeGMenu(){_gmOpen=false;let m=document.getElementById('gmenu');if(m)m.classList.remove('show');}
 initAuth().then(async()=>{await loadNickname();if(S.user&&!S._hasNick){S.v='nickpick';}
   initInviteListener();
+  // Cookie consent banner
+  if(!localStorage.getItem('gvCookies')){
+    let cb=document.createElement('div');cb.className='cookie-bar';cb.id='cookieBar';
+    let pl=S.lang!=='en';
+    cb.innerHTML=`<div class="cookie-bar-text">${pl?'Ta strona używa plików cookies (Google Analytics) w celu analizy ruchu. Klikając „Akceptuję", wyrażasz zgodę na ich użycie. <a onclick="S.v=\'privacy\';RR()">Polityka prywatności</a>':'This site uses cookies (Google Analytics) for traffic analysis. By clicking "Accept", you consent to their use. <a onclick="S.v=\'privacy\';RR()">Privacy Policy</a>'}</div><div class="cookie-bar-btns"><button class="cookie-reject" onclick="localStorage.setItem('gvCookies','rejected');document.getElementById('cookieBar').remove()">${pl?'Odrzuć':'Reject'}</button><button class="cookie-accept" onclick="localStorage.setItem('gvCookies','accepted');loadGA();document.getElementById('cookieBar').remove()">${pl?'Akceptuję':'Accept'}</button></div>`;
+    document.body.appendChild(cb);
+  }
   // Prevent tab switch from resetting timers
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden){
