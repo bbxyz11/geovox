@@ -1198,6 +1198,11 @@ function gearPanel(isTop){
 <button class="gear-opt${GP.minimapSize==='normal'?' gear-sel':''}" data-g="minimap" data-v="normal" onclick="gpSetMinimap('normal')">${ml?'Normal':'Normalna'}</button>
 <button class="gear-opt${GP.minimapSize==='large'?' gear-sel':''}" data-g="minimap" data-v="large" onclick="gpSetMinimap('large')">${ml?'Large':'Duża'}</button>
 </div></div>
+<div class="gear-sep"></div>
+<div class="gear-group"><div class="gear-label">🔊 ${ml?'Sounds':'Dźwięki'}</div><div class="gear-opts">
+<button class="gear-opt${_sfxEnabled?' gear-sel':''}" data-g="sfx" data-v="on" onclick="sfxToggle(true);this.classList.add('gear-sel');this.nextElementSibling.classList.remove('gear-sel')">ON</button>
+<button class="gear-opt${!_sfxEnabled?' gear-sel':''}" data-g="sfx" data-v="off" onclick="sfxToggle(false);this.classList.add('gear-sel');this.previousElementSibling.classList.remove('gear-sel')">OFF</button>
+</div></div>
 </div>`;
 }
 function gearInline(){return `<button class="gear-btn-inline" onclick="toggleGear()" title="${S.lang==='en'?'Game settings':'Ustawienia gry'}">⚙️</button>${gearPanel(true)}`;}
@@ -1932,6 +1937,7 @@ function svGoBack(){
 function svDoGuess(){
   if(SV.guessLat===null||SV._guessed)return;
   SV._guessed=true;
+  sfx('guess');
   clearInterval(SV.roundTimerInterval);
   document.getElementById('svguess').disabled=true;
   let loc=SV.locs[SV.round];
@@ -2576,9 +2582,11 @@ function mpSubscribeAsync(lobbyId){
       if(MP.isHost)return; // host already handled it
       MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
       MP._guessed=false;MP._autoStarting=false;
+      MP._revealSent=false;MP._revealShown=false;
+      clearInterval(MP.roundTimerInterval);
       if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
       if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
-      MP.svPano=null;_nextVotes.clear();
+      MP.svPano=null;MP.guessMarker=null;_nextVotes.clear();
       if(MP.lobby)MP.lobby.status='waiting';
       mpRefreshPlayers().then(()=>{S.v='mpwait';RR();});
     });
@@ -2614,6 +2622,7 @@ async function mpCheckAutoStart(){
 // ══════════════════════════════════════════
 function mp15sCountdown(){
   if(MP._15sTimer)return;
+  sfx('rush');
   MP._15sStart=Date.now();
   let wrap=document.querySelector('.svg-wrap');
   if(wrap){
@@ -2912,6 +2921,7 @@ function mpUpdateScoreboard(){
 async function mpDoGuess(){
   if(MP._guessed)return;
   MP._guessed=true;
+  sfx('guess');
   clearInterval(MP.roundTimerInterval);
   // Don't clear 15s timer — guesser keeps their countdown running too
 
@@ -2965,6 +2975,11 @@ function mpTimeUp(){
 function mpShowRoundReveal(guesses,roundIdx){
   if(MP._revealShown)return;
   MP._revealShown=true;
+  // CRITICAL: clear ALL timers when round ends
+  clearInterval(MP.roundTimerInterval);
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  sfx('correct');
   let wb=document.getElementById('mpWaitBadge');if(wb)wb.remove();
   let loc=MP.locs[roundIdx];
   let myResult=MP.roundResults[roundIdx];
@@ -3125,9 +3140,11 @@ async function mpRematch(){
   // Reset local state
   MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
   MP._guessed=false;MP._autoStarting=false;
+  MP._revealSent=false;MP._revealShown=false;
+  clearInterval(MP.roundTimerInterval);
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
-  MP.svPano=null;_nextVotes.clear();
+  MP.svPano=null;MP.guessMarker=null;_nextVotes.clear();
   // Broadcast rematch to all players
   if(MP.channel)MP.channel.send({type:'broadcast',event:'rematch',payload:{}});
   // Refresh and go to waiting room
@@ -3135,6 +3152,38 @@ async function mpRematch(){
   MP.lobby.status='waiting';
   S.v='mpwait';RR();
 }
+
+// ══════════════════════════════════════════
+// SOUND SYSTEM
+// ══════════════════════════════════════════
+const GV_SFX={
+  // Default sound URLs — can be replaced with user's own files at geovox.pl/sounds/
+  roundStart:'sounds/round-start.mp3',
+  guess:'sounds/guess.mp3',
+  correct:'sounds/correct.mp3',
+  wrong:'sounds/wrong.mp3',
+  countdown:'sounds/countdown.mp3',
+  rush:'sounds/rush.mp3',
+  win:'sounds/win.mp3',
+  lose:'sounds/lose.mp3',
+  click:'sounds/click.mp3',
+  nav:'sounds/nav.mp3'
+};
+let _sfxEnabled=localStorage.getItem('gvSfx')!=='off';
+let _sfxVolume=parseFloat(localStorage.getItem('gvSfxVol')||'0.5');
+let _sfxCache={};
+function sfx(name){
+  if(!_sfxEnabled||!GV_SFX[name])return;
+  try{
+    if(!_sfxCache[name]){_sfxCache[name]=new Audio(GV_SFX[name]);_sfxCache[name].volume=_sfxVolume;}
+    let a=_sfxCache[name];
+    a.volume=_sfxVolume;
+    a.currentTime=0;
+    a.play().catch(()=>{});
+  }catch(e){}
+}
+function sfxToggle(v){_sfxEnabled=v;localStorage.setItem('gvSfx',v?'on':'off');}
+function sfxSetVol(v){_sfxVolume=v;localStorage.setItem('gvSfxVol',v);Object.values(_sfxCache).forEach(a=>a.volume=v);}
 
 // Realtime Presence — online counter
 let presenceChannel=null;
