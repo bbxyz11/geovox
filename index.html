@@ -203,6 +203,22 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .wnew-tag-fix{background:rgba(224,92,108,.15);color:#e05c6c}
 .wnew-tag-change{background:rgba(212,168,67,.15);color:var(--gold)}
 .wnew-item-text{font-size:13px;color:var(--text2);line-height:1.55}
+/* Bug report button */
+.bug-trigger{position:fixed;bottom:16px;left:16px;z-index:200;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s var(--ease);box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.bug-trigger:hover{border-color:var(--gold);color:var(--gold);transform:scale(1.05)}
+.bug-overlay{position:fixed;inset:0;z-index:299;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:all .3s}
+.bug-overlay.open{opacity:1;visibility:visible}
+.bug-panel{position:fixed;bottom:70px;left:16px;z-index:300;width:340px;max-width:calc(100vw - 32px);background:var(--surface-solid);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,.4);padding:20px;transform:translateY(10px);opacity:0;visibility:hidden;transition:all .3s var(--ease)}
+.bug-panel.open{transform:translateY(0);opacity:1;visibility:visible}
+.bug-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--text);margin-bottom:12px}
+.bug-textarea{width:100%;min-height:80px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:var(--body);resize:vertical;outline:none;transition:border-color .2s}
+.bug-textarea:focus{border-color:var(--gold)}
+.bug-textarea::placeholder{color:var(--text3)}
+.bug-select{width:100%;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:var(--body);margin-bottom:10px;outline:none}
+.bug-send{width:100%;padding:10px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-size:13px;font-weight:700;font-family:var(--body);cursor:pointer;margin-top:10px;transition:all .2s}
+.bug-send:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(212,168,67,.3)}
+.bug-send:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.bug-sent{text-align:center;padding:16px 0;color:var(--gold);font-size:13px;font-weight:600}
 /* Demo showcases */
 .demo-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px}
 .demo-block{margin-bottom:48px}
@@ -216,7 +232,20 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .demo-window-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,215,0,.03);border-bottom:1px solid var(--border)}
 .demo-window-dot{width:8px;height:8px;border-radius:50%}
 .demo-window-body{position:relative;height:340px;overflow:hidden}
-@media(max-width:600px){.demo-window-body{height:260px}}
+@media(max-width:600px){.demo-window-body{height:260px}
+.lmodes{grid-template-columns:repeat(2,1fr);gap:8px}
+.lmc{padding:16px 14px 14px}
+.mi{font-size:28px!important;margin-bottom:8px!important}
+.mt{font-size:14px!important}
+.md{font-size:11px!important;line-height:1.4!important}
+.mtag{font-size:8px!important;padding:3px 8px!important}
+.land-pills{gap:6px}.land-pill{padding:6px 14px;font-size:11px}
+.llog-styled{padding:8px 16px;font-size:12px;gap:6px}
+.llog-styled svg{width:16px;height:16px}
+.wnew-trigger{padding:10px 6px;font-size:9px}
+.scroll-hint{margin-top:12px}
+.scroll-hint span{font-size:11px}
+}
 .demo-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .demo-tag{font-size:10px;font-family:var(--mono);padding:4px 10px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
 
@@ -256,8 +285,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .lumenu .lo{color:var(--wrong)}
 
 /* Mode cards */
-.lmodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:800px;width:100%;margin-bottom:80px}
-.lmc{position:relative;padding:32px 26px 26px;border-radius:18px;border:1px solid var(--border);background:linear-gradient(170deg,rgba(255,215,0,.035),rgba(255,215,0,.005));backdrop-filter:blur(16px);cursor:pointer;transition:all .45s var(--ease);overflow:hidden;text-align:left}
+.lmodes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:800px;width:100%;margin-bottom:40px}
+.lmc{position:relative;padding:24px 20px 20px;border-radius:18px;border:1px solid var(--border);background:linear-gradient(170deg,rgba(255,215,0,.035),rgba(255,215,0,.005));backdrop-filter:blur(16px);cursor:pointer;transition:all .45s var(--ease);overflow:hidden;text-align:left}
 .lmc:hover:not(.off){border-color:rgba(212,168,67,.2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.2),0 0 0 1px rgba(212,168,67,.06) inset}
 .lmc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-bright),transparent);opacity:.3;transition:opacity .4s}
 .lmc:hover:not(.off)::before{opacity:.8}
@@ -1193,7 +1222,8 @@ function gpApplyMinimap(){let el=document.getElementById('svmini');if(!el)return
   let m=SV.miniMap||MP.miniMap;if(m)setTimeout(()=>m.invalidateSize(),100);
 }
 let _gearOpen=false;
-function toggleGear(){_gearOpen=!_gearOpen;let p=document.getElementById('gearPanel');if(p)p.classList.toggle('open',_gearOpen);}
+function toggleGear(e){if(e)e.stopPropagation();_gearOpen=!_gearOpen;let p=document.getElementById('gearPanel');if(p)p.classList.toggle('open',_gearOpen);}
+document.addEventListener('click',e=>{if(_gearOpen&&!e.target.closest('.gear-panel')&&!e.target.closest('.gear-btn-inline')&&!e.target.closest('.gear-btn-game')){_gearOpen=false;let p=document.getElementById('gearPanel');if(p)p.classList.remove('open');}});
 function gearPanel(isTop){
   let ml=S.lang==='en';
   return `<div class="gear-panel${isTop?' gp-top':''}" id="gearPanel">
@@ -1223,8 +1253,8 @@ function gearPanel(isTop){
 </div></div>
 </div>`;
 }
-function gearInline(){return `<button class="gear-btn-inline" onclick="toggleGear()" title="${S.lang==='en'?'Game settings':'Ustawienia gry'}">⚙️</button>${gearPanel(true)}`;}
-function gearGame(){return `<button class="gear-btn-game" onclick="toggleGear()">⚙️</button>${gearPanel(false)}`;}
+function gearInline(){return `<button class="gear-btn-inline" onclick="toggleGear(event)" title="${S.lang==='en'?'Game settings':'Ustawienia gry'}">⚙️</button>${gearPanel(true)}`;}
+function gearGame(){return `<button class="gear-btn-game" onclick="toggleGear(event)">⚙️</button>${gearPanel(false)}`;}
 
 // ═══ i18n SYSTEM ═══
 const UI_PL={subtitle:"Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.",physMaps:"Mapy fizyczne",physDesc:"Morza, góry, rzeki, wyspy, pustynie — wskazuj elementy na interaktywnej mapie świata",avail:"Dostępne",soon:"Wkrótce",soonT:"Wkrótce...",soonD:"Nowe tryby nauki pojawią się w kolejnych aktualizacjach platformy",svDesc:"Rozpoznaj lokalizację na podstawie widoku Street View — eksploruj i zgaduj!",chooseSet:"Wybierz <span>zestaw</span>",chooseSub:"Wskazuj elementy geograficzne na interaktywnej mapie",ready:"Gotowe zestawy",custom:"Własne zestawy",allF:"Wszystkie",el1:"element",el24:"elementy",el5:"elementów",noSets:"Brak zestawów.",noCust:"Brak własnych zestawów — stwórz pierwszy.",createNew:"+ Stwórz nowy zestaw",stats:"Statystyki",clickM:"Wskaż na mapie",clickD:"Klikaj w miejsca, gdzie znajduje się dany element — sprawdź swoją wiedzę!",learnM:"Tryb nauki",learnD:"Przeglądaj lokalizacje elementów na mapie — bez presji czasu",start:"Rozpocznij",explore:"Eksploruj",lb:"Ranking najlepszych",noLb:"Brak bezbłędnych wyników — bądź pierwszy!",ok:"OK",bad:"ŹLE",nr:"NR",back:"Wróć",hit:"Trafione!",close:"Blisko",fromT:"km od celu",skip:"Pominięto",exc:"Doskonale!",good:"Dobra robota!",notBad:"Nieźle!",keep:"Ćwicz dalej!",corr:"poprawnych odpowiedzi",abort:"(przerwano)",toRev:"Elementy do powtórki",retry:"Popraw się",retryA:"Spróbuj jeszcze raz",menu:"← Menu",again:"Zagraj ponownie",perf:"bezbłędnie! 🏆",myStats:"Moje statystyki",done:"Ukończone testy",avg:"Średni wynik",best:"Najlepszy wynik",retrySes:"sesji \"Popraw się\" (nie liczone do średniej)",hist:"Historia",noRes:"Brak wyników — zagraj swój pierwszy quiz!",toRev2:"do powtórki",sett:"Ustawienia",nickL:"Twój nick (widoczny w rankingach)",nickP:"Wpisz nick...",save:"Zapisz",nickOk:"✓ Nick zapisany!",newSet:"Nowy zestaw",cont:"Kontynent",cat:"Kategoria",catP:"np. Góry, Rzeki...",elLbl:"Elementy — nazwa, szer. geogr., dł. geogr.",saveSet:"Zapisz zestaw",svSolo:"STREETVOX · SOLO",svCfg:"Konfiguracja gry",svCfgS:"Dostosuj grę do swoich preferencji",svGM:"Tryb gry",svRnd:"Liczba rund",svTL:"Limit czasu na rundę",svNL:"Bez limitu",svStart:"🎯 Rozpocznij grę",svMP:"Multiplayer",svMPD:"Rywalizuj z innymi graczami w czasie rzeczywistym",svAll:"Wszystkie lokalizacje",svAllD:"Losowe lokalizacje z całego świata",svCap:"Tylko stolice",svCapD:"Stolice państw z całego świata",svCity:"Znane miasta",svCityD:"Najbardziej rozpoznawalne miasta świata",svGuess:"Zgaduj!",svRound:"RUNDA",svPts:"pkt",svEnd:"Zakończ",svNext:"Następna runda →",svTimeUp:"Czas minął!",svPo:"punktów",svMax:"możliwych punktów",svBk:"← StreetVox",svSearch:"Szukanie lokalizacji...",svUnk:"Nieznana lokalizacja",login:"Zaloguj się",logout:"Wyloguj się",learnT:"TRYB NAUKI",elem:"ELEM.",lang:"Język",
@@ -1404,6 +1434,7 @@ function rLanding(a){
 <div class="lmodes">
 <div class="lmc fi d3" onclick="if(requireLogin()){S.v='home';RR()}"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div>
 <div class="lmc fi d4" onclick="if(requireLogin()){S.v='streetvox';RR()}"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
+<div class="lmc off fi d5"><div class="mi">🏳️</div><div class="mt">${pl?'Mapy polityczne':'Political Maps'}</div><div class="md">${pl?'Flagi, granice, stolice — poznaj mapę polityczną świata':'Flags, borders, capitals — learn the political map of the world'}</div><div class="mtag so">${t('soon')}</div></div>
 <div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div>
 </div>
 
@@ -3191,6 +3222,62 @@ async function mpRematch(){
 }
 
 // ══════════════════════════════════════════
+// BUG REPORT SYSTEM
+// ══════════════════════════════════════════
+let _bugOpen=false;
+function toggleBug(){
+  _bugOpen=!_bugOpen;
+  let p=document.getElementById('bugPanel'),o=document.getElementById('bugOverlay');
+  if(p)p.classList.toggle('open',_bugOpen);
+  if(o)o.classList.toggle('open',_bugOpen);
+}
+async function submitBug(){
+  let txt=document.getElementById('bugText')?.value?.trim();
+  let cat=document.getElementById('bugCat')?.value||'other';
+  if(!txt)return;
+  let btn=document.getElementById('bugSend');
+  if(btn){btn.disabled=true;btn.textContent='...';}
+  try{
+    await sb.from('bug_reports').insert({
+      user_id:S.user?.id||null,
+      nickname:S.nickname||null,
+      category:cat,
+      message:txt,
+      page:S.v,
+      user_agent:navigator.userAgent,
+      created_at:new Date().toISOString()
+    });
+    let panel=document.getElementById('bugPanel');
+    if(panel)panel.innerHTML='<div class="bug-sent">✓ '+(S.lang==='en'?'Thanks! Report sent.':'Dziękujemy! Zgłoszenie wysłane.')+'</div>';
+    setTimeout(()=>toggleBug(),1500);
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent=S.lang==='en'?'Send':'Wyślij';}
+  }
+}
+function injectBugButton(){
+  if(document.getElementById('bugTrigger'))return;
+  let pl=S.lang!=='en';
+  let trig=document.createElement('button');trig.id='bugTrigger';trig.className='bug-trigger';
+  trig.onclick=toggleBug;trig.innerHTML='🐛';trig.title=pl?'Zgłoś błąd':'Report a bug';
+  document.body.appendChild(trig);
+
+  let ov=document.createElement('div');ov.id='bugOverlay';ov.className='bug-overlay';ov.onclick=toggleBug;
+  document.body.appendChild(ov);
+
+  let pan=document.createElement('div');pan.id='bugPanel';pan.className='bug-panel';
+  pan.innerHTML=`<div class="bug-title">🐛 ${pl?'Zgłoś błąd':'Report a bug'}</div>
+<select class="bug-select" id="bugCat">
+<option value="bug">${pl?'🔴 Błąd / Glitch':'🔴 Bug / Glitch'}</option>
+<option value="ui">${pl?'🎨 Problem z wyglądem':'🎨 UI Issue'}</option>
+<option value="idea">${pl?'💡 Sugestia / Pomysł':'💡 Suggestion / Idea'}</option>
+<option value="other">${pl?'📝 Inne':'📝 Other'}</option>
+</select>
+<textarea class="bug-textarea" id="bugText" placeholder="${pl?'Opisz problem lub sugestię...':'Describe the issue or suggestion...'}" maxlength="1000"></textarea>
+<button class="bug-send" id="bugSend" onclick="submitBug()">${pl?'Wyślij':'Send'}</button>`;
+  document.body.appendChild(pan);
+}
+
+// ══════════════════════════════════════════
 // WHAT'S NEW BANNER
 // ══════════════════════════════════════════
 const CHANGELOG={
@@ -3287,7 +3374,7 @@ function initPresence(){
 }
 initPresence();
 // Splash screen
-setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();injectWnewBanner();},600);},2200);
+setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();injectWnewBanner();injectBugButton();},600);},2200);
 </script>
 </body>
 </html>
