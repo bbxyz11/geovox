@@ -2,10 +2,17 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" type="image/png" sizes="32x32" href="/iconsite.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/iconsite.png">
-<link rel="apple-touch-icon" href="/iconsite.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://www.geovox.pl/iconsite.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://www.geovox.pl/iconsite.png">
+<link rel="icon" type="image/x-icon" href="https://www.geovox.pl/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="https://www.geovox.pl/iconsite.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Interaktywna platforma do nauki geografii. Wskazuj, ucz się, sprawdzaj swoją wiedzę. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:title" content="GEOVOX — Modern geography learning">
+<meta property="og:description" content="Interaktywna platforma do nauki geografii. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:image" content="https://www.geovox.pl/iconsite.png">
+<meta property="og:url" content="https://www.geovox.pl">
+<meta property="og:type" content="website">
 <title>GEOVOX — Modern geography learning</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -1595,10 +1602,13 @@ function rSvSolo(a){
   let svModeNames={all:{n:t('svAll'),d:t('svAllD')},capitals:{n:t('svCap'),d:t('svCapD')},cities:{n:t('svCity'),d:t('svCityD')}};
   let modeCards=SV_MODES.map(m=>`<button class="mcard fi d3 ${SV.mode===m.id?'sv-active':''}" onclick="SV.mode='${m.id}';RR()" style="text-align:left${SV.mode===m.id?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${m.icon}</span><div><div class="ti">${svModeNames[m.id].n}</div><div class="ds">${svModeNames[m.id].d}</div></div></button>`).join('');
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${SV.timeLimit===v?' sv-sel':''}" onclick="SV.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
+  let pl=S.lang!=='en';
+  let modCards=`<button class="mcard fi d3 ${SV.upsideDown?'sv-active':''}" onclick="SV.upsideDown=!SV.upsideDown;RR()" style="text-align:left${SV.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">🙃</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
   a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🎯 ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" id="svRounds" min="1" max="20" value="${SV.rounds}" oninput="SV.rounds=+this.value;document.getElementById('svRval').textContent=this.value"><span class="sv-rval" id="svRval">${SV.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${pl?'Modyfikatory':'Modifiers'}</label>${modCards}</div>
 <button class="sv-start fi d4" onclick="startSvGame()">${t('svStart')}</button>
 </div></div>`;
 }
@@ -1825,7 +1835,7 @@ const SV_MODES=[
   {id:"cities",name:"Znane miasta",icon:"🏙️",desc:"Najbardziej rozpoznawalne miasta świata"}
 ];
 
-let SV={round:0,rounds:5,score:0,guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,locs:[],roundResults:[],timerStart:null,timerInterval:null,timeLimit:0,mode:"all",roundTimerInterval:null,roundTimeLeft:0,_guessed:false};
+let SV={round:0,rounds:5,score:0,guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,locs:[],roundResults:[],timerStart:null,timerInterval:null,timeLimit:0,mode:"all",roundTimerInterval:null,roundTimeLeft:0,_guessed:false,upsideDown:false};
 
 function svShuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 
@@ -1944,6 +1954,8 @@ function rSvGame(a){
     SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),panoOpts);
 
     SV.svPano.addListener('pov_changed',()=>{let h=SV.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+    // Upside down mode
+    if(SV.upsideDown){let pe=document.getElementById('svpano');if(pe)pe.style.transform='scaleY(-1)';}
   }); // end svService.getPanorama callback
 
   SV.miniMap=L.map('svmini',{center:[20,0],zoom:1,zoomControl:false,attributionControl:false});
@@ -2818,6 +2830,8 @@ function rMpCreate(a){
   }).join('');
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${MP.timeLimit===v?' sv-sel':''}" onclick="MP.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
   let plOpts=[2,3,4,5,6,7,8].map(v=>`<button class="sv-opt${MP.maxPlayers===v?' sv-sel':''}" onclick="MP.maxPlayers=${v};RR()">${v}</button>`).join('');
+  let pl=S.lang!=='en';
+  let modCards=`<button class="mcard fi d3 ${MP.rushMode?'sv-active':''}" onclick="MP.rushMode=!MP.rushMode;RR()" style="text-align:left${MP.rushMode?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">⚡</span><div><div class="ti">${pl?'Tryb rush':'Rush mode'}</div><div class="ds">${pl?'15 sekund na zgadnięcie po pierwszym graczu':'15 seconds to guess after first player'}</div></div></button><button class="mcard fi d3 ${MP.upsideDown?'sv-active':''}" onclick="MP.upsideDown=!MP.upsideDown;RR()" style="text-align:left${MP.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">🙃</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
 
   a.innerHTML=`<div class="sv-scr"><div class="sv-in"><button class="bk" onclick="S.v='mplobby';RR()">← ${t('back')}</button>
 <div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🏠 ${t('mpCreate')}</div>
@@ -2826,8 +2840,7 @@ function rMpCreate(a){
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" min="1" max="20" value="${MP.rounds}" oninput="MP.rounds=+this.value;document.getElementById('mpRval').textContent=this.value"><span class="sv-rval" id="mpRval">${MP.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${S.lang==='en'?'Max players':'Maks. graczy'}</label><div class="sv-opts">${plOpts}</div></div>
-<div class="sv-cfg fi d3"><label class="sv-lbl" style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${MP.rushMode?'checked':''} onchange="MP.rushMode=this.checked"> ${S.lang==='en'?'Rush mode (15s after first guess)':'Tryb rush (15s po pierwszym zgadnięciu)'}</label></div>
-<div class="sv-cfg fi d3"><label class="sv-lbl" style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${MP.upsideDown?'checked':''} onchange="MP.upsideDown=this.checked"> 🙃 ${S.lang==='en'?'Upside down mode':'Do góry nogami'}</label></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${pl?'Modyfikatory':'Modifiers'}</label>${modCards}</div>
 <button class="sv-start fi d4" onclick="mpDoCreateRoom()">${S.lang==='en'?'🏠 Create room':'🏠 Stwórz pokój'}</button>
 </div></div>`;
 }
