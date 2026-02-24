@@ -2,7 +2,9 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<link rel="shortcut icon" type="x-icon" href="iconsite.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/iconsite.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/iconsite.png">
+<link rel="apple-touch-icon" href="/iconsite.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GEOVOX — Modern geography learning</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
@@ -290,6 +292,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .lmc:hover:not(.off){border-color:rgba(212,168,67,.2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.2),0 0 0 1px rgba(212,168,67,.06) inset}
 .lmc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-bright),transparent);opacity:.3;transition:opacity .4s}
 .lmc:hover:not(.off)::before{opacity:.8}
+.notif-dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:#e05c6c;box-shadow:0 0 0 0 rgba(224,92,108,.6);animation:notifPulse 2s infinite;z-index:2}
+@keyframes notifPulse{0%{box-shadow:0 0 0 0 rgba(224,92,108,.6)}70%{box-shadow:0 0 0 8px rgba(224,92,108,0)}100%{box-shadow:0 0 0 0 rgba(224,92,108,0)}}
 .lmc::after{content:'';position:absolute;top:0;right:0;width:120px;height:120px;background:radial-gradient(circle,rgba(212,168,67,.04),transparent);pointer-events:none}
 .lmc .mi{font-size:36px;margin-bottom:16px}
 .lmc .mt{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--text);margin-bottom:8px;letter-spacing:-.4px}
@@ -1389,7 +1393,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('.lusr')&&!e.target.c
 function shuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function hav(a,b,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
 
-function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,auth:rAuth,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);}
+function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,auth:rAuth,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);
+let _gameViews=['quiz','svgame','mpgame','mpcountdown','mpsearch'];let _inGame=_gameViews.includes(S.v);
+let wt=document.getElementById('wnewTrigger'),bt=document.getElementById('bugTrigger');
+if(wt)wt.style.display=_inGame?'none':'';if(bt)bt.style.display=_inGame?'none':'';}
 
 const GSVG=`<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
 
@@ -1416,13 +1423,13 @@ function rLanding(a){
 <!-- HERO -->
 <div class="lin">${langSw}${authBtn}
 <div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div>
-<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.8</div>
+<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.9</div>
 <div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div>
 <p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
 </div>
 <div class="lmodes">
 <div class="lmc fi d3" onclick="if(requireLogin()){S.v='home';RR()}"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div>
-<div class="lmc fi d4" onclick="if(requireLogin()){S.v='streetvox';RR()}"><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
+<div class="lmc fi d4" onclick="if(requireLogin()){S.v='streetvox';RR()}" style="position:relative"><div class="notif-dot"></div><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
 <div class="lmc off fi d5"><div class="mi">🏳️</div><div class="mt">${pl?'Mapy polityczne':'Political Maps'}</div><div class="md">${pl?'Flagi, granice, stolice — poznaj mapę polityczną świata':'Flags, borders, capitals — learn the political map of the world'}</div><div class="mtag so">${t('soon')}</div></div>
 <div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div>
 </div>
@@ -1517,7 +1524,7 @@ function rLanding(a){
 
 <!-- FOOTER -->
 <div class="land-footer">
-<div class="land-footer-ver">GEOVOX Beta 1.5.8 · © 2026</div>
+<div class="land-footer-ver">GEOVOX Beta 1.5.9 · © 2026</div>
 <div style="display:flex;gap:16px;justify-content:center;margin-bottom:10px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">💼 LinkedIn</a></div>
 <div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
 </div>
@@ -2376,7 +2383,7 @@ let MP={lobby:null,players:[],channel:null,isHost:false,locs:[],round:0,score:0,
   roundResults:[],guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,
   timerStart:null,roundTimerInterval:null,timeLimit:30,rounds:5,mode:'all',maxPlayers:4,
   _searching:false,_searchInterval:null,_guessed:false,_15sTimer:null,_15sStart:null,
-  rushMode:false,_revealSent:false,_revealShown:false,_autoStarting:false,_startLat:null,_startLng:null};
+  rushMode:false,upsideDown:false,_revealSent:false,_revealShown:false,_autoStarting:false,_startLat:null,_startLng:null};
 let mmState='idle';
 let mmTime=0;
 let _nextVotes=new Set();
@@ -2501,6 +2508,8 @@ async function mpRefreshPlayers(){
 // ══════════════════════════════════════════
 async function mpStartGame(){
   if(!MP.isHost||!MP.lobby)return;
+  // Broadcast game settings (upsideDown etc) before starting
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'game-settings',payload:{upsideDown:MP.upsideDown,rushMode:MP.rushMode}});
   let locMode=MP.mode==='mm'?'all':MP.mode;
   let locs;
   if(locMode==='all'){
@@ -2635,6 +2644,14 @@ function mpSubscribeAsync(lobbyId){
       _nextVotes.add(payload.payload.uid);
       let needed=Math.ceil(MP.players.length/2);
       if(MP.isHost&&_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
+    });
+
+    // Game settings (upsideDown etc) from host
+    MP.channel.on('broadcast',{event:'game-settings'},(payload)=>{
+      if(payload.payload){
+        MP.upsideDown=!!payload.payload.upsideDown;
+        MP.rushMode=!!payload.payload.rushMode;
+      }
     });
 
     // Rematch → host restarted the room, go back to waiting
@@ -2810,6 +2827,7 @@ function rMpCreate(a){
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${S.lang==='en'?'Max players':'Maks. graczy'}</label><div class="sv-opts">${plOpts}</div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl" style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${MP.rushMode?'checked':''} onchange="MP.rushMode=this.checked"> ${S.lang==='en'?'Rush mode (15s after first guess)':'Tryb rush (15s po pierwszym zgadnięciu)'}</label></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl" style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${MP.upsideDown?'checked':''} onchange="MP.upsideDown=this.checked"> 🙃 ${S.lang==='en'?'Upside down mode':'Do góry nogami'}</label></div>
 <button class="sv-start fi d4" onclick="mpDoCreateRoom()">${S.lang==='en'?'🏠 Create room':'🏠 Stwórz pokój'}</button>
 </div></div>`;
 }
@@ -2926,6 +2944,8 @@ function rMpGame(a){
       disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
     });
     MP.svPano.addListener('pov_changed',()=>{let h=MP.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+    // Upside down mode
+    if(MP.upsideDown){let pe=document.getElementById('svpano');if(pe)pe.style.transform='scaleY(-1)';}
   });
   let miniEl=document.getElementById('svmini');
   MP.miniMap=L.map(miniEl,{attributionControl:false,zoomControl:false}).setView([20,0],1);
@@ -3281,15 +3301,14 @@ function injectBugButton(){
 // WHAT'S NEW BANNER
 // ══════════════════════════════════════════
 const CHANGELOG={
-  version:'Beta 1.5.8',
+  version:'Beta 1.5.9',
   items:[
-    {tag:'new',text:{pl:'Animacja ładowania z globusem GEOVOX zamiast ciemnego ekranu',en:'GEOVOX globe loading animation instead of dark screen'}},
-    {tag:'new',text:{pl:'Minimapa powiększa się po najechaniu myszką (format 16:9)',en:'Minimap enlarges on hover (16:9 aspect ratio)'}},
-    {tag:'new',text:{pl:'Tryb „Mapy polityczne" zapowiedziany na stronie głównej',en:'"Political Maps" mode announced on landing page'}},
-    {tag:'change',text:{pl:'Usunięto ustawienie rozmiaru minimapy — zastąpione przez hover',en:'Removed minimap size setting — replaced with hover zoom'}},
-    {tag:'change',text:{pl:'Usunięto pole „Wpisz kod pokoju" z multiplayer',en:'Removed "Enter room code" field from multiplayer'}},
-    {tag:'fix',text:{pl:'Panel ustawień zamyka się po kliknięciu poza nim',en:'Settings panel closes when clicking outside'}},
-    {tag:'fix',text:{pl:'Panel „Co nowego?" poprawnie przełącza język',en:'"What\'s new?" panel correctly switches language'}}
+    {tag:'new',text:{pl:'🙃 Tryb „Do góry nogami" — Street View odwrócony o 180°! Dostępny w pokoju prywatnym',en:'🙃 "Upside down" mode — Street View flipped 180°! Available in private rooms'}},
+    {tag:'new',text:{pl:'Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'Correct/wrong sounds in physical maps and StreetVox'}},
+    {tag:'change',text:{pl:'Minimapa powiększa się po najechaniu myszką (format 16:9)',en:'Minimap enlarges on hover (16:9 aspect ratio)'}},
+    {tag:'change',text:{pl:'Przycisk ✕ w StreetVox dopasowany do kolorystyki strony',en:'✕ button in StreetVox matches site colors'}},
+    {tag:'fix',text:{pl:'Panel ustawień i „Co nowego?" ukrywane podczas gry',en:'Settings panel and "What\'s new?" hidden during gameplay'}},
+    {tag:'fix',text:{pl:'Poprawione tagi favicon dla wyszukiwarek',en:'Fixed favicon tags for search engines'}}
   ]
 };
 
