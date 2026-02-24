@@ -543,11 +543,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .svg-wrap iframe{width:100%;height:100%;border:none}
 .svg-topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(180deg,rgba(10,10,12,.85) 0%,transparent 100%);pointer-events:none}
 .svg-topbar>*{pointer-events:auto}
+.svg-topbar .qbk{background:rgba(20,20,24,.7);border:1px solid var(--border);color:var(--text2);width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;backdrop-filter:blur(8px);padding:0}
+.svg-topbar .qbk:hover{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.1)}
 .svg-round{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1.5px;font-weight:700}
 .svg-pts{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
 .svg-timer{font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:700}
-.svg-minimap{position:absolute;bottom:20px;right:16px;width:220px;aspect-ratio:16/9;border-radius:var(--radius);border:2px solid rgba(212,168,67,.2);overflow:hidden;z-index:10;transition:all .35s var(--ease);box-shadow:0 8px 32px rgba(0,0,0,.5);transform-origin:bottom right}
-.svg-minimap:hover{width:500px;z-index:20;border-color:rgba(212,168,67,.4);box-shadow:0 12px 48px rgba(0,0,0,.7)}
+.svg-minimap{position:absolute;bottom:20px;right:16px;width:280px;aspect-ratio:16/9;border-radius:var(--radius);border:2px solid rgba(212,168,67,.15);overflow:hidden;z-index:10;transition:all .35s var(--ease);box-shadow:0 8px 32px rgba(0,0,0,.5);transform-origin:bottom right;opacity:.4}
+.svg-minimap:hover{width:720px;z-index:20;opacity:1;border-color:rgba(212,168,67,.4);box-shadow:0 16px 60px rgba(0,0,0,.7)}
 .svg-minimap.sv-expanded{width:100%!important;height:100%!important;bottom:0!important;right:0!important;border-radius:0!important;border:none!important;z-index:15;transition:all .6s cubic-bezier(.4,0,.2,1)}
 .svg-minimap .leaflet-container{width:100%;height:100%;background:#0a0a0c}
 .svg-guess-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;padding:12px 36px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;transition:all .3s var(--ease);letter-spacing:.5px}
@@ -1762,9 +1764,9 @@ function mapClick(lat,lng){
   L.marker([cur.lat,cur.lng],{icon:L.divIcon({className:'',html:`<div class="gl ${ok?'ok':'nok'}">${gn(cur.name)}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(S.map);
   L.circleMarker([cur.lat,cur.lng],{radius:5,color:sc,fillColor:sc,fillOpacity:.45,weight:1.5}).addTo(S.map);
   if(!ok)L.polyline([[lat,lng],[cur.lat,cur.lng]],{color:'rgba(224,92,108,.35)',weight:1.5,dashArray:'5,5'}).addTo(S.map);
-  if(ok){S.sc++;toast("correct",inShape?`✓ ${t('hit')}`:`✓ ${t('hit')} (${Math.round(dist)} km)`);}
-  else if(close){toast("close",`${t('close')} — ${Math.round(dist)} km`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
-  else{toast("wrong",`${Math.round(dist)} ${t('fromT')}`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
+  if(ok){S.sc++;sfx('correct');toast("correct",inShape?`✓ ${t('hit')}`:`✓ ${t('hit')} (${Math.round(dist)} km)`);}
+  else if(close){sfx('wrong');toast("close",`${t('close')} — ${Math.round(dist)} km`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
+  else{sfx('wrong');toast("wrong",`${Math.round(dist)} ${t('fromT')}`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
   S.fb=true;setTimeout(()=>{S.fb=null;S.hint=false;rmToast();if(S.ci+1>=S.qi.length){S.v="results";RR();}else{S.ci++;updQ();}},ok?1000:1800);
 }
 function updQ(){let cur=S.qi[S.ci];document.querySelector('.qn').textContent=gn(cur.name);document.querySelector('.qf').style.width=`${(S.ci/S.qi.length)*100}%`;let vs=document.querySelectorAll('.qv');vs[0].textContent=S.sc;vs[1].textContent=S.mis.length;vs[2].textContent=`${S.ci+1}/${S.qi.length}`;}
@@ -1994,7 +1996,7 @@ function svGoBack(){
 function svDoGuess(){
   if(SV.guessLat===null||SV._guessed)return;
   SV._guessed=true;
-  sfx('guess');
+
   clearInterval(SV.roundTimerInterval);
   document.getElementById('svguess').disabled=true;
   let loc=SV.locs[SV.round];
@@ -2045,6 +2047,7 @@ function svDoGuess(){
 }
 
 function svShowResultCard(dist,pts,loc){
+  sfx(pts>=4500?'correct':'wrong');
   let wrap=document.querySelector('.svg-wrap');
   let distTxt=dist<1?`${Math.round(dist*1000)} m`:dist<100?`${dist.toFixed(1)} km`:`${Math.round(dist)} km`;
   let emoji=pts>=4000?'🎯':pts>=2000?'👍':pts>=500?'🤔':'😅';
@@ -2679,7 +2682,7 @@ async function mpCheckAutoStart(){
 // ══════════════════════════════════════════
 function mp15sCountdown(){
   if(MP._15sTimer)return;
-  sfx('rush');
+
   MP._15sStart=Date.now();
   let wrap=document.querySelector('.svg-wrap');
   if(wrap){
@@ -2980,7 +2983,7 @@ function mpUpdateScoreboard(){
 async function mpDoGuess(){
   if(MP._guessed)return;
   MP._guessed=true;
-  sfx('guess');
+
   clearInterval(MP.roundTimerInterval);
   // Don't clear 15s timer — guesser keeps their countdown running too
 
@@ -3038,10 +3041,15 @@ function mpShowRoundReveal(guesses,roundIdx){
   clearInterval(MP.roundTimerInterval);
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   let el15=document.getElementById('mp15s');if(el15)el15.remove();
-  sfx('correct');
   let wb=document.getElementById('mpWaitBadge');if(wb)wb.remove();
   let loc=MP.locs[roundIdx];
   let myResult=MP.roundResults[roundIdx];
+
+  // Determine if I won this round
+  let myPts=myResult?myResult.pts:0;
+  let bestPts=Math.max(...guesses.map(g=>g.pts));
+  let iWon=myPts>=bestPts&&myPts>0;
+  sfx(iWon?'correct':'wrong');
 
   // Expand map
   let miniEl=document.getElementById('svmini');
@@ -3318,17 +3326,8 @@ function injectWnewBanner(){
 // SOUND SYSTEM
 // ══════════════════════════════════════════
 const GV_SFX={
-  // Default sound URLs — can be replaced with user's own files at geovox.pl/sounds/
-  roundStart:'sounds/round-start.mp3',
-  guess:'sounds/guess.mp3',
   correct:'sounds/correct.mp3',
-  wrong:'sounds/wrong.mp3',
-  countdown:'sounds/countdown.mp3',
-  rush:'sounds/rush.mp3',
-  win:'sounds/win.mp3',
-  lose:'sounds/lose.mp3',
-  click:'sounds/click.mp3',
-  nav:'sounds/nav.mp3'
+  wrong:'sounds/wrong.mp3'
 };
 let _sfxEnabled=localStorage.getItem('gvSfx')!=='off';
 let _sfxVolume=parseFloat(localStorage.getItem('gvSfxVol')||'0.5');
