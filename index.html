@@ -6,16 +6,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
-
-<link rel="icon" type="image/png" sizes="32x32" href="https://www.geovox.pl/iconsite.png">
-<link rel="icon" type="image/png" sizes="16x16" href="https://www.geovox.pl/iconsite.png">
-<link rel="icon" type="image/x-icon" href="https://www.geovox.pl/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180" href="https://www.geovox.pl/iconsite.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="description" content="Interaktywna platforma do nauki geografii. Wskazuj, ucz się, sprawdzaj swoją wiedzę. Mapy fizyczne, StreetVox, multiplayer.">
 <meta property="og:title" content="GEOVOX — Modern geography learning">
 <meta property="og:description" content="Interaktywna platforma do nauki geografii. Mapy fizyczne, StreetVox, multiplayer.">
-<meta property="og:image" content="https://www.geovox.pl/iconsite.png">
+<meta property="og:image" content="https://www.geovox.pl/apple-touch-icon.png">
 <meta property="og:url" content="https://www.geovox.pl">
 <meta property="og:type" content="website">
 <title>GEOVOX — Modern geography learning</title>
@@ -306,6 +301,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .lmc:hover:not(.off)::before{opacity:.8}
 .notif-dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:#e05c6c;box-shadow:0 0 0 0 rgba(224,92,108,.6);animation:notifPulse 2s infinite;z-index:2}
 @keyframes notifPulse{0%{box-shadow:0 0 0 0 rgba(224,92,108,.6)}70%{box-shadow:0 0 0 8px rgba(224,92,108,0)}100%{box-shadow:0 0 0 0 rgba(224,92,108,0)}}
+@keyframes slideInR{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
 .lmc::after{content:'';position:absolute;top:0;right:0;width:120px;height:120px;background:radial-gradient(circle,rgba(212,168,67,.04),transparent);pointer-events:none}
 .lmc .mi{font-size:36px;margin-bottom:16px}
 .lmc .mt{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--text);margin-bottom:8px;letter-spacing:-.4px}
@@ -398,7 +394,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .mp-sb-status.guessing{background:#e05c6c;animation:svPulse 1s infinite}
 
 /* MP Results */
-.mpr-scr{min-height:100vh;padding:24px}
+.mpr-scr{min-height:100vh;max-height:100vh;overflow-y:auto;padding:24px;-webkit-overflow-scrolling:touch}
 
 /* Notifications */
 .mp-notif{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-120px);z-index:9999;background:rgba(18,18,22,.95);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;max-width:400px;width:calc(100% - 32px);transition:transform .4s cubic-bezier(.2,.8,.3,1);box-shadow:0 8px 32px rgba(0,0,0,.5)}
@@ -442,9 +438,20 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .how-ic{font-size:24px;flex-shrink:0;margin-top:2px}
 .how-row b{color:var(--text);font-weight:700}
 /* Compass */
-.sv-compass{position:absolute;top:auto;bottom:140px;left:12px;z-index:12;width:44px;height:44px;border-radius:50%;background:rgba(10,10,12,.75);backdrop-filter:blur(6px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out}
-.sv-compass-n{position:absolute;top:2px;font-size:9px;font-weight:800;color:#e05c6c;font-family:var(--mono)}
-.sv-compass-arrow{font-size:14px;color:var(--gold);transition:transform .15s ease-out}
+.sv-compass{position:absolute;top:auto;bottom:140px;left:12px;z-index:12;width:52px;height:52px;border-radius:50%;background:rgba(60,68,80,.65);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.sv-compass-n{position:absolute;top:4px;font-size:8px;font-weight:800;color:#fff;font-family:var(--mono);letter-spacing:.5px}
+.sv-compass-arrow{width:0;height:0;position:relative}
+.sv-compass-arrow::before{content:'';position:absolute;left:-5px;bottom:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:18px solid #e05c6c}
+.sv-compass-arrow::after{content:'';position:absolute;left:-5px;top:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:18px solid rgba(255,255,255,.75)}
+.sv-compass-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:12;width:280px;height:32px;border-radius:8px;background:rgba(50,55,65,.7);backdrop-filter:blur(10px);overflow:hidden;border:1px solid rgba(255,255,255,.1);box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.sv-compass-strip::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#e05c6c;z-index:3}
+.sv-compass-strip::after{content:'';position:absolute;left:50%;top:0;width:0;height:0;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid #e05c6c;z-index:3}
+.sv-strip-track{position:absolute;top:0;height:100%;white-space:nowrap;display:flex;align-items:center;transition:transform .1s linear;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.35)}
+.sv-strip-mark{display:inline-flex;align-items:center;justify-content:center;width:35px;flex-shrink:0;height:100%;position:relative}
+.sv-strip-mark::after{content:'';position:absolute;bottom:4px;width:1px;height:6px;background:rgba(255,255,255,.2)}
+.sv-strip-mark.major{font-size:13px;font-weight:700;color:rgba(255,255,255,.9)}
+.sv-strip-mark.major::after{height:10px;background:rgba(255,255,255,.5)}
+.sv-strip-mark.n-mark{color:#e05c6c;font-weight:800}
 /* Timer flash */
 .timer-flash{animation:timerPulse .5s ease}
 @keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
@@ -1213,11 +1220,12 @@ const CV={"Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3
 let S={v:"landing",tab:"builtin",fc:null,cs:[],sel:null,qi:[],ci:0,sc:0,mis:[],fb:null,map:null,hint:false,retryMode:false,user:null,stats:null,history:null,svHistory:null,svStats:null,profileTab:'maps',menuOpen:false,timerStart:null,timerInterval:null,nickname:'Anonim',leaderboard:null,lang:'pl'};
 
 // ═══ GAME PREFERENCES ═══
-let GP={mapTheme:'dark',compassSize:'normal'};
+let GP={mapTheme:'dark',compassSize:'normal',compassStyle:'modern'};
 try{let saved=localStorage.getItem('gvPrefs');if(saved)Object.assign(GP,JSON.parse(saved));}catch(e){}
 function saveGP(){try{localStorage.setItem('gvPrefs',JSON.stringify(GP));}catch(e){}}
 function gpSetMap(v){GP.mapTheme=v;saveGP();document.querySelectorAll('.gear-opt[data-g="map"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMapTheme();}
 function gpSetCompass(v){GP.compassSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="compass"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
+function gpSetCompassStyle(v){GP.compassStyle=v;saveGP();document.querySelectorAll('.gear-opt[data-g="cstyle"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
 function gpTileUrl(){
   if(GP.mapTheme==='light')return'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
   if(GP.mapTheme==='voyager')return'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
@@ -1231,7 +1239,36 @@ function gpApplyMapTheme(){
   let bg=GP.mapTheme==='dark'?'#07070a':GP.mapTheme==='light'?'#e8e0d0':'#1a1a2e';
   document.querySelectorAll('.leaflet-container').forEach(el=>el.style.background=bg);
 }
-function gpApplyCompass(){let el=document.getElementById('svCompass');if(!el)return;el.style.transform=GP.compassSize==='hidden'?'scale(0)':GP.compassSize==='small'?'scale(0.7)':'scale(1)';el.style.opacity=GP.compassSize==='hidden'?'0':'1';}
+function gpApplyCompass(){
+  let el=document.getElementById('svCompass');
+  let strip=document.getElementById('svCompassStrip');
+  let hide=GP.compassSize==='hidden';
+  if(GP.compassStyle==='modern'){
+    if(el)el.style.display='none';
+    if(strip){strip.style.display=hide?'none':'';strip.style.transform=`translateX(-50%) scale(${GP.compassSize==='small'?0.8:1})`;}
+  }else{
+    if(strip)strip.style.display='none';
+    if(el){el.style.display=hide?'none':'';el.style.transform=GP.compassSize==='small'?'scale(0.7)':'scale(1)';el.style.opacity=hide?'0':'1';}
+  }
+}
+function compassHtml(){
+  // Build strip marks: 36 marks (every 10°), major at N/NE/E/SE/S/SW/W/NW
+  let dirs=['N','','','NE','','','E','','','SE','','','S','','','SW','','','W','','','NW','','','N','','','NE','','','E','','','SE','','','S'];
+  let marks=dirs.map((d,i)=>{let cls=d?'major':'';if(d==='N')cls+=' n-mark';return `<div class="sv-strip-mark ${cls}">${d}</div>`;}).join('');
+  return `<div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow"></div></div><div class="sv-compass-strip" id="svCompassStrip"><div class="sv-strip-track" id="svStripTrack">${marks}${marks}</div></div>`;
+}
+function updateCompassHeading(h){
+  // Classic: rotate compass
+  let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';
+  let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';
+  // Modern strip: shift track
+  let track=document.getElementById('svStripTrack');
+  if(track){
+    // 36 marks × 35px = 1260px per 360°
+    let px=(h/360)*1260;
+    track.style.transform='translateX('+(-px+140-17.5)+'px)';
+  }
+}
 let _gearOpen=false;
 function toggleGear(e){if(e)e.stopPropagation();_gearOpen=!_gearOpen;let p=document.getElementById('gearPanel');if(p)p.classList.toggle('open',_gearOpen);}
 document.addEventListener('click',e=>{if(_gearOpen&&!e.target.closest('.gear-panel')&&!e.target.closest('.gear-btn-inline')&&!e.target.closest('.gear-btn-game')){_gearOpen=false;let p=document.getElementById('gearPanel');if(p)p.classList.remove('open');}});
@@ -1246,7 +1283,12 @@ function gearPanel(isTop){
 <button class="gear-opt${GP.mapTheme==='satellite'?' gear-sel':''}" data-g="map" data-v="satellite" onclick="gpSetMap('satellite')">🛰️ ${ml?'Satellite':'Satelita'}</button>
 </div></div>
 <div class="gear-sep"></div>
-<div class="gear-group"><div class="gear-label">🧭 ${ml?'Compass':'Kompas'}</div><div class="gear-opts">
+<div class="gear-group"><div class="gear-label">🧭 ${ml?'Compass style':'Styl kompasu'}</div><div class="gear-opts">
+<button class="gear-opt${GP.compassStyle==='modern'?' gear-sel':''}" data-g="cstyle" data-v="modern" onclick="gpSetCompassStyle('modern')">${ml?'Modern':'Nowoczesny'}</button>
+<button class="gear-opt${GP.compassStyle==='classic'?' gear-sel':''}" data-g="cstyle" data-v="classic" onclick="gpSetCompassStyle('classic')">${ml?'Classic':'Klasyczny'}</button>
+</div></div>
+<div class="gear-sep"></div>
+<div class="gear-group"><div class="gear-label">📏 ${ml?'Compass size':'Rozmiar kompasu'}</div><div class="gear-opts">
 <button class="gear-opt${GP.compassSize==='normal'?' gear-sel':''}" data-g="compass" data-v="normal" onclick="gpSetCompass('normal')">${ml?'Normal':'Normalny'}</button>
 <button class="gear-opt${GP.compassSize==='small'?' gear-sel':''}" data-g="compass" data-v="small" onclick="gpSetCompass('small')">${ml?'Small':'Mały'}</button>
 <button class="gear-opt${GP.compassSize==='hidden'?' gear-sel':''}" data-g="compass" data-v="hidden" onclick="gpSetCompass('hidden')">${ml?'Hidden':'Ukryty'}</button>
@@ -1435,7 +1477,7 @@ function rLanding(a){
 <!-- HERO -->
 <div class="lin">${langSw}${authBtn}
 <div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div>
-<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.5.9</div>
+<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.6</div>
 <div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div>
 <p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
 </div>
@@ -1536,7 +1578,7 @@ function rLanding(a){
 
 <!-- FOOTER -->
 <div class="land-footer">
-<div class="land-footer-ver">GEOVOX Beta 1.5.9 · © 2026</div>
+<div class="land-footer-ver">GEOVOX Beta 1.6 · © 2026</div>
 <div style="display:flex;gap:16px;justify-content:center;margin-bottom:10px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">💼 LinkedIn</a></div>
 <div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
 </div>
@@ -1789,7 +1831,7 @@ function mapClick(lat,lng){
   if(ok){S.sc++;sfx('correct');toast("correct",inShape?`✓ ${t('hit')}`:`✓ ${t('hit')} (${Math.round(dist)} km)`);}
   else if(close){sfx('wrong');toast("close",`${t('close')} — ${Math.round(dist)} km`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
   else{sfx('wrong');toast("wrong",`${Math.round(dist)} ${t('fromT')}`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
-  S.fb=true;setTimeout(()=>{S.fb=null;S.hint=false;rmToast();if(S.ci+1>=S.qi.length){S.v="results";RR();}else{S.ci++;updQ();}},ok?1000:1800);
+  S.fb=true;setTimeout(()=>{S.fb=null;S.hint=false;rmToast();if(S.ci+1>=S.qi.length){S.v="results";RR();}else{S.ci++;updQ();}},ok?500:1000);
 }
 function updQ(){let cur=S.qi[S.ci];document.querySelector('.qn').textContent=gn(cur.name);document.querySelector('.qf').style.width=`${(S.ci/S.qi.length)*100}%`;let vs=document.querySelectorAll('.qv');vs[0].textContent=S.sc;vs[1].textContent=S.mis.length;vs[2].textContent=`${S.ci+1}/${S.qi.length}`;}
 function toast(t,msg){rmToast();let e=document.createElement('div');e.className=`toast ${t}`;e.textContent=msg;e.id='toast';document.body.appendChild(e);}
@@ -1930,7 +1972,7 @@ function startSvGame(){
 function rSvGame(a){
   let loc=SV.locs[SV.round];
   let timeTxt=SV.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${SV.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
 
   SV._startLat=loc.lat;SV._startLng=loc.lng;SV._guessed=false;
 
@@ -1958,7 +2000,7 @@ function rSvGame(a){
     }
     SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),panoOpts);
 
-    SV.svPano.addListener('pov_changed',()=>{let h=SV.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+    SV.svPano.addListener('pov_changed',()=>{updateCompassHeading(SV.svPano.getPov().heading);});
     // Upside down mode
     if(SV.upsideDown){let pe=document.getElementById('svpano');if(pe)pe.style.transform='scaleY(-1)';}
   }); // end svService.getPanorama callback
@@ -2496,6 +2538,13 @@ function mpSubscribe(lobbyId){
   mpRefreshPlayers();
 }
 
+function mpToast(msg){
+  let t=document.createElement('div');
+  t.style.cssText='position:fixed;top:20px;right:20px;z-index:999;padding:12px 20px;background:rgba(10,10,14,.92);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-weight:600;font-family:var(--body);backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideInR .3s ease;max-width:300px';
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3500);
+}
+
 async function mpRefreshPlayers(){
   if(!MP.lobby)return;
   const{data}=await sb.from('sv_players').select('*').eq('lobby_id',MP.lobby.id);
@@ -2618,8 +2667,30 @@ function mpSubscribeAsync(lobbyId){
     if(MP.channel)MP.channel.unsubscribe();
     MP.channel=sb.channel('lobby-'+lobbyId,{config:{broadcast:{self:true}}});
 
-    // Player join/leave → refresh
-    MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
+    // Player join/leave → refresh + handle leaves
+    MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},async(payload)=>{
+      let oldPlayers=[...MP.players];
+      await mpRefreshPlayers();
+      // Detect who left
+      if(payload.eventType==='DELETE'||oldPlayers.length>MP.players.length){
+        let leftP=oldPlayers.filter(op=>!MP.players.find(np=>np.user_id===op.user_id));
+        leftP.forEach(p=>{
+          if(p.user_id===S.user?.id)return;
+          let nick=p.nickname||'?';
+          mpToast(S.lang==='en'?`${nick} left the game`:`${nick} opuścił grę`);
+        });
+        // During active game: if only 1 player left → auto-win
+        if(['mpgame','mpcountdown'].includes(S.v)&&MP.players.length<=1){
+          clearInterval(MP.roundTimerInterval);
+          if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+          let el15=document.getElementById('mp15s');if(el15)el15.remove();
+          setTimeout(()=>{
+            mpToast(S.lang==='en'?'You win! All opponents left.':'Wygrywasz! Wszyscy przeciwnicy wyszli.');
+            setTimeout(()=>{S.v='mpresults';RR();},2000);
+          },500);
+        }
+      }
+    });
 
     // Lobby status changes
     MP.channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'sv_lobbies',filter:`id=eq.${lobbyId}`},async(payload)=>{
@@ -2896,7 +2967,7 @@ function rMpCountdown(a){
   let sep=MP.players.length===2?'<div class="mpc-vs-big">VS</div>':'<div class="mpc-vs-big">⚔️</div>';
   let cards=playerCards.join(sep);
 
-  a.innerHTML=`<div class="mpc-scr"><div class="mpc-cards fi">${cards}</div><div class="mpc-num" id="mpcNum">3</div></div>`;
+  a.innerHTML=`<div class="mpc-scr"><div class="mpc-cards fi">${cards}</div><div class="mpc-num" id="mpcNum">5</div></div>`;
 
   // Fetch stats for all players asynchronously
   MP.players.forEach(async(p)=>{
@@ -2912,19 +2983,18 @@ function rMpCountdown(a){
     }catch(e){}
   });
 
-  // Countdown animation
-  let nums=['5','4','3','2','1','START!'];
+  // Countdown animation 5-4-3-2-1-START!
+  let nums=['4','3','2','1','START!'];
   let i=0;
   let iv=setInterval(()=>{
-    i++;
     let el=document.getElementById('mpcNum');
     if(!el){clearInterval(iv);return;}
     if(i<nums.length){
       el.classList.remove('pop');void el.offsetWidth;
       el.textContent=nums[i];
       el.classList.add('pop');
-    }
-    if(i>=nums.length){
+      i++;
+    }else{
       clearInterval(iv);
       setTimeout(()=>{S.v='mpgame';RR();},500);
     }
@@ -2947,7 +3017,7 @@ function rMpGame(a){
     timeTxt=`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`;
   }
 
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div><div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow">▲</div></div><div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
 
   MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
   MP._15sTimer=null;MP._15sStart=null;
@@ -2961,7 +3031,7 @@ function rMpGame(a){
       position:pos,pov:{heading:Math.random()*360,pitch:0},zoom:0,
       disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
     });
-    MP.svPano.addListener('pov_changed',()=>{let h=MP.svPano.getPov().heading;let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';});
+    MP.svPano.addListener('pov_changed',()=>{updateCompassHeading(MP.svPano.getPov().heading);});
     // Upside down mode
     if(MP.upsideDown){let pe=document.getElementById('svpano');if(pe)pe.style.transform='scaleY(-1)';}
   });
@@ -3067,6 +3137,21 @@ function mpTimeUp(){
   }
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  // Host: force reveal after 3s grace period if not all players submitted
+  if(MP.isHost&&!MP._revealSent){
+    setTimeout(async()=>{
+      if(MP._revealSent)return;
+      await mpRefreshPlayers();
+      if(MP._revealSent)return;
+      MP._revealSent=true;
+      let guesses=MP.players.map(p=>{
+        let rr=p.round_results?p.round_results[MP.round]:null;
+        return{nick:p.nickname||'?',uid:p.user_id,lat:rr?rr.guessLat:null,lng:rr?rr.guessLng:null,dist:rr?rr.dist:99999,pts:rr?rr.pts:0};
+      });
+      MP.channel.send({type:'broadcast',event:'round-reveal',payload:{guesses,round:MP.round}});
+      mpShowRoundReveal(guesses,MP.round);
+    },3000);
+  }
 }
 
 // ══════════════════════════════════════════
@@ -3076,9 +3161,11 @@ function mpShowRoundReveal(guesses,roundIdx){
   if(MP._revealShown)return;
   MP._revealShown=true;
   // CRITICAL: clear ALL timers when round ends
-  clearInterval(MP.roundTimerInterval);
+  clearInterval(MP.roundTimerInterval);MP.roundTimerInterval=null;
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  MP._15sStart=null;
   let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  let svTimerEl=document.getElementById('svtimer');if(svTimerEl)svTimerEl.style.display='none';
   let wb=document.getElementById('mpWaitBadge');if(wb)wb.remove();
   let loc=MP.locs[roundIdx];
   let myResult=MP.roundResults[roundIdx];
@@ -3319,14 +3406,19 @@ function injectBugButton(){
 // WHAT'S NEW BANNER
 // ══════════════════════════════════════════
 const CHANGELOG={
-  version:'Beta 1.5.9',
+  version:'Beta 1.6',
   items:[
-    {tag:'new',text:{pl:'🙃 Tryb „Do góry nogami" — Street View odwrócony o 180°! Dostępny w pokoju prywatnym',en:'🙃 "Upside down" mode — Street View flipped 180°! Available in private rooms'}},
-    {tag:'new',text:{pl:'Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'Correct/wrong sounds in physical maps and StreetVox'}},
-    {tag:'change',text:{pl:'Minimapa powiększa się po najechaniu myszką (format 16:9)',en:'Minimap enlarges on hover (16:9 aspect ratio)'}},
-    {tag:'change',text:{pl:'Przycisk ✕ w StreetVox dopasowany do kolorystyki strony',en:'✕ button in StreetVox matches site colors'}},
-    {tag:'fix',text:{pl:'Panel ustawień i „Co nowego?" ukrywane podczas gry',en:'Settings panel and "What\'s new?" hidden during gameplay'}},
-    {tag:'fix',text:{pl:'Poprawione tagi favicon dla wyszukiwarek',en:'Fixed favicon tags for search engines'}}
+    {tag:'new',text:{pl:'🧭 Dwa style kompasu — nowoczesny (pasek kierunkowy) i klasyczny (okrągły w stylu iOS)',en:'🧭 Two compass styles — modern (heading strip) and classic (iOS-style circle)'}},
+    {tag:'new',text:{pl:'🙃 Tryb „Do góry nogami" — Street View odwrócony o 180°, dostępny w solo i pokoju prywatnym',en:'🙃 "Upside down" mode — Street View flipped 180°, available in solo and private rooms'}},
+    {tag:'new',text:{pl:'🔊 Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'🔊 Correct/wrong sounds in physical maps and StreetVox'}},
+    {tag:'new',text:{pl:'💬 Powiadomienia o wyjściu gracza z pokoju/rozgrywki',en:'💬 Notifications when a player leaves room/game'}},
+    {tag:'change',text:{pl:'Sekcja „Modyfikatory" w konfiguracji gry (rush, do góry nogami) jako karty',en:'"Modifiers" section in game config (rush, upside down) as cards'}},
+    {tag:'change',text:{pl:'Minimapa z prześwitem (opacity), powiększa się 2.5× po najechaniu (16:9)',en:'Translucent minimap (opacity), enlarges 2.5× on hover (16:9)'}},
+    {tag:'fix',text:{pl:'Odliczanie 5-4-3-2-1 zamiast 3-4-3-2-1',en:'Countdown 5-4-3-2-1 instead of 3-4-3-2-1'}},
+    {tag:'fix',text:{pl:'Gracz bez odpowiedzi dostaje 0 pkt zamiast blokować grę',en:'Player with no answer gets 0 pts instead of blocking the game'}},
+    {tag:'fix',text:{pl:'Scroll na ekranie wyników multiplayer',en:'Scroll on multiplayer results screen'}},
+    {tag:'fix',text:{pl:'Timer 15s znika po pokazaniu wyników rundy',en:'15s timer disappears after round reveal'}},
+    {tag:'fix',text:{pl:'Szybsze przejście między pytaniami na mapach fizycznych',en:'Faster transition between questions on physical maps'}}
   ]
 };
 
