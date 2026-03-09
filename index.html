@@ -18,7 +18,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 // Google Analytics — load only if user consented
 function loadGA(){
@@ -42,16 +42,17 @@ if(localStorage.getItem('gvCookies')==='accepted')loadGA();
   --gold:#d4a843;--gold-bright:#f0c850;--gold-dim:rgba(212,168,67,0.08);
   --correct:#6ec97a;--correct-dim:rgba(110,201,122,0.1);
   --wrong:#e05c6c;--wrong-dim:rgba(224,92,108,0.1);
-  --serif:'Space Grotesk',system-ui,sans-serif;--body:'Plus Jakarta Sans',system-ui,sans-serif;
+  --serif:'Sora',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;
   --mono:'JetBrains Mono',monospace;
-  --ease:cubic-bezier(0.16,1,0.3,1);--radius:14px;--radius-sm:10px;
+  --ease:cubic-bezier(0.16,1,0.3,1);--radius:16px;--radius-sm:10px;
+  --glow:rgba(212,168,67,0.15);
 }
 /* Game settings gear */
 .gear-btn-inline{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
 .gear-btn-inline:hover{color:var(--gold);border-color:var(--gold)}
 .gear-btn-game{position:fixed;bottom:100px;left:12px;z-index:800;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .gear-btn-game:hover{background:rgba(0,0,0,.8);color:var(--gold);border-color:var(--gold)}
-.gear-panel{position:fixed;bottom:145px;left:12px;z-index:900;width:240px;background:rgba(12,12,16,.95);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:none;pointer-events:auto}
+.gear-panel{position:fixed;bottom:145px;left:12px;z-index:900;width:240px;background:rgba(8,12,20,.94);backdrop-filter:blur(28px) saturate(1.3);border:1px solid rgba(212,168,67,.06);border-radius:var(--radius);padding:16px;display:none;pointer-events:auto;box-shadow:0 20px 56px rgba(0,0,0,.5)}
 .gear-panel.gp-top{bottom:auto;top:52px;left:auto;right:12px}
 .gear-panel.open{display:block;animation:fadeIn .2s ease}
 .gear-panel.open{display:block;animation:fadeIn .2s ease}
@@ -75,12 +76,12 @@ if(localStorage.getItem('gvCookies')==='accepted')loadGA();
 .legal-footer a{font-size:11px;color:var(--text3);text-decoration:none;cursor:pointer;transition:color .2s;font-family:var(--mono);letter-spacing:.5px}
 .legal-footer a:hover{color:var(--gold)}
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-font-smoothing:antialiased}
-body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;height:100vh;width:100vw}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden;height:100vh;width:100vw;letter-spacing:.01em}
 
-.fi{animation:fadeIn .6s var(--ease) both}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}.d5{animation-delay:.32s}.d6{animation-delay:.4s}
+.fi{animation:fadeIn .7s var(--ease) both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.08s}.d2{animation-delay:.15s}.d3{animation-delay:.22s}.d4{animation-delay:.3s}.d5{animation-delay:.38s}.d6{animation-delay:.46s}
 
 /* ═══════════ SPLASH ═══════════ */
 .splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
@@ -117,9 +118,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .hstat span{font-size:12px;font-weight:700;color:var(--text)}
 
 /* ═══════════ LANDING ═══════════ */
-.landing{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.landing::-webkit-scrollbar{width:4px}
-.landing::-webkit-scrollbar-thumb{background:rgba(212,168,67,0.12);border-radius:10px}
+.landing{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.landing::-webkit-scrollbar{width:3px}
+.landing::-webkit-scrollbar-thumb{background:rgba(201,160,66,0.1);border-radius:10px}
 
 /* Landing sections below fold */
 .land-section{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:60px 24px 40px}
@@ -153,16 +154,22 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .scroll-hint-arrow{display:block;font-size:18px;color:var(--gold);opacity:.5;margin-top:4px}
 @keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
 /* Landing navbar */
-.land-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:rgba(6,6,10,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.land-nav-logo{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-1px;cursor:pointer}
+.land-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;background:rgba(6,6,10,.7);backdrop-filter:blur(28px) saturate(1.4);border-bottom:1px solid rgba(212,168,67,.04)}
+.land-nav-logo{font-family:var(--serif);font-size:22px;font-weight:800;letter-spacing:-1.5px;cursor:pointer}
 .land-nav-logo .w{color:#fff}.land-nav-logo .g{color:var(--gold-bright)}
 .land-nav-right{display:flex;align-items:center;gap:8px}
 .land-nav .lang-sw{position:static;display:flex;gap:4px}
 .land-nav .lang-sw button{padding:4px 8px;font-size:11px}
+.land-nav .lusr{padding:6px 14px 6px 6px;gap:8px}
+.land-nav .lusr img{width:28px;height:28px}
+.land-nav .lusr .un{font-size:12px}
+.land-nav .llog-styled{padding:7px 16px;font-size:12px;gap:6px}
+.land-nav .llog-styled svg{width:15px;height:15px}
+.land-nav .gear-btn-inline{width:30px;height:30px;font-size:13px}
 /* Landing nav pills */
 .land-pills{display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap;position:relative;z-index:1}
-.land-pill{padding:8px 18px;border-radius:30px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;font-family:var(--body);font-weight:600;cursor:pointer;transition:all .25s var(--ease);text-decoration:none;white-space:nowrap}
-.land-pill:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px)}
+.land-pill{padding:8px 20px;border-radius:30px;border:1px solid rgba(212,168,67,.05);background:rgba(212,168,67,.02);color:var(--text2);font-size:12px;font-family:var(--body);font-weight:600;cursor:pointer;transition:all .3s var(--ease);text-decoration:none;white-space:nowrap;backdrop-filter:blur(8px)}
+.land-pill:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,168,67,.06)}
 /* Auth button themed */
 .llog-styled{display:inline-flex;align-items:center;gap:10px;padding:10px 24px;border-radius:40px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .25s var(--ease);backdrop-filter:blur(8px)}
 .llog-styled:hover{border-color:var(--gold);background:var(--gold-dim);transform:translateY(-1px)}
@@ -170,7 +177,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 /* Auth page */
 .auth-page{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow-y:auto}
 .auth-card{max-width:400px;width:90%;padding:40px 32px;text-align:center}
-.auth-logo{font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:-2px;margin-bottom:8px}
+.auth-logo{font-family:var(--serif);font-size:44px;font-weight:800;letter-spacing:-2.5px;margin-bottom:8px}
 .auth-logo .w{color:#fff}.auth-logo .g{color:var(--gold-bright)}
 .auth-sub{font-size:14px;color:var(--text2);margin-bottom:32px;line-height:1.5}
 .auth-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:15px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .25s var(--ease)}
@@ -197,7 +204,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 /* What's New banner */
 .wnew-trigger{position:fixed;top:50%;right:0;z-index:200;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:mixed;padding:12px 8px;background:var(--gold);color:var(--bg);font-size:11px;font-weight:700;font-family:var(--body);cursor:pointer;border-radius:var(--radius-sm) 0 0 var(--radius-sm);letter-spacing:.5px;transition:all .25s var(--ease);box-shadow:-2px 0 16px rgba(212,168,67,.2)}
 .wnew-trigger:hover{padding-right:12px;box-shadow:-4px 0 24px rgba(212,168,67,.3)}
-.wnew-panel{position:fixed;top:0;right:-400px;bottom:0;width:380px;max-width:90vw;z-index:300;background:var(--surface-solid);border-left:1px solid var(--border);box-shadow:-8px 0 40px rgba(0,0,0,.4);transition:right .35s var(--ease);overflow-y:auto;padding:28px 24px}
+.wnew-panel{position:fixed;top:0;right:-400px;bottom:0;width:380px;max-width:90vw;z-index:300;background:rgba(8,12,20,.97);backdrop-filter:blur(28px) saturate(1.3);border-left:1px solid rgba(212,168,67,.05);box-shadow:-16px 0 56px rgba(0,0,0,.5);transition:right .4s var(--ease);overflow-y:auto;padding:32px 28px}
 .wnew-panel.open{right:0}
 .wnew-overlay{position:fixed;inset:0;z-index:299;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:all .3s}
 .wnew-overlay.open{opacity:1;visibility:visible}
@@ -228,53 +235,147 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .bug-send:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(212,168,67,.3)}
 .bug-send:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
 .bug-sent{text-align:center;padding:16px 0;color:var(--gold);font-size:13px;font-weight:600}
-/* Demo showcases */
-.demo-section{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 24px}
-.demo-block{margin-bottom:48px}
-.demo-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
-.demo-header h3{font-family:var(--serif);font-size:clamp(18px,3.5vw,24px);font-weight:700;color:var(--text)}
-.demo-header h3 span{color:var(--gold)}
-.demo-play{padding:10px 24px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-weight:700;font-family:var(--body);font-size:13px;cursor:pointer;transition:all .2s}
-.demo-play:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(212,168,67,.3)}
-.demo-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px;max-width:600px}
-.demo-window{border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;position:relative;background:#0a0a0e}
-.demo-window-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,215,0,.03);border-bottom:1px solid var(--border)}
+/* ═══════════ NEW LANDING ═══════════ */
+.anim-up{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.anim-up.in-view{opacity:1;transform:translateY(0)}
+/* Hero — animations fire only after .land-revealed is added (post-splash) */
+.hero .anim-up{opacity:0;transform:translateY(40px) scale(.96);animation:none}
+.land-revealed .hero .anim-up{animation:heroReveal 1s var(--ease) both}
+.land-revealed .hero .d1{animation-delay:0s}
+.land-revealed .hero .d2{animation-delay:.12s}
+.land-revealed .hero .d3{animation-delay:.24s}
+.land-revealed .hero .d4{animation-delay:.38s}
+.land-revealed .hero .d5{animation-delay:.55s}
+.land-revealed .hero .d6{animation-delay:.75s}
+@keyframes heroReveal{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* Navbar slides in from top */
+.land-nav{opacity:0;transform:translateY(-100%);transition:none}
+.land-revealed .land-nav{opacity:1;transform:translateY(0);transition:opacity .6s var(--ease) .1s,transform .6s var(--ease) .1s}
+.lbg-grain{position:absolute;inset:0;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:128px}
+.lbg-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(212,168,67,.008) 1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.008) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 50% 30%,black 15%,transparent 55%)}
+.land-nav-logo{font-family:var(--serif);font-size:20px;font-weight:800;letter-spacing:-1px;cursor:pointer}
+.land-nav-logo .w{color:#fff}.land-nav-logo .g{color:var(--gold-bright)}
+.land-nav-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.nav-links{display:flex;gap:4px}
+.nav-link{padding:6px 14px;font-size:12px;color:var(--text2);cursor:pointer;transition:color .2s;font-weight:500;border-radius:20px}
+.nav-link:hover{color:var(--gold)}
+@media(max-width:600px){.nav-links{display:none}}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;position:relative}
+.hero-content{max-width:680px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:30px;background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.1);font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.5px;font-weight:600;margin-bottom:24px}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--correct);box-shadow:0 0 8px rgba(110,201,122,.6);animation:onPulse 2s ease infinite}
+.hero-title{font-family:var(--serif);font-size:clamp(72px,16vw,120px);font-weight:800;letter-spacing:-6px;line-height:.9;margin-bottom:20px}
+.hero-title .w{color:#fff}
+.hero-title .g{color:var(--gold-bright);text-shadow:0 0 100px rgba(212,168,67,.2),0 0 250px rgba(212,168,67,.06)}
+.hero-sub{font-family:var(--serif);font-size:clamp(18px,3vw,28px);font-weight:600;color:var(--text);margin-bottom:12px;letter-spacing:-.5px}
+.hero-desc{font-size:clamp(14px,2vw,16px);color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto 32px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-primary{padding:14px 36px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold-bright));color:var(--bg);font-size:14px;font-weight:700;font-family:var(--body);cursor:pointer;transition:all .3s var(--ease);box-shadow:0 4px 24px rgba(212,168,67,.2);letter-spacing:.3px}
+.cta-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 40px rgba(212,168,67,.3)}
+.cta-secondary{padding:14px 36px;border-radius:50px;border:1px solid rgba(212,168,67,.15);background:rgba(212,168,67,.04);color:var(--text);font-size:14px;font-weight:600;font-family:var(--body);cursor:pointer;transition:all .3s var(--ease);backdrop-filter:blur(8px)}
+.cta-secondary:hover{border-color:var(--gold);background:rgba(212,168,67,.08);transform:translateY(-2px)}
+.hero-scroll-indicator{position:absolute;bottom:40px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-line{width:1px;height:40px;background:linear-gradient(180deg,var(--gold),transparent);animation:scrollPulse 2s ease infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(1)}50%{opacity:.8;transform:scaleY(1.2)}}
+.hero-scroll-indicator span{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:2px;text-transform:uppercase}
+.stats-bar{display:flex;align-items:center;justify-content:center;gap:0;padding:32px 24px;margin:0 auto;max-width:700px}
+.stat-item{text-align:center;padding:0 clamp(16px,4vw,40px)}
+.stat-num{font-family:var(--serif);font-size:clamp(28px,5vw,40px);font-weight:800;color:var(--text);letter-spacing:-1px}
+.stat-label{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+.stat-divider{width:1px;height:40px;background:linear-gradient(180deg,transparent,var(--border),transparent)}
+.section-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;text-align:center;margin-bottom:8px}
+.section-title{font-family:var(--serif);font-size:clamp(24px,5vw,38px);font-weight:700;color:var(--text);text-align:center;margin-bottom:12px;letter-spacing:-1px}
+.section-sub{font-size:clamp(13px,2vw,15px);color:var(--text2);text-align:center;max-width:550px;margin:0 auto 36px;line-height:1.7}
+.modes-section{max-width:800px;margin:0 auto;padding:60px 24px 40px}
+.mode-grid{display:flex;flex-direction:column;gap:14px;margin-top:32px}
+.mode-card{border-radius:20px;border:1px solid var(--border);background:rgba(212,168,67,.015);cursor:pointer;transition:all .5s var(--ease);overflow:hidden;position:relative}
+.mode-card:hover:not(.off){border-color:rgba(212,168,67,.16);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.25),0 0 48px rgba(212,168,67,.04)}
+.mode-card-glow{position:absolute;top:0;right:0;width:200px;height:200px;background:radial-gradient(circle,rgba(212,168,67,.04),transparent);pointer-events:none}
+.mode-card-lg{padding:0}
+.mode-card-lg .mode-card-content{display:flex;align-items:center;gap:20px;padding:28px}
+.mode-icon-wrap{width:64px;height:64px;border-radius:16px;background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mode-icon{font-size:32px}
+.mode-info{flex:1}
+.mode-info h3{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-.3px}
+.mode-info p{font-size:13px;color:var(--text2);line-height:1.55}
+.mode-features{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mode-features span{font-size:10px;font-family:var(--mono);padding:3px 10px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
+.mode-arrow{font-size:20px;color:var(--text3);transition:all .3s;flex-shrink:0}
+.mode-card:hover:not(.off) .mode-arrow{color:var(--gold);transform:translateX(4px)}
+.mode-status{position:absolute;top:16px;right:16px;font-size:9px;font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;padding:4px 12px;border-radius:20px}
+.mode-status.on{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(212,168,67,.12)}
+.mode-status.so{background:rgba(255,255,255,.02);color:var(--text3);border:1px solid rgba(255,255,255,.04)}
+.mode-card-sm{padding:16px 20px}
+.mode-card-sm .mode-card-content{display:flex;align-items:center;gap:14px}
+.mode-icon-sm{font-size:24px;flex-shrink:0}
+.mode-info-sm{flex:1}
+.mode-info-sm h4{font-size:14px;font-weight:700;color:var(--text2)}
+.mode-info-sm p{font-size:12px;color:var(--text3)}
+.mode-card.off{opacity:.4;cursor:default}
+.mode-card-sm .mode-status{position:static;margin-left:auto;flex-shrink:0}
+.demo-section{max-width:800px;margin:0 auto;padding:60px 24px 20px}
+.demo-window{border-radius:16px;border:1px solid var(--border);overflow:hidden;position:relative;background:#0a0a0e;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.demo-window-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:rgba(212,168,67,.02);border-bottom:1px solid var(--border)}
 .demo-window-dot{width:8px;height:8px;border-radius:50%}
-.demo-window-body{position:relative;height:340px;overflow:hidden}
-@media(max-width:600px){.demo-window-body{height:260px}
-.lmodes{grid-template-columns:repeat(2,1fr);gap:8px}
-.lmc{padding:16px 14px 14px}
-.mi{font-size:28px!important;margin-bottom:8px!important}
-.mt{font-size:14px!important}
-.md{font-size:11px!important;line-height:1.4!important}
-.mtag{font-size:8px!important;padding:3px 8px!important}
-.land-pills{gap:6px}.land-pill{padding:6px 14px;font-size:11px}
+.demo-window-body{position:relative;height:380px;overflow:hidden}
+.about-section{max-width:800px;margin:0 auto;padding:60px 24px 40px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+@media(max-width:600px){.about-grid{grid-template-columns:1fr}}
+.about-card{background:rgba(212,168,67,.015);border:1px solid var(--border);border-radius:16px;padding:24px;transition:all .3s var(--ease)}
+.about-card:hover{border-color:rgba(212,168,67,.12);transform:translateY(-2px)}
+.about-icon{font-size:24px;margin-bottom:10px}
+.about-card h4{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
+.about-card p{font-size:13px;color:var(--text2);line-height:1.65}
+.creator-card{display:flex;align-items:flex-start;gap:20px;background:rgba(212,168,67,.02);border:1px solid var(--border);border-radius:16px;padding:28px}
+.creator-avatar{font-size:44px;flex-shrink:0}
+.creator-info h4{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px}
+.creator-info p{font-size:13px;color:var(--text2);line-height:1.65}
+.creator-info p i{color:var(--text3)}
+.creator-links{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+.creator-links a{color:var(--gold);font-size:12px;text-decoration:none;transition:opacity .2s}
+.creator-links a:hover{opacity:.7}
+.land-footer{text-align:center;padding:48px 24px 60px;border-top:1px solid var(--border)}
+.footer-logo{font-family:var(--serif);font-size:24px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.footer-logo .w{color:var(--text3)}.footer-logo .g{color:var(--text2)}
+.land-footer-ver{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:14px}
+.footer-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.footer-links a{font-size:12px;color:var(--text3);text-decoration:none;cursor:pointer;transition:color .2s;font-family:var(--mono);letter-spacing:.3px}
+.footer-links a:hover{color:var(--gold)}
+@media(max-width:600px){
+.hero-title{letter-spacing:-3px}
+.hero-cta{flex-direction:column;align-items:center}
+.cta-primary,.cta-secondary{width:100%;max-width:280px;text-align:center}
+.mode-card-lg .mode-card-content{flex-direction:column;align-items:flex-start;padding:20px}
+.mode-arrow{display:none}
+.stats-bar{flex-wrap:wrap;gap:0}
+.stat-divider{display:none}
+.stat-item{width:50%;padding:12px 0}
+.demo-window-body{height:260px}
+.creator-card{flex-direction:column;text-align:center}
+.creator-links{justify-content:center}
+.land-nav{padding:10px 16px}
+.wnew-trigger{padding:10px 6px;font-size:9px}
 .llog-styled{padding:8px 16px;font-size:12px;gap:6px}
 .llog-styled svg{width:16px;height:16px}
-.wnew-trigger{padding:10px 6px;font-size:9px}
-.scroll-hint{margin-top:12px}
-.scroll-hint span{font-size:11px}
 }
-.demo-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.demo-tag{font-size:10px;font-family:var(--mono);padding:4px 10px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
 
 /* Depth background */
 .lbg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.lbg .orb{position:absolute;border-radius:50%;filter:blur(120px)}
-.lbg .o1{width:700px;height:700px;background:rgba(212,168,67,0.04);top:-20%;left:-15%;animation:oF 22s ease-in-out infinite}
-.lbg .o2{width:550px;height:550px;background:rgba(240,200,80,0.03);bottom:-25%;right:-12%;animation:oF 28s ease-in-out infinite reverse}
-.lbg .o3{width:400px;height:400px;background:rgba(212,168,67,0.025);top:35%;left:55%;animation:oF 18s ease-in-out 4s infinite}
-@keyframes oF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-50px) scale(1.05)}66%{transform:translate(-30px,40px) scale(0.95)}}
-.lbg .grd{position:absolute;inset:0;background-image:linear-gradient(rgba(212,168,67,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.015) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse at 50% 40%,black 20%,transparent 65%)}
-.lbg .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,var(--bg) 100%)}
+.lbg .orb{position:absolute;border-radius:50%;filter:blur(150px)}
+.lbg .o1{width:900px;height:900px;background:rgba(212,168,67,0.035);top:-25%;left:-20%;animation:oF 26s ease-in-out infinite}
+.lbg .o2{width:700px;height:700px;background:rgba(240,200,80,0.025);bottom:-30%;right:-16%;animation:oF 32s ease-in-out infinite reverse}
+.lbg .o3{width:500px;height:500px;background:rgba(212,168,67,0.03);top:40%;left:55%;animation:oF 22s ease-in-out 4s infinite}
+@keyframes oF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(55px,-65px) scale(1.07)}66%{transform:translate(-40px,50px) scale(0.93)}}
+.lbg .grd{position:absolute;inset:0;background-image:linear-gradient(rgba(212,168,67,.008) 1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.008) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 50% 40%,black 20%,transparent 60%)}
+.lbg .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,var(--bg) 100%)}
 
 .lin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:0 24px}
 
 /* Logo */
 .ltop{padding-top:clamp(48px,10vh,100px);text-align:center;margin-bottom:clamp(8px,2vh,16px)}
-.logo{font-family:var(--serif);font-size:clamp(60px,14vw,96px);font-weight:700;letter-spacing:-4px;line-height:1}
+.logo{font-family:var(--serif);font-size:clamp(62px,14vw,100px);font-weight:800;letter-spacing:-5px;line-height:.95}
 .logo .w{color:#fff}
-.logo .g{color:var(--gold-bright);text-shadow:0 0 60px rgba(240,200,80,0.15)}
+.logo .g{color:var(--gold-bright);text-shadow:0 0 80px rgba(212,168,67,0.2),0 0 200px rgba(212,168,67,0.06)}
 .lcred{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:600;margin-top:10px;margin-bottom:24px}
 .lcred a{color:var(--text3);text-decoration:none;transition:color .3s var(--ease)}
 .lcred a:hover{color:var(--gold)}
@@ -295,24 +396,24 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 
 /* Mode cards */
 .lmodes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:800px;width:100%;margin-bottom:40px}
-.lmc{position:relative;padding:24px 20px 20px;border-radius:18px;border:1px solid var(--border);background:linear-gradient(170deg,rgba(255,215,0,.035),rgba(255,215,0,.005));backdrop-filter:blur(16px);cursor:pointer;transition:all .45s var(--ease);overflow:hidden;text-align:left}
-.lmc:hover:not(.off){border-color:rgba(212,168,67,.2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.2),0 0 0 1px rgba(212,168,67,.06) inset}
-.lmc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-bright),transparent);opacity:.3;transition:opacity .4s}
-.lmc:hover:not(.off)::before{opacity:.8}
+.lmc{position:relative;padding:28px 22px 22px;border-radius:20px;border:1px solid rgba(212,168,67,.05);background:linear-gradient(170deg,rgba(212,168,67,.03),rgba(212,168,67,.008));backdrop-filter:blur(24px);cursor:pointer;transition:all .5s var(--ease);overflow:hidden;text-align:left}
+.lmc:hover:not(.off){border-color:rgba(212,168,67,.18);transform:translateY(-8px);box-shadow:0 24px 64px rgba(0,0,0,.3),0 0 0 1px rgba(212,168,67,.04) inset,0 1px 0 rgba(255,255,255,.02) inset,0 0 40px rgba(212,168,67,.04)}
+.lmc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-bright),transparent);opacity:.15;transition:opacity .5s}
+.lmc:hover:not(.off)::before{opacity:.6}
 .notif-dot{position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:#e05c6c;box-shadow:0 0 0 0 rgba(224,92,108,.6);animation:notifPulse 2s infinite;z-index:2}
 @keyframes notifPulse{0%{box-shadow:0 0 0 0 rgba(224,92,108,.6)}70%{box-shadow:0 0 0 8px rgba(224,92,108,0)}100%{box-shadow:0 0 0 0 rgba(224,92,108,0)}}
 @keyframes slideInR{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
-.lmc::after{content:'';position:absolute;top:0;right:0;width:120px;height:120px;background:radial-gradient(circle,rgba(212,168,67,.04),transparent);pointer-events:none}
-.lmc .mi{font-size:36px;margin-bottom:16px}
-.lmc .mt{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--text);margin-bottom:8px;letter-spacing:-.4px}
-.lmc .md{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:16px}
-.lmc .mtag{display:inline-block;padding:5px 12px;border-radius:20px;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.lmc::after{content:'';position:absolute;top:0;right:0;width:140px;height:140px;background:radial-gradient(circle,rgba(212,168,67,.03),transparent);pointer-events:none}
+.lmc .mi{font-size:38px;margin-bottom:18px}
+.lmc .mt{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:-.5px}
+.lmc .md{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+.lmc .mtag{display:inline-block;padding:5px 14px;border-radius:20px;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
 .lmc .mtag.on{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(212,168,67,.15)}
 .lmc .mtag.so{background:rgba(255,255,255,.02);color:var(--text3);border:1px solid rgba(255,255,255,.04)}
 .lmc.off{opacity:.45;cursor:default}
 
 /* Online counter */
-.online-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;background:rgba(110,201,122,.08);border:1px solid rgba(110,201,122,.15);font-family:var(--mono);font-size:11px;color:rgba(110,201,122,.9);letter-spacing:.5px;font-weight:600;margin-top:12px}
+.online-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;background:rgba(110,201,122,.06);border:1px solid rgba(110,201,122,.12);font-family:var(--mono);font-size:11px;color:rgba(110,201,122,.9);letter-spacing:.5px;font-weight:600;margin-top:12px}
 .online-dot{width:7px;height:7px;border-radius:50%;background:#6ec97a;box-shadow:0 0 6px rgba(110,201,122,.6);animation:onPulse 2s ease infinite}
 @keyframes onPulse{0%,100%{opacity:1}50%{opacity:.4}}
 
@@ -437,21 +538,22 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .how-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;font-size:13px;color:var(--text2);line-height:1.5}
 .how-ic{font-size:24px;flex-shrink:0;margin-top:2px}
 .how-row b{color:var(--text);font-weight:700}
-/* Compass */
-.sv-compass{position:absolute;top:auto;bottom:140px;left:12px;z-index:12;width:52px;height:52px;border-radius:50%;background:rgba(60,68,80,.65);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out;box-shadow:0 2px 12px rgba(0,0,0,.3)}
-.sv-compass-n{position:absolute;top:4px;font-size:8px;font-weight:800;color:#fff;font-family:var(--mono);letter-spacing:.5px}
-.sv-compass-arrow{width:0;height:0;position:relative}
-.sv-compass-arrow::before{content:'';position:absolute;left:-5px;bottom:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:18px solid #e05c6c}
-.sv-compass-arrow::after{content:'';position:absolute;left:-5px;top:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:18px solid rgba(255,255,255,.75)}
-.sv-compass-strip{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:12;width:280px;height:32px;border-radius:8px;background:rgba(50,55,65,.7);backdrop-filter:blur(10px);overflow:hidden;border:1px solid rgba(255,255,255,.1);box-shadow:0 2px 12px rgba(0,0,0,.3)}
-.sv-compass-strip::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#e05c6c;z-index:3}
-.sv-compass-strip::after{content:'';position:absolute;left:50%;top:0;width:0;height:0;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid #e05c6c;z-index:3}
-.sv-strip-track{position:absolute;top:0;height:100%;white-space:nowrap;display:flex;align-items:center;transition:transform .1s linear;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.35)}
-.sv-strip-mark{display:inline-flex;align-items:center;justify-content:center;width:35px;flex-shrink:0;height:100%;position:relative}
-.sv-strip-mark::after{content:'';position:absolute;bottom:4px;width:1px;height:6px;background:rgba(255,255,255,.2)}
-.sv-strip-mark.major{font-size:13px;font-weight:700;color:rgba(255,255,255,.9)}
-.sv-strip-mark.major::after{height:10px;background:rgba(255,255,255,.5)}
-.sv-strip-mark.n-mark{color:#e05c6c;font-weight:800}
+/* Compass — GeoGuessr-style heading bar with needle */
+.sv-compass-bar{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:12;width:320px;height:36px;border-radius:10px;background:rgba(20,20,24,.75);backdrop-filter:blur(12px);overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.sv-compass-bar .needle{position:absolute;left:50%;top:0;transform:translateX(-50%);width:2px;height:100%;background:#e05c6c;z-index:3}
+.sv-compass-bar .needle::after{content:'';position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:6px solid #e05c6c}
+.sv-compass-bar .needle::before{content:'';position:absolute;left:50%;top:-1px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #e05c6c}
+.compass-track{position:absolute;top:0;height:100%;white-space:nowrap;display:flex;align-items:center;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.25);will-change:transform}
+.compass-tick{display:inline-flex;align-items:center;justify-content:center;width:20px;flex-shrink:0;height:100%;position:relative}
+.compass-tick::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:1px;height:8px;background:rgba(255,255,255,.12)}
+.compass-tick.dir{font-size:14px;font-weight:700;color:rgba(255,255,255,.85);width:20px}
+.compass-tick.dir::after{display:none}
+.compass-tick.n-dir{color:#e05c6c;font-weight:800;font-size:15px}
+.compass-tick.sub-dir{font-size:10px;font-weight:600;color:rgba(255,255,255,.4);width:20px}
+.compass-tick.sub-dir::after{display:none}
+.sv-compass-bar .fade-l,.sv-compass-bar .fade-r{position:absolute;top:0;bottom:0;width:40px;z-index:2;pointer-events:none}
+.sv-compass-bar .fade-l{left:0;background:linear-gradient(90deg,rgba(20,20,24,.9),transparent)}
+.sv-compass-bar .fade-r{right:0;background:linear-gradient(270deg,rgba(20,20,24,.9),transparent)}
 /* Timer flash */
 .timer-flash{animation:timerPulse .5s ease}
 @keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
@@ -564,18 +666,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 /* StreetVox Game */
 .svg-wrap{position:relative;width:100%;height:100vh;overflow:hidden}
 .svg-wrap iframe{width:100%;height:100%;border:none}
-.svg-topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(180deg,rgba(10,10,12,.85) 0%,transparent 100%);pointer-events:none}
+.svg-topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(180deg,rgba(4,6,12,.9) 0%,rgba(4,6,12,.4) 60%,transparent 100%);pointer-events:none}
 .svg-topbar>*{pointer-events:auto}
-.svg-topbar .qbk{background:rgba(20,20,24,.7);border:1px solid var(--border);color:var(--text2);width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;backdrop-filter:blur(8px);padding:0}
-.svg-topbar .qbk:hover{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.1)}
+.svg-topbar .qbk{background:rgba(8,12,20,.8);border:1px solid rgba(255,255,255,.06);color:var(--text2);width:36px;height:36px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;backdrop-filter:blur(12px);padding:0}
+.svg-topbar .qbk:hover{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.06)}
 .svg-round{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:1.5px;font-weight:700}
 .svg-pts{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
 .svg-timer{font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:700}
-.svg-minimap{position:absolute;bottom:20px;right:16px;width:280px;aspect-ratio:16/9;border-radius:var(--radius);border:2px solid rgba(212,168,67,.15);overflow:hidden;z-index:10;transition:all .35s var(--ease);box-shadow:0 8px 32px rgba(0,0,0,.5);transform-origin:bottom right;opacity:.4}
-.svg-minimap:hover{width:720px;z-index:20;opacity:1;border-color:rgba(212,168,67,.4);box-shadow:0 16px 60px rgba(0,0,0,.7)}
+.svg-minimap{position:absolute;bottom:20px;right:16px;width:280px;aspect-ratio:16/9;border-radius:var(--radius);border:1.5px solid rgba(212,168,67,.08);overflow:hidden;z-index:10;transition:all .4s var(--ease);box-shadow:0 8px 36px rgba(0,0,0,.5);transform-origin:bottom right;opacity:.4}
+.svg-minimap:hover{width:720px;z-index:20;opacity:1;border-color:rgba(212,168,67,.2);box-shadow:0 20px 72px rgba(0,0,0,.6)}
 .svg-minimap.sv-expanded{width:100%!important;height:100%!important;bottom:0!important;right:0!important;border-radius:0!important;border:none!important;z-index:15;transition:all .6s cubic-bezier(.4,0,.2,1)}
-.svg-minimap .leaflet-container{width:100%;height:100%;background:#0a0a0c}
-.svg-guess-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;padding:12px 36px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;transition:all .3s var(--ease);letter-spacing:.5px}
+.svg-minimap .leaflet-container{width:100%;height:100%;background:#0a0a0e}
+.svg-guess-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;padding:14px 40px;border-radius:var(--radius-sm);border:none;background:linear-gradient(135deg,var(--gold),var(--gold-bright));color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;transition:all .3s var(--ease);letter-spacing:.5px;box-shadow:0 4px 24px rgba(212,168,67,.2)}
 .svg-guess-btn:hover{background:var(--gold-bright);transform:translateX(-50%) translateY(-2px)}
 .svg-guess-btn:disabled{opacity:.4;cursor:default;transform:translateX(-50%)}
 .svg-flag-btn{position:absolute;bottom:24px;left:16px;z-index:10;width:44px;height:44px;border-radius:50%;border:2px solid rgba(212,168,67,.2);background:rgba(10,10,12,.75);backdrop-filter:blur(8px);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1}
@@ -749,7 +851,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .sv-opp{font-size:11px;color:var(--text2);margin-left:4px}
 
 /* Leaflet */
-.leaflet-container{background:#07070a}
+.leaflet-container{background:#0a0a0e}
 .leaflet-control-zoom{border:1px solid var(--border) !important;border-radius:7px !important;overflow:hidden}
 .leaflet-control-zoom a{background:var(--surface-solid) !important;color:var(--text) !important;border-bottom:1px solid var(--border) !important;width:30px !important;height:30px !important;line-height:30px !important;font-size:15px !important}
 .leaflet-control-zoom a:hover{background:var(--surface2) !important}
@@ -1220,12 +1322,11 @@ const CV={"Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3
 let S={v:"landing",tab:"builtin",fc:null,cs:[],sel:null,qi:[],ci:0,sc:0,mis:[],fb:null,map:null,hint:false,retryMode:false,user:null,stats:null,history:null,svHistory:null,svStats:null,profileTab:'maps',menuOpen:false,timerStart:null,timerInterval:null,nickname:'Anonim',leaderboard:null,lang:'pl'};
 
 // ═══ GAME PREFERENCES ═══
-let GP={mapTheme:'dark',compassSize:'normal',compassStyle:'modern'};
+let GP={mapTheme:'dark',compassSize:'normal'};
 try{let saved=localStorage.getItem('gvPrefs');if(saved)Object.assign(GP,JSON.parse(saved));}catch(e){}
 function saveGP(){try{localStorage.setItem('gvPrefs',JSON.stringify(GP));}catch(e){}}
 function gpSetMap(v){GP.mapTheme=v;saveGP();document.querySelectorAll('.gear-opt[data-g="map"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMapTheme();}
 function gpSetCompass(v){GP.compassSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="compass"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
-function gpSetCompassStyle(v){GP.compassStyle=v;saveGP();document.querySelectorAll('.gear-opt[data-g="cstyle"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
 function gpTileUrl(){
   if(GP.mapTheme==='light')return'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
   if(GP.mapTheme==='voyager')return'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
@@ -1233,40 +1334,59 @@ function gpTileUrl(){
   return'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 }
 function gpApplyMapTheme(){
-  // Swap tile layers on all active maps
   [SV.miniMap,MP.miniMap,S.map].forEach(m=>{if(!m)return;m.eachLayer(l=>{if(l._url&&l._url.includes('{z}'))m.removeLayer(l);});L.tileLayer(gpTileUrl(),{maxZoom:18,minZoom:1}).addTo(m);});
-  // Leaflet container bg
-  let bg=GP.mapTheme==='dark'?'#07070a':GP.mapTheme==='light'?'#e8e0d0':'#1a1a2e';
+  let bg=GP.mapTheme==='dark'?'#0a0a0e':GP.mapTheme==='light'?'#e8e0d0':'#1a1a2e';
   document.querySelectorAll('.leaflet-container').forEach(el=>el.style.background=bg);
 }
 function gpApplyCompass(){
-  let el=document.getElementById('svCompass');
-  let strip=document.getElementById('svCompassStrip');
+  let bar=document.getElementById('svCompassBar');
+  if(!bar)return;
   let hide=GP.compassSize==='hidden';
-  if(GP.compassStyle==='modern'){
-    if(el)el.style.display='none';
-    if(strip){strip.style.display=hide?'none':'';strip.style.transform=`translateX(-50%) scale(${GP.compassSize==='small'?0.8:1})`;}
-  }else{
-    if(strip)strip.style.display='none';
-    if(el){el.style.display=hide?'none':'';el.style.transform=GP.compassSize==='small'?'scale(0.7)':'scale(1)';el.style.opacity=hide?'0':'1';}
-  }
+  bar.style.display=hide?'none':'';
+  bar.style.transform=`translateX(-50%) scale(${GP.compassSize==='small'?0.8:1})`;
 }
 function compassHtml(){
-  // Build strip marks: 36 marks (every 10°), major at N/NE/E/SE/S/SW/W/NW
-  let dirs=['N','','','NE','','','E','','','SE','','','S','','','SW','','','W','','','NW','','','N','','','NE','','','E','','','SE','','','S'];
-  let marks=dirs.map((d,i)=>{let cls=d?'major':'';if(d==='N')cls+=' n-mark';return `<div class="sv-strip-mark ${cls}">${d}</div>`;}).join('');
-  return `<div class="sv-compass" id="svCompass"><div class="sv-compass-n">N</div><div class="sv-compass-arrow" id="svCompArrow"></div></div><div class="sv-compass-strip" id="svCompassStrip"><div class="sv-strip-track" id="svStripTrack">${marks}${marks}</div></div>`;
+  // 36 ticks per 360° (every 10°): N . . NE . . E . . SE . . S . . SW . . W . . NW . .
+  // Each tick = 20px, total 720px per 360°. We repeat 3x for seamless wrap.
+  let labels=['N','','','NE','','','E','','','SE','','','S','','','SW','','','W','','','NW','','','N','','','NE','','','E','','','SE','','','S'];
+  let ticks='';
+  for(let rep=0;rep<3;rep++){
+    for(let i=0;i<36;i++){
+      let lbl=labels[i]||'';
+      let cls='compass-tick';
+      if(lbl==='N')cls+=' dir n-dir';
+      else if(lbl.length===1)cls+=' dir';
+      else if(lbl.length===2)cls+=' sub-dir';
+      ticks+=`<div class="${cls}">${lbl}</div>`;
+    }
+  }
+  return `<div class="sv-compass-bar" id="svCompassBar"><div class="fade-l"></div><div class="fade-r"></div><div class="needle"></div><div class="compass-track" id="compassTrack">${ticks}</div></div>`;
 }
+// Lerp compass for smooth "drag" feel
+let _compassTarget=0,_compassCurrent=0,_compassRAF=null;
 function updateCompassHeading(h){
-  // Classic: rotate compass
-  let el=document.getElementById('svCompArrow');if(el)el.style.transform='rotate('+h+'deg)';
-  let n=document.getElementById('svCompass');if(n)n.style.transform='rotate(-'+h+'deg)';
-  // Modern strip: shift track
-  let track=document.getElementById('svStripTrack');
+  _compassTarget=h;
+  if(!_compassRAF)_compassRAF=requestAnimationFrame(_compassLerp);
+}
+function _compassLerp(){
+  // Shortest angle delta
+  let diff=_compassTarget-_compassCurrent;
+  if(diff>180)diff-=360;
+  if(diff<-180)diff+=360;
+  _compassCurrent+=diff*0.15;
+  // Normalize
+  if(_compassCurrent<0)_compassCurrent+=360;
+  if(_compassCurrent>=360)_compassCurrent-=360;
+  let track=document.getElementById('compassTrack');
   if(track){
-    // 36 marks × 35px = 1260px per 360°
-    let px=(h/360)*1260;
-    track.style.transform='translateX('+(-px+140-17.5)+'px)';
+    // 36 ticks × 20px = 720px per 360°
+    let px=(_compassCurrent/360)*720;
+    track.style.transform='translateX('+(-px-720+160)+'px)';
+  }
+  if(Math.abs(diff)>0.1){
+    _compassRAF=requestAnimationFrame(_compassLerp);
+  }else{
+    _compassRAF=null;
   }
 }
 let _gearOpen=false;
@@ -1283,12 +1403,7 @@ function gearPanel(isTop){
 <button class="gear-opt${GP.mapTheme==='satellite'?' gear-sel':''}" data-g="map" data-v="satellite" onclick="gpSetMap('satellite')">🛰️ ${ml?'Satellite':'Satelita'}</button>
 </div></div>
 <div class="gear-sep"></div>
-<div class="gear-group"><div class="gear-label">🧭 ${ml?'Compass style':'Styl kompasu'}</div><div class="gear-opts">
-<button class="gear-opt${GP.compassStyle==='modern'?' gear-sel':''}" data-g="cstyle" data-v="modern" onclick="gpSetCompassStyle('modern')">${ml?'Modern':'Nowoczesny'}</button>
-<button class="gear-opt${GP.compassStyle==='classic'?' gear-sel':''}" data-g="cstyle" data-v="classic" onclick="gpSetCompassStyle('classic')">${ml?'Classic':'Klasyczny'}</button>
-</div></div>
-<div class="gear-sep"></div>
-<div class="gear-group"><div class="gear-label">📏 ${ml?'Compass size':'Rozmiar kompasu'}</div><div class="gear-opts">
+<div class="gear-group"><div class="gear-label">🧭 ${ml?'Compass':'Kompas'}</div><div class="gear-opts">
 <button class="gear-opt${GP.compassSize==='normal'?' gear-sel':''}" data-g="compass" data-v="normal" onclick="gpSetCompass('normal')">${ml?'Normal':'Normalny'}</button>
 <button class="gear-opt${GP.compassSize==='small'?' gear-sel':''}" data-g="compass" data-v="small" onclick="gpSetCompass('small')">${ml?'Small':'Mały'}</button>
 <button class="gear-opt${GP.compassSize==='hidden'?' gear-sel':''}" data-g="compass" data-v="hidden" onclick="gpSetCompass('hidden')">${ml?'Hidden':'Ukryty'}</button>
@@ -1464,126 +1579,233 @@ function rLanding(a){
   let pl=S.lang!=='en';
   let authBtn='';
   if(!S.user){
-    authBtn=`<div class="tbar"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog-styled" onclick="_authMode='register';S.v='auth';RR()">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div></div>`;
+    authBtn=`<div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog-styled" onclick="_authMode='register';S.v='auth';RR()">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div>`;
   }else{
     let av=S.user.user_metadata?.avatar_url||'';
     let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
-    authBtn=`<div class="tbar" style="position:absolute"><div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+    authBtn=`<div class="g-account" style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div><div class="lumenu" id="umenu"><button onclick="S.v='profile';closeMenu();loadStats().then(()=>RR())">📊 ${t('myStats')}</button><button onclick="S._frReturn='landing';closeMenu();loadFriends().then(()=>{S.v='friends';RR()})">👥 ${t('frTitle')}</button><button onclick="S.v='settings';closeMenu();RR()">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
   a.innerHTML=`<div class="landing">
-<div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div>
 
-<!-- HERO -->
-<div class="lin">${langSw}${authBtn}
-<div class="ltop"><div class="logo fi"><span class="w">GEO</span><span class="g">VOX</span></div>
-<div class="lcred fi d1" style="margin-top:6px;letter-spacing:2px;color:var(--gold);opacity:.5;font-size:clamp(14px,2.2vw,17px);font-weight:700">Beta 1.6</div>
-<div class="online-pill fi d1"><div class="online-dot"></div><span id="onlineCount">${onlineCount||1}</span> online</div>
-<p class="lsub fi d2">${pl?'Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.':'Interactive geography learning platform.<br>Point, learn, test your knowledge.'}</p>
-</div>
-<div class="lmodes">
-<div class="lmc fi d3" onclick="if(requireLogin()){S.v='home';RR()}"><div class="mi">🌍</div><div class="mt">${t('physMaps')}</div><div class="md">${t('physDesc')}</div><div class="mtag on">${t('avail')}</div></div>
-<div class="lmc fi d4" onclick="if(requireLogin()){S.v='streetvox';RR()}" style="position:relative"><div class="notif-dot"></div><div class="mi">📍</div><div class="mt">StreetVox</div><div class="md">${t('svDesc')}</div><div class="mtag on">Beta</div></div>
-<div class="lmc off fi d5"><div class="mi">🏳️</div><div class="mt">${pl?'Mapy polityczne':'Political Maps'}</div><div class="md">${pl?'Flagi, granice, stolice — poznaj mapę polityczną świata':'Flags, borders, capitals — learn the political map of the world'}</div><div class="mtag so">${t('soon')}</div></div>
-<div class="lmc off fi d5"><div class="mi">🧩</div><div class="mt">${t('soonT')}</div><div class="md">${t('soonD')}</div><div class="mtag so">${t('soon')}</div></div>
+<!-- AMBIENT BG -->
+<div class="lbg">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="lbg-grain"></div>
+  <div class="lbg-lines"></div>
+  <div class="vig"></div>
 </div>
 
-<!-- NAV PILLS + SCROLL HINT -->
-<div class="land-pills fi d6">
-<a class="land-pill" onclick="document.getElementById('secMaps').scrollIntoView({behavior:'smooth'})">🌍 ${pl?'Mapy fizyczne':'Physical Maps'}</a>
-<a class="land-pill" onclick="document.getElementById('secSV').scrollIntoView({behavior:'smooth'})">📍 StreetVox</a>
-<a class="land-pill" onclick="document.getElementById('secAbout').scrollIntoView({behavior:'smooth'})">💡 ${pl?'O projekcie':'About'}</a>
-</div>
-<div class="scroll-hint fi d6"><span>${pl?'Odkryj więcej':'Discover more'}</span><div class="scroll-hint-arrow">▼</div></div>
-</div>
+<!-- NAVBAR -->
+<nav class="land-nav">
+  <div class="land-nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span class="w">GEO</span><span class="g">VOX</span></div>
+  <div class="land-nav-right">
+    <div class="nav-links">
+      <a class="nav-link" onclick="document.getElementById('secModes').scrollIntoView({behavior:'smooth'})">${pl?'Tryby':'Modes'}</a>
+      <a class="nav-link" onclick="document.getElementById('secMaps').scrollIntoView({behavior:'smooth'})">${pl?'Mapy':'Maps'}</a>
+      <a class="nav-link" onclick="document.getElementById('secAbout').scrollIntoView({behavior:'smooth'})">${pl?'O nas':'About'}</a>
+    </div>
+    ${langSw}
+    ${authBtn}
+  </div>
+</nav>
+
+<!-- HERO — full viewport, centered, dramatic -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge anim-up d1"><span class="hero-badge-dot"></span>Beta 1.6 · <span id="onlineCount">${onlineCount||1}</span> online</div>
+    <h1 class="hero-title anim-up d2"><span class="w">GEO</span><span class="g">VOX</span></h1>
+    <p class="hero-sub anim-up d3">${pl?'Odkrywaj świat. Wskazuj. Rywalizuj.':'Discover the world. Point. Compete.'}</p>
+    <p class="hero-desc anim-up d4">${pl?'Interaktywna platforma do nauki geografii nowej generacji — mapy fizyczne, Street View, multiplayer w czasie rzeczywistym.':'Next-generation interactive geography learning platform — physical maps, Street View, real-time multiplayer.'}</p>
+    <div class="hero-cta anim-up d5">
+      <button class="cta-primary" onclick="if(requireLogin()){S.v='home';RR()}">${pl?'Zacznij grać':'Start playing'}</button>
+      <button class="cta-secondary" onclick="document.getElementById('secModes').scrollIntoView({behavior:'smooth'})">${pl?'Odkryj tryby':'Explore modes'}</button>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator anim-up d6">
+    <div class="scroll-line"></div>
+    <span>${pl?'Przewiń':'Scroll'}</span>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<section class="stats-bar anim-up">
+  <div class="stat-item"><div class="stat-num" data-count="312" data-suffix="+">0</div><div class="stat-label">${pl?'Lokalizacji':'Locations'}</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num" data-count="53">0</div><div class="stat-label">${pl?'Zestawów map':'Map sets'}</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num" data-count="6">0</div><div class="stat-label">${pl?'Kontynentów':'Continents'}</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num" data-count="2">0</div><div class="stat-label">${pl?'Tryby gry':'Game modes'}</div></div>
+</section>
+
+<!-- MODE CARDS — large, immersive -->
+<section class="modes-section" id="secModes">
+  <div class="section-label anim-up">${pl?'TRYBY GRY':'GAME MODES'}</div>
+  <h2 class="section-title anim-up">${pl?'Wybierz swój sposób na naukę':'Choose your way to learn'}</h2>
+
+  <div class="mode-grid">
+    <div class="mode-card mode-card-lg anim-up" onclick="if(requireLogin()){S.v='home';RR()}">
+      <div class="mode-card-glow"></div>
+      <div class="mode-card-content">
+        <div class="mode-icon-wrap"><span class="mode-icon">🌍</span></div>
+        <div class="mode-info">
+          <h3>${t('physMaps')}</h3>
+          <p>${t('physDesc')}</p>
+          <div class="mode-features">
+            <span>${pl?'Gotowe zestawy':'Ready sets'}</span>
+            <span>${pl?'Własne zestawy':'Custom sets'}</span>
+            <span>${pl?'Ranking globalny':'Global ranking'}</span>
+          </div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </div>
+      <div class="mode-status on">${t('avail')}</div>
+    </div>
+
+    <div class="mode-card mode-card-lg anim-up" onclick="if(requireLogin()){S.v='streetvox';RR()}" style="position:relative">
+      <div class="notif-dot"></div>
+      <div class="mode-card-glow"></div>
+      <div class="mode-card-content">
+        <div class="mode-icon-wrap"><span class="mode-icon">📍</span></div>
+        <div class="mode-info">
+          <h3>StreetVox</h3>
+          <p>${t('svDesc')}</p>
+          <div class="mode-features">
+            <span>Solo & Multiplayer</span>
+            <span>Rush 15s</span>
+            <span>${pl?'312 lokalizacji':'312 locations'}</span>
+          </div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </div>
+      <div class="mode-status on">Beta</div>
+    </div>
+
+    <div class="mode-card mode-card-sm off anim-up">
+      <div class="mode-card-content">
+        <span class="mode-icon-sm">🏳️</span>
+        <div class="mode-info-sm">
+          <h4>${pl?'Mapy polityczne':'Political Maps'}</h4>
+          <p>${pl?'Flagi, granice, stolice':'Flags, borders, capitals'}</p>
+        </div>
+        <div class="mode-status so">${t('soon')}</div>
+      </div>
+    </div>
+
+    <div class="mode-card mode-card-sm off anim-up">
+      <div class="mode-card-content">
+        <span class="mode-icon-sm">🧩</span>
+        <div class="mode-info-sm">
+          <h4>${t('soonT')}</h4>
+          <p>${pl?'Nowe tryby wkrótce':'New modes coming'}</p>
+        </div>
+        <div class="mode-status so">${t('soon')}</div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- INTERACTIVE DEMOS -->
-<div class="demo-section">
+<section class="demo-section" id="secMaps">
+  <div class="section-label anim-up">${pl?'INTERAKTYWNE DEMO':'INTERACTIVE DEMO'}</div>
+  <h2 class="section-title anim-up">🌍 ${pl?'Mapy fizyczne':'Physical Maps'}</h2>
+  <p class="section-sub anim-up">${pl?'Wskazuj elementy geograficzne na interaktywnej mapie świata. Im bliżej klikniesz, tym więcej punktów.':'Point to geographic features on an interactive world map. The closer you click, the more points.'}</p>
+  <div class="demo-window anim-up">
+    <div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)">geovox.pl</span></div>
+    <div class="demo-window-body" id="demoMap1"></div>
+  </div>
+  <div style="text-align:center;margin-top:20px" class="anim-up"><button class="cta-primary" onclick="if(requireLogin()){S.v='home';RR()}">▶ ${pl?'Zagraj teraz':'Play now'}</button></div>
+</section>
 
-<div class="demo-block" id="secMaps">
-<div class="demo-header">
-<h3>🌍 ${pl?'Mapy <span>fizyczne</span>':'Physical <span>Maps</span>'}</h3>
-<button class="demo-play" onclick="if(requireLogin()){S.v='home';RR()}">▶ ${pl?'Zagraj':'Play'}</button>
-</div>
-<div class="demo-desc">${pl?'Wskazuj elementy geograficzne na interaktywnej mapie świata. Im bliżej klikniesz, tym więcej punktów. Gotowe zestawy podzielone na kontynenty — morza, góry, rzeki, wyspy, pustynie i jeziora.':'Point to geographic features on an interactive world map. The closer you click, the more points. Ready-made sets divided by continents — seas, mountains, rivers, islands, deserts and lakes.'}</div>
-<div class="demo-window">
-<div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:8px;font-family:var(--mono)">geovox.pl — ${pl?'Mapy fizyczne':'Physical Maps'}</span></div>
-<div class="demo-window-body" id="demoMap1"></div>
-</div>
-<div class="demo-tags">
-<span class="demo-tag">${pl?'Gotowe zestawy':'Ready sets'}</span>
-<span class="demo-tag">${pl?'Własne zestawy':'Custom sets'}</span>
-<span class="demo-tag">${pl?'Tryb nauki':'Learn mode'}</span>
-<span class="demo-tag">${pl?'Podpowiedzi':'Hints'}</span>
-<span class="demo-tag">${pl?'Ranking globalny':'Global ranking'}</span>
-</div>
-</div>
+<section class="demo-section" id="secSV">
+  <div class="section-label anim-up">STREETVOX</div>
+  <h2 class="section-title anim-up">📍 ${pl?'Rozpoznaj lokalizację':'Identify the location'}</h2>
+  <p class="section-sub anim-up">${pl?'Zostań wrzucony w losowe miejsce na świecie i zgadnij gdzie jesteś. Graj solo lub w multiplayer.':'Get dropped in a random location and guess where you are. Play solo or multiplayer.'}</p>
+  <div class="demo-window anim-up">
+    <div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)">geovox.pl — StreetVox</span></div>
+    <div class="demo-window-body" id="demoSV"></div>
+  </div>
+  <div style="text-align:center;margin-top:20px" class="anim-up"><button class="cta-primary" onclick="if(requireLogin()){S.v='streetvox';RR()}">▶ ${pl?'Zagraj teraz':'Play now'}</button></div>
+</section>
 
-<div class="demo-block" id="secSV">
-<div class="demo-header">
-<h3>📍 Street<span>Vox</span></h3>
-<button class="demo-play" onclick="if(requireLogin()){S.v='streetvox';RR()}">▶ ${pl?'Zagraj':'Play'}</button>
-</div>
-<div class="demo-desc">${pl?'Zostań wrzucony w losowe miejsce na świecie i zgadnij gdzie jesteś. Ponad 312 lokalizacji z 6 kontynentów. Graj solo lub w multiplayer — kto zgadnie pierwszy, uruchamia 15-sekundowe odliczanie!':'Get dropped in a random location and guess where you are. Over 312 locations from 6 continents. Play solo or multiplayer — first to guess triggers a 15-second countdown!'}</div>
-<div class="demo-window">
-<div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:8px;font-family:var(--mono)">geovox.pl — StreetVox</span></div>
-<div class="demo-window-body" id="demoSV"></div>
-</div>
-<div class="demo-tags">
-<span class="demo-tag">${pl?'312 lokalizacji':'312 locations'}</span>
-<span class="demo-tag">Solo & Multiplayer</span>
-<span class="demo-tag">Rush 15s</span>
-<span class="demo-tag">${pl?'Pokoje prywatne':'Private rooms'}</span>
-<span class="demo-tag">Matchmaking 1v1</span>
-</div>
-</div>
+<!-- ABOUT -->
+<section class="about-section" id="secAbout">
+  <div class="section-label anim-up">${pl?'O PROJEKCIE':'ABOUT'}</div>
+  <h2 class="section-title anim-up">${pl?'Zbudowane z pasji':'Built with passion'}</h2>
 
-</div>
+  <div class="about-grid anim-up">
+    <div class="about-card"><div class="about-icon">🎯</div><h4>${pl?'Misja':'Mission'}</h4><p>${pl?'Uczynić naukę geografii angażującą i dostępną dla każdego. Interaktywne wskazywanie, eksploracja Street View i rywalizacja.':'Make learning geography engaging and accessible. Interactive pointing, Street View exploration, and competition.'}</p></div>
+    <div class="about-card"><div class="about-icon">🛠️</div><h4>${pl?'Technologia':'Technology'}</h4><p>${pl?'Single Page Application w czystym JavaScript. Multiplayer w czasie rzeczywistym, mapy i panoramy — bez frameworków.':'Single Page Application in vanilla JavaScript. Real-time multiplayer, maps and panoramas — no frameworks.'}</p></div>
+    <div class="about-card"><div class="about-icon">📊</div><h4>${pl?'Funkcje':'Features'}</h4><p>${pl?'Rankingi globalne, statystyki, system znajomych, personalizacja mapy, interfejs PL/EN.':'Global rankings, statistics, friend system, map customization, PL/EN interface.'}</p></div>
+    <div class="about-card"><div class="about-icon">🗺️</div><h4>${pl?'Zawartość':'Content'}</h4><p>${pl?'312+ lokalizacji Street View na 6 kontynentach. 53 zestawy map fizycznych. Baza stale rośnie.':'312+ Street View locations on 6 continents. 53 physical map sets. Constantly growing.'}</p></div>
+  </div>
 
-<!-- O PROJEKCIE -->
-<div class="land-section" id="secAbout">
-<div class="land-divider"></div>
-<h2 class="land-sh">${pl?'O projekcie':'About the project'}</h2>
-<p class="land-ss">${pl?'GEOVOX to autorski projekt edukacyjny tworzony z pasji do geografii i technologii':'GEOVOX is an original educational project created from a passion for geography and technology'}</p>
-
-<div class="land-about">
-<div class="land-about-card">
-<h4>🎯 ${pl?'Misja':'Mission'}</h4>
-<p>${pl?'GEOVOX powstał, aby uczynić naukę geografii angażującą i dostępną dla każdego. Zamiast suchego zapamiętywania — interaktywne wskazywanie na mapie, eksploracja Street View i rywalizacja z innymi graczami.':'GEOVOX was created to make learning geography engaging and accessible to everyone. Instead of dry memorization — interactive pointing on maps, Street View exploration, and competing with other players.'}</p>
-</div>
-<div class="land-about-card">
-<h4>🛠️ ${pl?'Technologia':'Technology'}</h4>
-<p>${pl?'Zbudowany jako Single Page Application w czystym JavaScript. Multiplayer w czasie rzeczywistym, interaktywne mapy i panoramy Street View — wszystko w jednym pliku, bez frameworków.':'Built as a Single Page Application in vanilla JavaScript. Real-time multiplayer, interactive maps and Street View panoramas — all in a single file, no frameworks.'}</p>
-</div>
-<div class="land-about-card">
-<h4>📊 ${pl?'Funkcje':'Features'}</h4>
-<p>${pl?'System rankingów globalnych, szczegółowe statystyki gier, system znajomych z zaproszeniami, personalizacja mapy (ciemna, jasna, satelita, voyager), dwujęzyczny interfejs PL/EN, responsywny design na mobile i desktop.':'Global ranking system, detailed game statistics, friend system with invitations, map customization (dark, light, satellite, voyager), bilingual PL/EN interface, responsive design for mobile and desktop.'}</p>
-</div>
-<div class="land-about-card">
-<h4>🗺️ ${pl?'Zawartość':'Content'}</h4>
-<p>${pl?'Ponad 312 lokalizacji Street View na 6 kontynentach. Zestawy map fizycznych obejmujące morza, góry, rzeki, wyspy, pustynie i jeziora Europy, Azji, obu Ameryk, Afryki i Oceanii. Baza stale się rozrasta.':'Over 312 Street View locations across 6 continents. Physical map sets covering seas, mountains, rivers, islands, deserts and lakes of Europe, Asia, both Americas, Africa and Oceania. The database is constantly growing.'}</p>
-</div>
-</div>
-
-<div class="land-creator">
-<div class="land-creator-av">👨‍💻</div>
-<div class="land-creator-info">
-<h4>Bartosz Budziszewski</h4>
-<p>${pl?'Twórca i developer GEOVOX. 19 lat, Milanówek. Tworzę, bo to po prostu kocham — od pierwszego komputera złożonego w wieku 12 lat wiedziałem, że chcę budować rzeczy, które ludzie naprawdę używają. <i>„Wszyscy wiedzieli, że to niemożliwe, aż przyszedł głupiec, który nie wiedział i to zrobił."</i>':'Creator and developer of GEOVOX. 19 years old, Milanówek, Poland. I build because I simply love it — ever since assembling my first computer at 12, I knew I wanted to create things people actually use. <i>"Everyone knew it was impossible, until a fool who didn\'t know came along and did it."</i>'}</p>
-<p style="margin-top:6px"><a href="mailto:kontakt@geovox.pl">📧 kontakt@geovox.pl</a></p>
-<p style="margin-top:4px;display:flex;gap:12px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--gold);font-size:12px">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--gold);font-size:12px">💼 LinkedIn</a></p>
-</div>
-</div>
-</div>
+  <div class="creator-card anim-up">
+    <div class="creator-avatar">👨‍💻</div>
+    <div class="creator-info">
+      <h4>Bartosz Budziszewski</h4>
+      <p>${pl?'Twórca i developer GEOVOX. 19 lat, Milanówek. <i>„Wszyscy wiedzieli, że to niemożliwe, aż przyszedł głupiec, który nie wiedział i to zrobił."</i>':'Creator and developer of GEOVOX. 19 years old, Poland. <i>"Everyone knew it was impossible, until a fool who didn\'t know came along and did it."</i>'}</p>
+      <div class="creator-links">
+        <a href="mailto:kontakt@geovox.pl">📧 kontakt@geovox.pl</a>
+        <a href="https://www.instagram.com/geovox.pl/" target="_blank">📸 Instagram</a>
+        <a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank">💼 LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- FOOTER -->
-<div class="land-footer">
-<div class="land-footer-ver">GEOVOX Beta 1.6 · © 2026</div>
-<div style="display:flex;gap:16px;justify-content:center;margin-bottom:10px"><a href="https://www.instagram.com/geovox.pl/" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">📸 Instagram</a><a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank" style="color:var(--text3);font-size:12px;text-decoration:none;transition:color .2s">💼 LinkedIn</a></div>
-<div class="legal-footer"><a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a><span style="color:var(--text3)">·</span><a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a></div>
-</div>
+<footer class="land-footer">
+  <div class="footer-logo"><span class="w">GEO</span><span class="g">VOX</span></div>
+  <div class="land-footer-ver">Beta 1.6 · © 2026</div>
+  <div class="footer-links">
+    <a onclick="S.v='privacy';RR()">${pl?'Polityka prywatności':'Privacy Policy'}</a>
+    <a onclick="S.v='terms';RR()">${pl?'Regulamin':'Terms of Service'}</a>
+    <a href="https://www.instagram.com/geovox.pl/" target="_blank">Instagram</a>
+    <a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank">LinkedIn</a>
+  </div>
+</footer>
 
 </div>`;
+
+  // Scroll-triggered animations + land-revealed for hero entrance
+  setTimeout(()=>{
+    let landing=document.querySelector('.landing');
+    // If splash already gone (returning to landing), animate immediately
+    if(landing&&!document.getElementById('splash')){
+      landing.classList.add('land-revealed');
+    }
+
+    let obs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');obs.unobserve(e.target);}});
+    },{threshold:0.15,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.anim-up').forEach(el=>obs.observe(el));
+
+    // Stat counter animation — all numbers reach target at the same time
+    let statObs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting)return;
+        statObs.unobserve(e.target);
+        let counters=e.target.querySelectorAll('[data-count]');
+        let duration=1800;
+        let start=performance.now();
+        function tick(now){
+          let t=Math.min((now-start)/duration,1);
+          let ease=1-Math.pow(1-t,3); // easeOutCubic
+          counters.forEach(el=>{
+            let target=+el.dataset.count;
+            let suffix=el.dataset.suffix||'';
+            el.textContent=Math.round(target*ease)+suffix;
+          });
+          if(t<1)requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    },{threshold:0.3});
+    let sb=document.querySelector('.stats-bar');
+    if(sb)statObs.observe(sb);
+  },100);
 
   // Initialize demo maps
   setTimeout(()=>{
@@ -1591,23 +1813,14 @@ function rLanding(a){
     if(dm1){
       let m=L.map(dm1,{zoomControl:true,attributionControl:false,scrollWheelZoom:true,dragging:true}).setView([30,10],2);
       L.tileLayer(gpTileUrl(),{maxZoom:10,minZoom:2}).addTo(m);
-      let pts=[
-        {lat:35.5,lng:24,name:pl?'Morze Śródziemne':'Mediterranean Sea'},
-        {lat:27.5,lng:86.9,name:pl?'Mt. Everest':'Mt. Everest'},
-        {lat:-3.4,lng:29.2,name:pl?'Jezioro Tanganika':'Lake Tanganyika'},
-        {lat:71,lng:40,name:pl?'Morze Barentsa':'Barents Sea'},
-        {lat:-22.9,lng:-43.2,name:'Rio de Janeiro'},
-        {lat:46.5,lng:6.6,name:pl?'Alpy':'Alps'}
-      ];
-      pts.forEach(p=>{
+      [{lat:35.5,lng:24,name:pl?'Morze Śródziemne':'Mediterranean Sea'},{lat:27.5,lng:86.9,name:'Mt. Everest'},{lat:-3.4,lng:29.2,name:pl?'Jezioro Tanganika':'Lake Tanganyika'},{lat:71,lng:40,name:pl?'Morze Barentsa':'Barents Sea'},{lat:-22.9,lng:-43.2,name:'Rio de Janeiro'},{lat:46.5,lng:6.6,name:pl?'Alpy':'Alps'}].forEach(p=>{
         L.circleMarker([p.lat,p.lng],{radius:6,color:'#d4a843',fillColor:'#d4a843',fillOpacity:.7,weight:1}).addTo(m).bindPopup('<b style="font-family:var(--body)">'+p.name+'</b>');
       });
     }
     let dm2=document.getElementById('demoSV');
     if(dm2&&window.google){
       new google.maps.StreetViewPanorama(dm2,{
-        position:{lat:48.8584,lng:2.2945},
-        pov:{heading:60,pitch:15},zoom:1,
+        position:{lat:48.8584,lng:2.2945},pov:{heading:60,pitch:15},zoom:1,
         addressControl:false,showRoadLabels:false,fullscreenControl:false,
         motionTracking:false,motionTrackingControl:false,
         linksControl:true,panControl:true,zoomControl:true
@@ -2522,7 +2735,13 @@ async function mpJoinLobby(lobbyId){
 
 async function mpLeaveLobby(){
   if(!MP.lobby)return;
-  if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
+  // Broadcast that we're leaving BEFORE unsubscribing
+  if(MP.channel){
+    try{await MP.channel.send({type:'broadcast',event:'player-left',payload:{uid:S.user?.id,nick:S.nickname||'?'}});}catch(e){}
+    // Small delay so broadcast reaches others
+    await new Promise(r=>setTimeout(r,200));
+    MP.channel.unsubscribe();MP.channel=null;
+  }
   mpStopMatchmaking();
   await sb.from('sv_players').delete().eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
   MP.lobby=null;MP.players=[];MP._searching=false;
@@ -2667,29 +2886,28 @@ function mpSubscribeAsync(lobbyId){
     if(MP.channel)MP.channel.unsubscribe();
     MP.channel=sb.channel('lobby-'+lobbyId,{config:{broadcast:{self:true}}});
 
-    // Player join/leave → refresh + handle leaves
-    MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},async(payload)=>{
-      let oldPlayers=[...MP.players];
-      await mpRefreshPlayers();
-      // Detect who left
-      if(payload.eventType==='DELETE'||oldPlayers.length>MP.players.length){
-        let leftP=oldPlayers.filter(op=>!MP.players.find(np=>np.user_id===op.user_id));
-        leftP.forEach(p=>{
-          if(p.user_id===S.user?.id)return;
-          let nick=p.nickname||'?';
-          mpToast(S.lang==='en'?`${nick} left the game`:`${nick} opuścił grę`);
-        });
-        // During active game: if only 1 player left → auto-win
-        if(['mpgame','mpcountdown'].includes(S.v)&&MP.players.length<=1){
-          clearInterval(MP.roundTimerInterval);
-          if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
-          let el15=document.getElementById('mp15s');if(el15)el15.remove();
-          setTimeout(()=>{
-            mpToast(S.lang==='en'?'You win! All opponents left.':'Wygrywasz! Wszyscy przeciwnicy wyszli.');
-            setTimeout(()=>{S.v='mpresults';RR();},2000);
-          },500);
-        }
+    // Player join/leave via postgres → just refresh list
+    MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
+
+    // Player left via broadcast — reliable, fires before they disconnect
+    MP.channel.on('broadcast',{event:'player-left'},(payload)=>{
+      let d=payload.payload;
+      if(!d||d.uid===S.user?.id)return;
+      mpToast(S.lang==='en'?`${d.nick} left the game`:`${d.nick} opuścił grę`);
+      // Remove from local players immediately
+      MP.players=MP.players.filter(p=>p.user_id!==d.uid);
+      // During active game: if only me left → auto-win
+      let activePlayers=MP.players.filter(p=>p.user_id!==d.uid);
+      if(['mpgame','mpcountdown','mpsearch'].includes(S.v)&&activePlayers.length<=1){
+        clearInterval(MP.roundTimerInterval);
+        if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+        let el15=document.getElementById('mp15s');if(el15)el15.remove();
+        mpToast(S.lang==='en'?'You win! All opponents left.':'Wygrywasz! Wszyscy przeciwnicy wyszli.');
+        setTimeout(()=>{S.v='mpresults';RR();},2500);
+        return;
       }
+      // In waiting room: just re-render
+      if(S.v==='mpwait')RR();
     });
 
     // Lobby status changes
@@ -2797,11 +3015,12 @@ function mp15sCountdown(){
     setTimeout(()=>cd.classList.add('show'),50);
   }
   MP._15sTimer=setInterval(()=>{
+    if(MP._revealShown){clearInterval(MP._15sTimer);MP._15sTimer=null;return;}
     let left=15-Math.floor((Date.now()-MP._15sStart)/1000);
     let el=document.getElementById('mp15s');
     if(el)el.innerHTML=left<=0?'0':left;
     let te=document.getElementById('svtimer');
-    if(te){te.textContent=left+'s';te.style.color='#e05c6c';}
+    if(te&&!MP._revealShown){te.textContent=left+'s';te.style.color='#e05c6c';}
     if(left<=0){
       clearInterval(MP._15sTimer);MP._15sTimer=null;
       if(!MP._guessed)mpTimeUp();
@@ -3052,15 +3271,15 @@ function rMpGame(a){
   // Timer
   MP.timerStart=Date.now();
   clearInterval(MP.roundTimerInterval);
-  if(!isRush&&MP.timeLimit){
+  if(MP.timeLimit){
     MP.roundTimerInterval=setInterval(()=>{
       let el=document.getElementById('svtimer');
       let left=MP.timeLimit-Math.floor((Date.now()-MP.timerStart)/1000);
       if(left<=0){clearInterval(MP.roundTimerInterval);mpTimeUp();return;}
-      if(el)el.textContent=left+'s';
+      if(el&&!MP._15sTimer)el.textContent=left+'s';
     },500);
   }else{
-    // Count up (no limit)
+    // Count up (no limit) — rush 15s handles timeout after first guess
     MP.roundTimerInterval=setInterval(()=>{
       let el=document.getElementById('svtimer');
       if(el&&!MP._15sTimer)el.textContent=Math.floor((Date.now()-MP.timerStart)/1000)+'s';
@@ -3137,20 +3356,25 @@ function mpTimeUp(){
   }
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   let el15=document.getElementById('mp15s');if(el15)el15.remove();
-  // Host: force reveal after 3s grace period if not all players submitted
+  // Host: poll for allDone, hard force-reveal after 4s
   if(MP.isHost&&!MP._revealSent){
-    setTimeout(async()=>{
-      if(MP._revealSent)return;
+    let _pollCount=0;
+    let _pollIv=setInterval(async()=>{
+      _pollCount++;
       await mpRefreshPlayers();
-      if(MP._revealSent)return;
-      MP._revealSent=true;
-      let guesses=MP.players.map(p=>{
-        let rr=p.round_results?p.round_results[MP.round]:null;
-        return{nick:p.nickname||'?',uid:p.user_id,lat:rr?rr.guessLat:null,lng:rr?rr.guessLng:null,dist:rr?rr.dist:99999,pts:rr?rr.pts:0};
-      });
-      MP.channel.send({type:'broadcast',event:'round-reveal',payload:{guesses,round:MP.round}});
-      mpShowRoundReveal(guesses,MP.round);
-    },3000);
+      let allDone=MP.players.every(p=>(p.current_round||0)>MP.round);
+      if(allDone||_pollCount>=4){
+        clearInterval(_pollIv);
+        if(MP._revealSent)return;
+        MP._revealSent=true;
+        let guesses=MP.players.map(p=>{
+          let rr=p.round_results?p.round_results[MP.round]:null;
+          return{nick:p.nickname||'?',uid:p.user_id,lat:rr?rr.guessLat:null,lng:rr?rr.guessLng:null,dist:rr?rr.dist:99999,pts:rr?rr.pts:0};
+        });
+        MP.channel.send({type:'broadcast',event:'round-reveal',payload:{guesses,round:MP.round}});
+        mpShowRoundReveal(guesses,MP.round);
+      }
+    },1000);
   }
 }
 
@@ -3265,11 +3489,17 @@ function mpAdvanceRound(){
   RR();
 }
 
-function mpEndGame(){
+async function mpEndGame(){
   clearInterval(MP.roundTimerInterval);
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
   if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
   MP.svPano=null;
+  // Broadcast leave + delete from players
+  if(MP.channel&&MP.lobby){
+    try{await MP.channel.send({type:'broadcast',event:'player-left',payload:{uid:S.user?.id,nick:S.nickname||'?'}});}catch(e){}
+    await new Promise(r=>setTimeout(r,200));
+  }
+  if(MP.lobby)await sb.from('sv_players').delete().eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id).catch(()=>{});
   if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
   if(MP.roundResults.length>0){S.v='mpresults';}else{S.v='mplobby';}
   RR();
@@ -3506,7 +3736,7 @@ function initPresence(){
 }
 initPresence();
 // Splash screen
-setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();injectWnewBanner();injectBugButton();},600);},2200);
+setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();injectWnewBanner();injectBugButton();let landing=document.querySelector('.landing');if(landing)landing.classList.add('land-revealed');},600);},2200);
 </script>
 </body>
 </html>
