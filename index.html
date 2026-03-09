@@ -890,6 +890,52 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .nick-row button:hover{background:var(--gold-bright)}
 .nick-ok{font-size:12px;color:var(--correct);margin-top:8px;display:none}
 .nick-ok.show{display:block}
+
+/* ═══════════ POLITICAL MAPS ═══════════ */
+.pm-hub{min-height:100vh;overflow-y:auto;position:relative;display:flex;flex-direction:column;align-items:center}
+.pm-hub-inner{position:relative;z-index:1;max-width:520px;width:100%;padding:36px 20px 60px}
+.pm-hub-hero{text-align:center;margin:32px 0 36px}
+.pm-hub-icon{font-size:56px;margin-bottom:8px}
+.pm-hub-logo{font-family:var(--serif);font-size:clamp(36px,8vw,52px);font-weight:700;letter-spacing:-1px;line-height:1.1}
+.pm-hub-sub{color:var(--text2);font-size:14px;margin-top:10px;max-width:360px;margin-left:auto;margin-right:auto;line-height:1.5}
+.pm-cont-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+@media(max-width:480px){.pm-cont-grid{grid-template-columns:1fr}}
+.pm-cont-card{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all .2s ease;text-align:left}
+.pm-cont-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.pm-cont-card .pm-cc-icon{font-size:28px;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(212,168,67,.08)}
+.pm-cont-card .pm-cc-name{font-size:15px;font-weight:700;color:var(--text)}
+.pm-cont-card .pm-cc-count{font-size:11px;color:var(--text2);margin-top:2px}
+.pm-cont-card.pm-world{grid-column:1/-1;border-color:rgba(212,168,67,.15);background:rgba(212,168,67,.03)}
+.pm-mode-title{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:24px 0 12px}
+.pm-mode-cards{display:flex;flex-direction:column;gap:8px}
+.pm-mode-card{display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;text-align:left;transition:all .2s ease;width:100%}
+.pm-mode-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.pm-mc-icon{font-size:24px;flex-shrink:0}
+.pm-mc-body{flex:1}
+.pm-mc-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px}
+.pm-mc-desc{font-size:12px;color:var(--text2)}
+.pm-mc-arrow{font-size:18px;color:var(--gold);opacity:.5}
+.pm-mode-card:hover .pm-mc-arrow{opacity:1}
+/* PM typing input */
+.pm-type-bar{position:fixed;bottom:0;left:0;right:0;z-index:800;display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(8,12,20,.95);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
+.pm-type-input{flex:1;padding:12px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--body);font-size:15px;outline:none;transition:border-color .2s}
+.pm-type-input:focus{border-color:var(--gold)}
+.pm-type-input::placeholder{color:var(--text3)}
+.pm-type-counter{font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:700;min-width:60px;text-align:center}
+/* PM quiz topbar */
+.pm-qbar{display:flex;align-items:center;padding:10px 16px;background:var(--surface-solid);border-bottom:1px solid var(--border);z-index:800;gap:12px;flex-shrink:0}
+.pm-qbar .qbk{background:none;border:none;color:var(--text2);cursor:pointer;font-family:var(--body);font-size:12px;font-weight:600;white-space:nowrap;transition:color .2s}
+.pm-qbar .qbk:hover{color:var(--wrong)}
+.pm-country-label{flex:1;text-align:center;font-family:var(--serif);font-size:clamp(17px,3.5vw,26px);font-weight:700;color:var(--gold-bright);letter-spacing:-.3px}
+.pm-stats{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.pm-stat{text-align:center}
+.pm-stat .pv{font-family:var(--mono);font-size:14px;font-weight:700}
+.pm-stat .pl{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+/* PM country label on map */
+.pm-label{background:rgba(10,10,14,.82);backdrop-filter:blur(6px);color:var(--text);padding:3px 8px;border-radius:4px;font-family:var(--body);font-size:10px;font-weight:600;white-space:nowrap;pointer-events:none;border:1px solid rgba(255,255,255,.06)}
+.pm-label.found{background:rgba(110,201,122,.18);color:#6ec97a;border-color:rgba(110,201,122,.2)}
+.pm-label.target{background:rgba(212,168,67,.18);color:var(--gold);border-color:rgba(212,168,67,.25);font-size:12px}
+.pm-label.wrong{background:rgba(224,92,108,.18);color:#e05c6c;border-color:rgba(224,92,108,.2)}
 </style>
 </head>
 <body>
@@ -1425,13 +1471,17 @@ npTitle:"Wybierz swój nick",npSub:"Nick musi być unikalny i będzie widoczny d
 // Friends
 frTitle:"Znajomi",frAdd:"Dodaj znajomego",frAddP:"Wpisz nick znajomego...",frSend:"Wyślij",frPending:"Oczekujące",frAccepted:"Znajomi",frAccept:"Akceptuj",frReject:"Odrzuć",frRemove:"Usuń",frNone:"Brak znajomych",frNotFound:"Nie znaleziono gracza o tym nicku",frSent:"Zaproszenie wysłane!",frSelf:"Nie możesz dodać siebie!",frAlready:"Już dodany!",frIncoming:"Zaproszenia do Ciebie",frOutgoing:"Wysłane zaproszenia",
 // Multiplayer
-mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Stwórz pokój",mpJoin:"Dołącz do pokoju",mpRandom:"Losowy przeciwnik",mpFriend:"Graj ze znajomym",mpWait:"Oczekiwanie na graczy...",mpPlayers:"Gracze w pokoju",mpStartWhen:"Host rozpocznie grę gdy wszyscy będą gotowi",mpStart:"Rozpocznij grę!",mpLeave:"Opuść pokój",mpSearching:"Szukanie przeciwnika...",mpCancel:"Anuluj",mpRound:"Runda",mpWaiting:"Czekam na innych graczy...",mpAllDone:"Wszyscy zgadli!",mpResults:"Wyniki multiplayer",mpYou:"TY",mpWinner:"Zwycięzca!",mpCode:"Kod pokoju",mpCopy:"Kopiuj",mpCopied:"Skopiowano!",mpJoinCode:"Wpisz kod pokoju",mpJoinBtn:"Dołącz",mpInvFriend:"Zaproś znajomego",mpOr:"lub"};
+mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Stwórz pokój",mpJoin:"Dołącz do pokoju",mpRandom:"Losowy przeciwnik",mpFriend:"Graj ze znajomym",mpWait:"Oczekiwanie na graczy...",mpPlayers:"Gracze w pokoju",mpStartWhen:"Host rozpocznie grę gdy wszyscy będą gotowi",mpStart:"Rozpocznij grę!",mpLeave:"Opuść pokój",mpSearching:"Szukanie przeciwnika...",mpCancel:"Anuluj",mpRound:"Runda",mpWaiting:"Czekam na innych graczy...",mpAllDone:"Wszyscy zgadli!",mpResults:"Wyniki multiplayer",mpYou:"TY",mpWinner:"Zwycięzca!",mpCode:"Kod pokoju",mpCopy:"Kopiuj",mpCopied:"Skopiowano!",mpJoinCode:"Wpisz kod pokoju",mpJoinBtn:"Dołącz",mpInvFriend:"Zaproś znajomego",mpOr:"lub",
+// Political Maps
+pmTitle:"Mapy polityczne",pmDesc:"Flagi, granice, stolice — poznaj kraje świata",pmChoose:"Wybierz kontynent",pmWorld:"Cały świat",pmLearn:"Tryb nauki",pmLearnD:"Przeglądaj kraje na mapie — bez presji",pmType:"Tryb wpisywania",pmTypeD:"Wpisuj nazwy krajów z pamięci",pmClick:"Tryb odgadywania",pmClickD:"Nazwa państwa pojawia się — wskaż je na mapie",pmFound:"odgadnięte",pmLeft:"pozostało",pmTypePh:"Wpisz nazwę państwa...",pmCorrectAll:"Brawo! Wszystkie państwa odgadnięte!",pmCountries:"krajów",pmLoading:"Ładowanie granic..."};
 
 
 const UI_EN={subtitle:"Interactive geography learning platform.<br>Point, learn, test your knowledge.",physMaps:"Physical Maps",physDesc:"Seas, mountains, rivers, islands, deserts — point elements on an interactive world map",avail:"Available",soon:"Soon",soonT:"Coming soon...",soonD:"New learning modes will appear in future updates",svDesc:"Identify the location from Street View — explore and guess!",chooseSet:"Choose a <span>set</span>",chooseSub:"Point geographic elements on an interactive map",ready:"Ready sets",custom:"Custom sets",allF:"All",el1:"element",el24:"elements",el5:"elements",noSets:"No sets available.",noCust:"No custom sets — create your first one.",createNew:"+ Create new set",stats:"Statistics",clickM:"Point on map",clickD:"Click where the element is located — test your knowledge!",learnM:"Learn mode",learnD:"Browse element locations on the map — no time pressure",start:"Start",explore:"Explore",lb:"Leaderboard",noLb:"No perfect scores yet — be the first!",ok:"OK",bad:"WRONG",nr:"NR",back:"Back",hit:"Hit!",close:"Close",fromT:"km from target",skip:"Skipped",exc:"Excellent!",good:"Good job!",notBad:"Not bad!",keep:"Keep practicing!",corr:"correct answers",abort:"(aborted)",toRev:"Elements to review",retry:"Try again",retryA:"Try once more",menu:"← Menu",again:"Play again",perf:"flawless! 🏆",myStats:"My statistics",done:"Completed tests",avg:"Average score",best:"Best score",retrySes:"retry sessions (not counted in average)",hist:"History",noRes:"No results — play your first quiz!",toRev2:"to review",sett:"Settings",nickL:"Your nickname (visible in rankings)",nickP:"Enter nickname...",save:"Save",nickOk:"✓ Nickname saved!",newSet:"New set",cont:"Continent",cat:"Category",catP:"e.g. Mountains, Rivers...",elLbl:"Elements — name, latitude, longitude",saveSet:"Save set",svSolo:"STREETVOX · SOLO",svCfg:"Game configuration",svCfgS:"Customize the game to your preferences",svGM:"Game mode",svRnd:"Number of rounds",svTL:"Time limit per round",svNL:"No limit",svStart:"🎯 Start game",svMP:"Multiplayer",svMPD:"Compete with other players in real time",svAll:"All locations",svAllD:"Random locations from around the world",svCap:"Capitals only",svCapD:"Country capitals from around the world",svCity:"Famous cities",svCityD:"Most recognizable cities in the world",svGuess:"Guess!",svRound:"ROUND",svPts:"pts",svEnd:"End",svNext:"Next round →",svTimeUp:"Time's up!",svPo:"points",svMax:"possible points",svBk:"← StreetVox",svSearch:"Searching locations...",svUnk:"Unknown location",login:"Sign in",logout:"Sign out",learnT:"LEARN MODE",elem:"ELEM.",lang:"Language",
 npTitle:"Choose your nickname",npSub:"Nickname must be unique and will be visible to other players",npTaken:"This nickname is already taken",npShort:"Nickname must be 3-20 characters",npConfirm:"Confirm nickname",
 frTitle:"Friends",frAdd:"Add friend",frAddP:"Enter friend's nickname...",frSend:"Send",frPending:"Pending",frAccepted:"Friends",frAccept:"Accept",frReject:"Reject",frRemove:"Remove",frNone:"No friends yet",frNotFound:"No player found with this nickname",frSent:"Invitation sent!",frSelf:"You can't add yourself!",frAlready:"Already added!",frIncoming:"Invitations to you",frOutgoing:"Sent invitations",
-mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Create room",mpJoin:"Join room",mpRandom:"Random opponent",mpFriend:"Play with friend",mpWait:"Waiting for players...",mpPlayers:"Players in room",mpStartWhen:"Host will start when everyone is ready",mpStart:"Start game!",mpLeave:"Leave room",mpSearching:"Searching for opponent...",mpCancel:"Cancel",mpRound:"Round",mpWaiting:"Waiting for other players...",mpAllDone:"Everyone guessed!",mpResults:"Multiplayer results",mpYou:"YOU",mpWinner:"Winner!",mpCode:"Room code",mpCopy:"Copy",mpCopied:"Copied!",mpJoinCode:"Enter room code",mpJoinBtn:"Join",mpInvFriend:"Invite friend",mpOr:"or"};
+mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Create room",mpJoin:"Join room",mpRandom:"Random opponent",mpFriend:"Play with friend",mpWait:"Waiting for players...",mpPlayers:"Players in room",mpStartWhen:"Host will start when everyone is ready",mpStart:"Start game!",mpLeave:"Leave room",mpSearching:"Searching for opponent...",mpCancel:"Cancel",mpRound:"Round",mpWaiting:"Waiting for other players...",mpAllDone:"Everyone guessed!",mpResults:"Multiplayer results",mpYou:"YOU",mpWinner:"Winner!",mpCode:"Room code",mpCopy:"Copy",mpCopied:"Copied!",mpJoinCode:"Enter room code",mpJoinBtn:"Join",mpInvFriend:"Invite friend",mpOr:"or",
+// Political Maps
+pmTitle:"Political Maps",pmDesc:"Flags, borders, capitals — discover the world's countries",pmChoose:"Choose continent",pmWorld:"Whole world",pmLearn:"Learn mode",pmLearnD:"Browse countries on the map — no pressure",pmType:"Typing mode",pmTypeD:"Type country names from memory",pmClick:"Guessing mode",pmClickD:"Country name appears — point it on the map",pmFound:"found",pmLeft:"remaining",pmTypePh:"Type a country name...",pmCorrectAll:"Amazing! All countries found!",pmCountries:"countries",pmLoading:"Loading borders..."};
 
 function t(k){return S.lang==='en'?UI_EN[k]||UI_PL[k]||k:UI_PL[k]||k;}
 
@@ -1536,6 +1586,8 @@ async function loadStats(){
     let soloGames=sv.filter(r=>r.game_type==='solo').length;
     S.svStats={games,totalPts,avgPts,bestPts,totalRounds,wins,mpGames,soloGames};
   }else{S.svStats={games:0,totalPts:0,avgPts:0,bestPts:0,totalRounds:0,wins:0,mpGames:0,soloGames:0};}
+  // Also load PM stats (non-blocking)
+  try{await pmLoadStats();}catch(e){S.pmHistory=[];}
 }
 
 async function saveSvResult(opts){
@@ -1562,8 +1614,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('.lusr')&&!e.target.c
 function shuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function hav(a,b,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s));}
 
-function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,auth:rAuth,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown})[S.v]?.(a);
-let _gameViews=['quiz','svgame','mpgame','mpcountdown','mpsearch'];let _inGame=_gameViews.includes(S.v);
+function RR(){_gearOpen=false;let a=document.getElementById("app");({landing:rLanding,home:rHome,create:rCreate,mode:rMode,quiz:rQuiz,results:rResults,profile:rProfile,settings:rSettings,privacy:rPrivacy,terms:rTerms,auth:rAuth,streetvox:rStreetvox,svsolo:rSvSolo,svgame:rSvGame,svresults:rSvResults,nickpick:rNickPick,friends:rFriends,mplobby:rMpLobby,mpwait:rMpWait,mpgame:rMpGame,mpresults:rMpResults,mpsearch:rMpSearch,mpcreate:rMpCreate,mpcountdown:rMpCountdown,polmaps:rPolMaps,pmselect:rPmSelect,pmlearn:rPmLearn,pmtype:rPmType,pmclick:rPmClick,pmresults:rPmResults})[S.v]?.(a);
+let _gameViews=['quiz','svgame','mpgame','mpcountdown','mpsearch','pmtype','pmclick','pmlearn'];let _inGame=_gameViews.includes(S.v);
 let wt=document.getElementById('wnewTrigger'),bt=document.getElementById('bugTrigger');
 if(wt)wt.style.display=_inGame?'none':'';if(bt)bt.style.display=_inGame?'none':'';}
 
@@ -1613,7 +1665,7 @@ function rLanding(a){
 <!-- HERO — full viewport, centered, dramatic -->
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-badge anim-up d1"><span class="hero-badge-dot"></span>Beta 1.6 · <span id="onlineCount">${onlineCount||1}</span> online</div>
+    <div class="hero-badge anim-up d1"><span class="hero-badge-dot"></span>Beta 1.7 · <span id="onlineCount">${onlineCount||1}</span> online</div>
     <h1 class="hero-title anim-up d2"><span class="w">GEO</span><span class="g">VOX</span></h1>
     <p class="hero-sub anim-up d3">${pl?'Odkrywaj świat. Wskazuj. Rywalizuj.':'Discover the world. Point. Compete.'}</p>
     <p class="hero-desc anim-up d4">${pl?'Interaktywna platforma do nauki geografii nowej generacji — mapy fizyczne, Street View, multiplayer w czasie rzeczywistym.':'Next-generation interactive geography learning platform — physical maps, Street View, real-time multiplayer.'}</p>
@@ -1636,7 +1688,7 @@ function rLanding(a){
   <div class="stat-divider"></div>
   <div class="stat-item"><div class="stat-num" data-count="6">0</div><div class="stat-label">${pl?'Kontynentów':'Continents'}</div></div>
   <div class="stat-divider"></div>
-  <div class="stat-item"><div class="stat-num" data-count="2">0</div><div class="stat-label">${pl?'Tryby gry':'Game modes'}</div></div>
+  <div class="stat-item"><div class="stat-num" data-count="3">0</div><div class="stat-label">${pl?'Tryby gry':'Game modes'}</div></div>
 </section>
 
 <!-- MODE CARDS — large, immersive -->
@@ -1682,14 +1734,15 @@ function rLanding(a){
       <div class="mode-status on">Beta</div>
     </div>
 
-    <div class="mode-card mode-card-sm off anim-up">
+    <div class="mode-card mode-card-sm anim-up" onclick="if(requireLogin()){S.v='polmaps';RR()}" style="position:relative">
+      <div class="notif-dot"></div>
       <div class="mode-card-content">
         <span class="mode-icon-sm">🏳️</span>
         <div class="mode-info-sm">
           <h4>${pl?'Mapy polityczne':'Political Maps'}</h4>
           <p>${pl?'Flagi, granice, stolice':'Flags, borders, capitals'}</p>
         </div>
-        <div class="mode-status so">${t('soon')}</div>
+        <div class="mode-status on">Beta</div>
       </div>
     </div>
 
@@ -1954,6 +2007,7 @@ function rProfile(a){
   let tabBtns=`<div class="prof-tabs fi d2">
 <button class="${tab==='maps'?'prof-tab-a':''}" onclick="S.profileTab='maps';RR()">🌍 ${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</button>
 <button class="${tab==='sv'?'prof-tab-a':''}" onclick="S.profileTab='sv';RR()">📍 StreetVox</button>
+<button class="${tab==='pm'?'prof-tab-a':''}" onclick="S.profileTab='pm';RR()">🏳️ ${t('pmTitle')}</button>
 </div>`;
 
   let content='';
@@ -1968,7 +2022,7 @@ ${hist.length?hist.slice(0,30).map(r=>{
   let wl=r.wrong_items&&r.wrong_items.length?r.wrong_items:[];
   return `<div class="hist-row fi${isR?' retry':''}">${isR?'<div class="retry-badge">${S.lang==="en"?"RETRY":"POPRAW SIĘ"}</div>':''}<div class="hist-main"><div><div class="hname">${r.set_name}</div><div class="hcont">${r.continent}${isR?' · '+r.total+' ${S.lang==="en"?"to retry":"do poprawy"}':''}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div>${wl.length&&r.mistakes>0?`<div class="hwrong">${wl.slice(0,8).map(w=>`<span class="wtag">${w}</span>`).join('')}${wl.length>8?`<span class="wtag wmore">+${wl.length-8}</span>`:''}</div>`:''}</div>`;
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No results — play your first quiz!':'Brak wyników — zagraj swój pierwszy quiz!'}</div>`}`;
-  }else{
+  }else if(tab==='sv'){
     let sv=S.svStats||{games:0,totalPts:0,avgPts:0,bestPts:0,totalRounds:0,wins:0,mpGames:0,soloGames:0};
     let svh=S.svHistory||[];
     content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${sv.games}</div><div class="sl">${S.lang==='en'?'Games played':'Rozegrane gry'}</div></div><div class="stat-box"><div class="sv">${sv.avgPts}</div><div class="sl">${S.lang==='en'?'Avg. score':'Śr. wynik'}</div></div><div class="stat-box"><div class="sv">${sv.bestPts}</div><div class="sl">${S.lang==='en'?'Best score':'Najlepszy'}</div></div></div>
@@ -1985,6 +2039,18 @@ ${svh.length?svh.slice(0,30).map(r=>{
   let oppTxt=r.opponent?`<span class="sv-opp">vs ${r.opponent}</span>`:'';
   return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${typeTag} ${modeTag} ${r.rounds} ${S.lang==='en'?'rounds':'rund'} ${oppTxt}</div><div class="hcont">${winTag}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.score} ${S.lang==='en'?'pts':'pkt'}</div><div class="hdate">${ds}</div></div></div></div>`;
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play StreetVox!':'Brak gier — zagraj w StreetVox!'}</div>`}`;
+  }else if(tab==='pm'){
+    let pmh=S.pmHistory||[];
+    let pmGames=pmh.length;
+    let pmAvg=pmGames?Math.round(pmh.reduce((a,r)=>a+(r.percentage||0),0)/pmGames):0;
+    let pmBest=pmGames?Math.max(...pmh.map(r=>r.percentage||0)):0;
+    content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${pmGames}</div><div class="sl">${S.lang==='en'?'Games played':'Rozegrane gry'}</div></div><div class="stat-box"><div class="sv">${pmAvg}%</div><div class="sl">${S.lang==='en'?'Average':'Średni wynik'}</div></div><div class="stat-box"><div class="sv">${pmBest}%</div><div class="sl">${S.lang==='en'?'Best':'Najlepszy'}</div></div></div>
+<div class="history-title fi d4">${S.lang==='en'?'History':'Historia'}</div>
+${pmh.length?pmh.slice(0,30).map(r=>{
+  let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short'});
+  let col=r.percentage>=80?'var(--correct)':r.percentage>=50?'var(--gold)':'var(--wrong)';
+  return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${r.continent||'Świat'} · ${r.mode==='type'?'✏️':'🎯'} ${r.mode==='type'?(S.lang==='en'?'Typing':'Wpisywanie'):(S.lang==='en'?'Guessing':'Odgadywanie')}</div><div class="hcont">${r.score}/${r.total}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div></div>`;
+}).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play Political Maps!':'Brak gier — zagraj w Mapy polityczne!'}</div>`}`;
   }
 
   a.innerHTML=`<div class="prof"><div class="prof-in"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button><h2 class="fi">${S.lang==='en'?'My statistics':'Moje statystyki'}</h2><div class="prof-header fi d1"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="pname">${nm}</div><div class="pemail">${em}</div></div></div>${tabBtns}${content}</div></div>`;
@@ -3633,11 +3699,429 @@ function injectBugButton(){
 }
 
 // ══════════════════════════════════════════
+// POLITICAL MAPS ENGINE
+// ══════════════════════════════════════════
+const PM_GEOJSON_URL='https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
+let PM={
+  geoData:null,loading:false,loaded:false,
+  continent:null,mode:null,map:null,layers:{},
+  countries:[],found:[],qi:[],ci:0,sc:0,mis:[],timerStart:null,timerInterval:null,
+  _resultSaved:false
+};
+// Country names: key=ISO numeric code -> {pl,en,continent}
+const PM_COUNTRIES={
+  "004":{pl:"Afganistan",en:"Afghanistan",c:"Azja"},"008":{pl:"Albania",en:"Albania",c:"Europa"},"012":{pl:"Algieria",en:"Algeria",c:"Afryka"},"024":{pl:"Angola",en:"Angola",c:"Afryka"},"032":{pl:"Argentyna",en:"Argentina",c:"Ameryka Południowa"},"036":{pl:"Australia",en:"Australia",c:"Oceania"},"040":{pl:"Austria",en:"Austria",c:"Europa"},"031":{pl:"Azerbejdżan",en:"Azerbaijan",c:"Azja"},
+  "050":{pl:"Bangladesz",en:"Bangladesh",c:"Azja"},"056":{pl:"Belgia",en:"Belgium",c:"Europa"},"204":{pl:"Benin",en:"Benin",c:"Afryka"},"064":{pl:"Bhutan",en:"Bhutan",c:"Azja"},"068":{pl:"Boliwia",en:"Bolivia",c:"Ameryka Południowa"},"070":{pl:"Bośnia i Hercegowina",en:"Bosnia and Herzegovina",c:"Europa"},"072":{pl:"Botswana",en:"Botswana",c:"Afryka"},"076":{pl:"Brazylia",en:"Brazil",c:"Ameryka Południowa"},"096":{pl:"Brunei",en:"Brunei",c:"Azja"},"100":{pl:"Bułgaria",en:"Bulgaria",c:"Europa"},"854":{pl:"Burkina Faso",en:"Burkina Faso",c:"Afryka"},"108":{pl:"Burundi",en:"Burundi",c:"Afryka"},
+  "116":{pl:"Kambodża",en:"Cambodia",c:"Azja"},"120":{pl:"Kamerun",en:"Cameroon",c:"Afryka"},"124":{pl:"Kanada",en:"Canada",c:"Ameryka Północna"},"140":{pl:"Republika Środkowoafrykańska",en:"Central African Republic",c:"Afryka"},"148":{pl:"Czad",en:"Chad",c:"Afryka"},"152":{pl:"Chile",en:"Chile",c:"Ameryka Południowa"},"156":{pl:"Chiny",en:"China",c:"Azja"},"170":{pl:"Kolumbia",en:"Colombia",c:"Ameryka Południowa"},"178":{pl:"Kongo",en:"Congo",c:"Afryka"},"180":{pl:"DR Konga",en:"DR Congo",c:"Afryka"},"188":{pl:"Kostaryka",en:"Costa Rica",c:"Ameryka Północna"},"384":{pl:"Wybrzeże Kości Słoniowej",en:"Ivory Coast",c:"Afryka"},"191":{pl:"Chorwacja",en:"Croatia",c:"Europa"},"192":{pl:"Kuba",en:"Cuba",c:"Ameryka Północna"},"196":{pl:"Cypr",en:"Cyprus",c:"Europa"},"203":{pl:"Czechy",en:"Czechia",c:"Europa"},
+  "208":{pl:"Dania",en:"Denmark",c:"Europa"},"262":{pl:"Dżibuti",en:"Djibouti",c:"Afryka"},"214":{pl:"Dominikana",en:"Dominican Republic",c:"Ameryka Północna"},
+  "218":{pl:"Ekwador",en:"Ecuador",c:"Ameryka Południowa"},"818":{pl:"Egipt",en:"Egypt",c:"Afryka"},"222":{pl:"Salwador",en:"El Salvador",c:"Ameryka Północna"},"226":{pl:"Gwinea Równikowa",en:"Equatorial Guinea",c:"Afryka"},"232":{pl:"Erytrea",en:"Eritrea",c:"Afryka"},"233":{pl:"Estonia",en:"Estonia",c:"Europa"},"231":{pl:"Etiopia",en:"Ethiopia",c:"Afryka"},"748":{pl:"Eswatini",en:"Eswatini",c:"Afryka"},
+  "246":{pl:"Finlandia",en:"Finland",c:"Europa"},"250":{pl:"Francja",en:"France",c:"Europa"},
+  "266":{pl:"Gabon",en:"Gabon",c:"Afryka"},"270":{pl:"Gambia",en:"Gambia",c:"Afryka"},"268":{pl:"Gruzja",en:"Georgia",c:"Azja"},"276":{pl:"Niemcy",en:"Germany",c:"Europa"},"288":{pl:"Ghana",en:"Ghana",c:"Afryka"},"300":{pl:"Grecja",en:"Greece",c:"Europa"},"320":{pl:"Gwatemala",en:"Guatemala",c:"Ameryka Północna"},"324":{pl:"Gwinea",en:"Guinea",c:"Afryka"},"624":{pl:"Gwinea Bissau",en:"Guinea-Bissau",c:"Afryka"},"328":{pl:"Gujana",en:"Guyana",c:"Ameryka Południowa"},
+  "332":{pl:"Haiti",en:"Haiti",c:"Ameryka Północna"},"340":{pl:"Honduras",en:"Honduras",c:"Ameryka Północna"},"348":{pl:"Węgry",en:"Hungary",c:"Europa"},
+  "352":{pl:"Islandia",en:"Iceland",c:"Europa"},"356":{pl:"Indie",en:"India",c:"Azja"},"360":{pl:"Indonezja",en:"Indonesia",c:"Azja"},"364":{pl:"Iran",en:"Iran",c:"Azja"},"368":{pl:"Irak",en:"Iraq",c:"Azja"},"372":{pl:"Irlandia",en:"Ireland",c:"Europa"},"376":{pl:"Izrael",en:"Israel",c:"Azja"},"380":{pl:"Włochy",en:"Italy",c:"Europa"},
+  "388":{pl:"Jamajka",en:"Jamaica",c:"Ameryka Północna"},"392":{pl:"Japonia",en:"Japan",c:"Azja"},"400":{pl:"Jordania",en:"Jordan",c:"Azja"},
+  "398":{pl:"Kazachstan",en:"Kazakhstan",c:"Azja"},"404":{pl:"Kenia",en:"Kenya",c:"Afryka"},"408":{pl:"Korea Północna",en:"North Korea",c:"Azja"},"410":{pl:"Korea Południowa",en:"South Korea",c:"Azja"},"414":{pl:"Kuwejt",en:"Kuwait",c:"Azja"},"417":{pl:"Kirgistan",en:"Kyrgyzstan",c:"Azja"},
+  "418":{pl:"Laos",en:"Laos",c:"Azja"},"428":{pl:"Łotwa",en:"Latvia",c:"Europa"},"422":{pl:"Liban",en:"Lebanon",c:"Azja"},"426":{pl:"Lesotho",en:"Lesotho",c:"Afryka"},"430":{pl:"Liberia",en:"Liberia",c:"Afryka"},"434":{pl:"Libia",en:"Libya",c:"Afryka"},"440":{pl:"Litwa",en:"Lithuania",c:"Europa"},"442":{pl:"Luksemburg",en:"Luxembourg",c:"Europa"},
+  "450":{pl:"Madagaskar",en:"Madagascar",c:"Afryka"},"454":{pl:"Malawi",en:"Malawi",c:"Afryka"},"458":{pl:"Malezja",en:"Malaysia",c:"Azja"},"466":{pl:"Mali",en:"Mali",c:"Afryka"},"478":{pl:"Mauretania",en:"Mauritania",c:"Afryka"},"484":{pl:"Meksyk",en:"Mexico",c:"Ameryka Północna"},"496":{pl:"Mongolia",en:"Mongolia",c:"Azja"},"499":{pl:"Czarnogóra",en:"Montenegro",c:"Europa"},"504":{pl:"Maroko",en:"Morocco",c:"Afryka"},"508":{pl:"Mozambik",en:"Mozambique",c:"Afryka"},"104":{pl:"Myanmar",en:"Myanmar",c:"Azja"},
+  "516":{pl:"Namibia",en:"Namibia",c:"Afryka"},"524":{pl:"Nepal",en:"Nepal",c:"Azja"},"528":{pl:"Holandia",en:"Netherlands",c:"Europa"},"554":{pl:"Nowa Zelandia",en:"New Zealand",c:"Oceania"},"558":{pl:"Nikaragua",en:"Nicaragua",c:"Ameryka Północna"},"562":{pl:"Niger",en:"Niger",c:"Afryka"},"566":{pl:"Nigeria",en:"Nigeria",c:"Afryka"},"578":{pl:"Norwegia",en:"Norway",c:"Europa"},"807":{pl:"Macedonia Północna",en:"North Macedonia",c:"Europa"},
+  "512":{pl:"Oman",en:"Oman",c:"Azja"},
+  "586":{pl:"Pakistan",en:"Pakistan",c:"Azja"},"591":{pl:"Panama",en:"Panama",c:"Ameryka Północna"},"598":{pl:"Papua-Nowa Gwinea",en:"Papua New Guinea",c:"Oceania"},"600":{pl:"Paragwaj",en:"Paraguay",c:"Ameryka Południowa"},"604":{pl:"Peru",en:"Peru",c:"Ameryka Południowa"},"608":{pl:"Filipiny",en:"Philippines",c:"Azja"},"616":{pl:"Polska",en:"Poland",c:"Europa"},"620":{pl:"Portugalia",en:"Portugal",c:"Europa"},
+  "634":{pl:"Katar",en:"Qatar",c:"Azja"},"642":{pl:"Rumunia",en:"Romania",c:"Europa"},"643":{pl:"Rosja",en:"Russia",c:"Europa"},"646":{pl:"Rwanda",en:"Rwanda",c:"Afryka"},
+  "682":{pl:"Arabia Saudyjska",en:"Saudi Arabia",c:"Azja"},"686":{pl:"Senegal",en:"Senegal",c:"Afryka"},"688":{pl:"Serbia",en:"Serbia",c:"Europa"},"694":{pl:"Sierra Leone",en:"Sierra Leone",c:"Afryka"},"702":{pl:"Singapur",en:"Singapore",c:"Azja"},"703":{pl:"Słowacja",en:"Slovakia",c:"Europa"},"705":{pl:"Słowenia",en:"Slovenia",c:"Europa"},"706":{pl:"Somalia",en:"Somalia",c:"Afryka"},"710":{pl:"RPA",en:"South Africa",c:"Afryka"},"728":{pl:"Sudan Południowy",en:"South Sudan",c:"Afryka"},"724":{pl:"Hiszpania",en:"Spain",c:"Europa"},"144":{pl:"Sri Lanka",en:"Sri Lanka",c:"Azja"},"729":{pl:"Sudan",en:"Sudan",c:"Afryka"},"740":{pl:"Surinam",en:"Suriname",c:"Ameryka Południowa"},"752":{pl:"Szwecja",en:"Sweden",c:"Europa"},"756":{pl:"Szwajcaria",en:"Switzerland",c:"Europa"},"760":{pl:"Syria",en:"Syria",c:"Azja"},
+  "158":{pl:"Tajwan",en:"Taiwan",c:"Azja"},"762":{pl:"Tadżykistan",en:"Tajikistan",c:"Azja"},"834":{pl:"Tanzania",en:"Tanzania",c:"Afryka"},"764":{pl:"Tajlandia",en:"Thailand",c:"Azja"},"768":{pl:"Togo",en:"Togo",c:"Afryka"},"780":{pl:"Trynidad i Tobago",en:"Trinidad and Tobago",c:"Ameryka Północna"},"788":{pl:"Tunezja",en:"Tunisia",c:"Afryka"},"792":{pl:"Turcja",en:"Turkey",c:"Azja"},"795":{pl:"Turkmenistan",en:"Turkmenistan",c:"Azja"},
+  "800":{pl:"Uganda",en:"Uganda",c:"Afryka"},"804":{pl:"Ukraina",en:"Ukraine",c:"Europa"},"784":{pl:"ZEA",en:"United Arab Emirates",c:"Azja"},"826":{pl:"Wielka Brytania",en:"United Kingdom",c:"Europa"},"840":{pl:"USA",en:"United States",c:"Ameryka Północna"},"858":{pl:"Urugwaj",en:"Uruguay",c:"Ameryka Południowa"},"860":{pl:"Uzbekistan",en:"Uzbekistan",c:"Azja"},
+  "862":{pl:"Wenezuela",en:"Venezuela",c:"Ameryka Południowa"},"704":{pl:"Wietnam",en:"Vietnam",c:"Azja"},
+  "887":{pl:"Jemen",en:"Yemen",c:"Azja"},"894":{pl:"Zambia",en:"Zambia",c:"Afryka"},"716":{pl:"Zimbabwe",en:"Zimbabwe",c:"Afryka"},
+  "010":{pl:"Antarktyda",en:"Antarctica",c:"_skip"},"304":{pl:"Grenlandia",en:"Greenland",c:"Ameryka Północna"},
+  "090":{pl:"Wyspy Salomona",en:"Solomon Islands",c:"Oceania"},"548":{pl:"Vanuatu",en:"Vanuatu",c:"Oceania"},"242":{pl:"Fidżi",en:"Fiji",c:"Oceania"},"540":{pl:"Nowa Kaledonia",en:"New Caledonia",c:"Oceania"},
+  "276":{pl:"Niemcy",en:"Germany",c:"Europa"},"051":{pl:"Armenia",en:"Armenia",c:"Azja"},
+  "756":{pl:"Szwajcaria",en:"Switzerland",c:"Europa"}
+};
+const PM_CONT_VIEW={
+  "Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3},
+  "Ameryka Północna":{c:[45,-95],z:3},"Ameryka Południowa":{c:[-15,-58],z:3},"Oceania":{c:[-25,140],z:4},
+  "Świat":{c:[20,0],z:2}
+};
+const PM_CONT_ICONS={"Europa":"🌍","Azja":"🏔️","Afryka":"🌅","Ameryka Północna":"🗽","Ameryka Południowa":"🌿","Oceania":"🦘","Świat":"🌐"};
+const PM_CONTINENTS=["Europa","Azja","Afryka","Ameryka Północna","Ameryka Południowa","Oceania"];
+const PM_COLORS=['#4fc3f7','#81c784','#ffb74d','#e57373','#ba68c8','#4dd0e1','#aed581','#ff8a65','#f06292','#7986cb','#a1887f','#90a4ae'];
+
+function pmCountryName(code){
+  let info=PM_COUNTRIES[code];
+  if(!info)return null;
+  return S.lang==='en'?info.en:info.pl;
+}
+function pmGetContinent(code){
+  let info=PM_COUNTRIES[code];
+  return info?info.c:null;
+}
+function pmCountriesForContinent(cont){
+  if(cont==='Świat')return Object.keys(PM_COUNTRIES).filter(k=>PM_COUNTRIES[k].c!=='_skip');
+  return Object.keys(PM_COUNTRIES).filter(k=>PM_COUNTRIES[k].c===cont);
+}
+
+async function pmLoadGeo(){
+  if(PM.loaded)return PM.geoData;
+  if(PM.loading)return new Promise(r=>{let iv=setInterval(()=>{if(PM.loaded){clearInterval(iv);r(PM.geoData);}},100);});
+  PM.loading=true;
+  try{
+    // Use topojson from world-atlas CDN
+    let resp=await fetch(PM_GEOJSON_URL);
+    let topo=await resp.json();
+    // Convert topojson to geojson-like features
+    // world-atlas uses topojson format; we need to decode it
+    let objects=topo.objects.countries;
+    let arcs=topo.arcs;
+    let transform=topo.transform;
+    // Decode arcs
+    function decodeArc(arcIdx){
+      let arc=arcs[arcIdx<0?~arcIdx:arcIdx];
+      let coords=[];let x=0,y=0;
+      arc.forEach(([dx,dy])=>{
+        x+=dx;y+=dy;
+        let lng=x*transform.scale[0]+transform.translate[0];
+        let lat=y*transform.scale[1]+transform.translate[1];
+        coords.push([lng,lat]);
+      });
+      if(arcIdx<0)coords.reverse();
+      return coords;
+    }
+    function decodeRing(ring){
+      let coords=[];
+      ring.forEach(arcIdx=>{
+        let decoded=decodeArc(arcIdx);
+        // Skip first point of subsequent arcs to avoid duplicates
+        if(coords.length>0)decoded=decoded.slice(1);
+        coords.push(...decoded);
+      });
+      return coords;
+    }
+    function decodeGeometry(geom){
+      if(geom.type==='Polygon'){
+        return{type:'Polygon',coordinates:geom.arcs.map(ring=>decodeRing(ring))};
+      }else if(geom.type==='MultiPolygon'){
+        return{type:'MultiPolygon',coordinates:geom.arcs.map(poly=>poly.map(ring=>decodeRing(ring)))};
+      }
+      return null;
+    }
+    let features=objects.geometries.map(g=>{
+      let decoded=decodeGeometry(g);
+      if(!decoded)return null;
+      let id=String(g.id).padStart(3,'0');
+      return{type:'Feature',properties:{id:id,name:pmCountryName(id)},geometry:decoded};
+    }).filter(Boolean).filter(f=>f.properties.name&&pmGetContinent(f.properties.id)!=='_skip');
+    PM.geoData=features;
+    PM.loaded=true;
+    PM.loading=false;
+    return features;
+  }catch(e){
+    console.error('PM GeoJSON load error',e);
+    PM.loading=false;
+    return null;
+  }
+}
+
+function pmCleanMap(){
+  if(PM.map){PM.map.remove();PM.map=null;}
+  PM.layers={};
+}
+function pmInitMap(cont,interactive){
+  pmCleanMap();
+  let v=PM_CONT_VIEW[cont]||PM_CONT_VIEW['Świat'];
+  PM.map=L.map('pmmap',{center:v.c,zoom:v.z,zoomControl:false,attributionControl:false,maxBoundsViscosity:1});
+  L.control.zoom({position:'topright'}).addTo(PM.map);
+  L.tileLayer(gpTileUrl(),{maxZoom:12,minZoom:2}).addTo(PM.map);
+  return PM.map;
+}
+
+function pmDrawCountries(features,cont,opts){
+  opts=opts||{};
+  let filtered=cont==='Świat'?features:features.filter(f=>pmGetContinent(f.properties.id)===cont);
+  filtered.forEach((f,i)=>{
+    let color=PM_COLORS[i%PM_COLORS.length];
+    let layer=L.geoJSON(f,{
+      style:{color:color,fillColor:color,fillOpacity:opts.fillOpacity||0.35,weight:1.2,opacity:0.7}
+    }).addTo(PM.map);
+    // Add label
+    let center=layer.getBounds().getCenter();
+    let label=L.marker(center,{icon:L.divIcon({className:'',html:`<div class="pm-label" id="pml-${f.properties.id}">${f.properties.name}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(PM.map);
+    PM.layers[f.properties.id]={layer,label,feature:f,color,name:f.properties.name};
+    if(opts.onClick){
+      layer.on('click',()=>opts.onClick(f.properties.id));
+    }
+  });
+  return filtered;
+}
+
+// ── PM Hub ──
+function rPolMaps(a){
+  let pl=S.lang!=='en';
+  let contCards=PM_CONTINENTS.map(c=>{
+    let count=pmCountriesForContinent(c).length;
+    return `<button class="pm-cont-card fi d3" onclick="PM.continent='${c}';S.v='pmselect';RR()"><div class="pm-cc-icon">${PM_CONT_ICONS[c]}</div><div><div class="pm-cc-name">${contN(c)}</div><div class="pm-cc-count">${count} ${t('pmCountries')}</div></div></button>`;
+  }).join('');
+  let worldCount=pmCountriesForContinent('Świat').length;
+  a.innerHTML=`<div class="pm-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="pm-hub-inner">
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='landing';RR()">← GEOVOX</button>${accountPill()}</div>
+<div class="pm-hub-hero fi">
+<div class="pm-hub-icon">🏳️</div>
+<div class="pm-hub-logo"><span style="color:var(--text)">${pl?'Mapy':'Political'}</span> <span style="color:var(--gold)">${pl?'Polityczne':'Maps'}</span></div>
+<p class="pm-hub-sub">${t('pmDesc')}</p>
+</div>
+<div class="pm-mode-title fi d2">${t('pmChoose')}</div>
+<div class="pm-cont-grid fi d2">
+${contCards}
+<button class="pm-cont-card pm-world fi d3" onclick="PM.continent='Świat';S.v='pmselect';RR()"><div class="pm-cc-icon">🌐</div><div><div class="pm-cc-name">${t('pmWorld')}</div><div class="pm-cc-count">${worldCount} ${t('pmCountries')}</div></div></button>
+</div>
+</div></div>`;
+}
+
+// ── PM Mode Select ──
+function rPmSelect(a){
+  let pl=S.lang!=='en';
+  let cont=PM.continent;
+  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='polmaps';RR()">← ${t('pmTitle')}</button>${accountPill()}</div>
+<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${PM_CONT_ICONS[cont]||'🌐'} ${contN(cont).toUpperCase()}</div>
+<h2 class="fi d1">${contN(cont)}</h2>
+<div class="sv-sub fi d2">${pmCountriesForContinent(cont).length} ${t('pmCountries')}</div>
+<div class="pm-mode-cards fi d3">
+<button class="pm-mode-card" onclick="pmStartGame('learn')"><div class="pm-mc-icon">📍</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmLearn')}</div><div class="pm-mc-desc">${t('pmLearnD')}</div></div><div class="pm-mc-arrow">→</div></button>
+<button class="pm-mode-card" onclick="pmStartGame('type')"><div class="pm-mc-icon">✏️</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmType')}</div><div class="pm-mc-desc">${t('pmTypeD')}</div></div><div class="pm-mc-arrow">→</div></button>
+<button class="pm-mode-card" onclick="pmStartGame('click')"><div class="pm-mc-icon">🎯</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmClick')}</div><div class="pm-mc-desc">${t('pmClickD')}</div></div><div class="pm-mc-arrow">→</div></button>
+</div>
+</div></div>`;
+}
+
+async function pmStartGame(mode){
+  PM.mode=mode;PM.sc=0;PM.mis=[];PM.found=[];PM.ci=0;PM._resultSaved=false;
+  let cont=PM.continent;
+  // Show loading
+  let app=document.getElementById('app');
+  app.innerHTML=`<div class="sv-scr" style="justify-content:center">${loadingGlobe(t('pmLoading'))}</div>`;
+  let features=await pmLoadGeo();
+  if(!features){app.innerHTML='<div style="color:var(--wrong);text-align:center;padding:40px">Error loading map data</div>';return;}
+  // Filter for continent
+  let codes=pmCountriesForContinent(cont);
+  PM.countries=codes;
+  PM.timerStart=Date.now();
+  if(mode==='learn'){PM.timerStart=null;S.v='pmlearn';RR();}
+  else if(mode==='type'){S.v='pmtype';RR();}
+  else if(mode==='click'){
+    PM.qi=shuf(codes.map(c=>({id:c,name:pmCountryName(c)})));
+    PM.ci=0;PM.sc=0;PM.mis=[];
+    S.v='pmclick';RR();
+  }
+}
+
+// ── PM Learn Mode ──
+function rPmLearn(a){
+  let cont=PM.continent;
+  let total=PM.countries.length;
+  a.innerHTML=`<div class="qw"><div class="pm-qbar"><button class="qbk" onclick="pmCleanMap();S.v='pmselect';RR()">← ${t('back')}</button><div class="pm-country-label">${t('pmLearn')} · ${contN(cont)}</div><div class="pm-stats"><div class="pm-stat"><div class="pv">${total}</div><div class="pl">${t('pmCountries')}</div></div></div></div><div id="pmmap" style="flex:1"></div></div>`;
+  setTimeout(()=>{
+    pmInitMap(cont,false);
+    pmDrawCountries(PM.geoData,cont,{fillOpacity:0.4});
+  },50);
+}
+
+// ── PM Type Mode ──
+function rPmType(a){
+  let cont=PM.continent;
+  let total=PM.countries.length;
+  let foundN=PM.found.length;
+  a.innerHTML=`<div class="qw"><div class="pm-qbar"><button class="qbk" onclick="pmCleanMap();S.v='pmselect';RR()">✕ ${t('svEnd')}</button><div class="pm-country-label">${t('pmType')} · ${contN(cont)}</div><div class="pm-stats"><div class="pm-stat"><div class="pv" style="color:var(--correct)" id="pmFoundN">${foundN}</div><div class="pl">${t('pmFound')}</div></div><div class="pm-stat"><div class="pv" style="color:var(--text2)" id="pmLeftN">${total-foundN}</div><div class="pl">${t('pmLeft')}</div></div></div></div><div id="pmmap" style="flex:1"></div><div class="pm-type-bar"><input class="pm-type-input" id="pmInput" type="text" placeholder="${t('pmTypePh')}" autocomplete="off" autofocus><div class="pm-type-counter" id="pmCounter">${foundN}/${total}</div></div></div>`;
+  setTimeout(()=>{
+    pmInitMap(cont,false);
+    // Draw all countries but dimmed
+    let features=PM.geoData;
+    let filtered=cont==='Świat'?features:features.filter(f=>pmGetContinent(f.properties.id)===cont);
+    filtered.forEach((f,i)=>{
+      let id=f.properties.id;
+      let isFound=PM.found.includes(id);
+      let color=isFound?'#6ec97a':'rgba(255,255,255,0.08)';
+      let layer=L.geoJSON(f,{
+        style:{color:isFound?'#6ec97a':'rgba(255,255,255,0.15)',fillColor:color,fillOpacity:isFound?0.4:0.08,weight:1,opacity:0.5}
+      }).addTo(PM.map);
+      let center=layer.getBounds().getCenter();
+      let lbl=isFound?`<div class="pm-label found">${f.properties.name}</div>`:'';
+      let label=L.marker(center,{icon:L.divIcon({className:'',html:`<div id="pml-${id}">${lbl}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(PM.map);
+      PM.layers[id]={layer,label,feature:f,name:f.properties.name};
+    });
+    // Focus input
+    let inp=document.getElementById('pmInput');
+    if(inp){
+      inp.focus();
+      inp.addEventListener('input',pmHandleTypeInput);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')pmHandleTypeInput(e);});
+    }
+  },50);
+}
+
+function pmNormalize(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,'').trim();}
+
+function pmHandleTypeInput(e){
+  let inp=document.getElementById('pmInput');
+  if(!inp)return;
+  let val=inp.value.trim();
+  if(!val)return;
+  let valN=pmNormalize(val);
+  // Check if matches any unfound country
+  let cont=PM.continent;
+  let codes=PM.countries;
+  for(let code of codes){
+    if(PM.found.includes(code))continue;
+    let info=PM_COUNTRIES[code];
+    if(!info)continue;
+    let namePl=pmNormalize(info.pl);
+    let nameEn=pmNormalize(info.en);
+    // Match in the language the user has selected
+    let currentLangName=S.lang==='en'?nameEn:namePl;
+    if(valN===currentLangName||valN===namePl||valN===nameEn){
+      // Found!
+      PM.found.push(code);
+      PM.sc++;
+      sfx('correct');
+      inp.value='';
+      // Update map
+      let layerInfo=PM.layers[code];
+      if(layerInfo){
+        layerInfo.layer.setStyle({color:'#6ec97a',fillColor:'#6ec97a',fillOpacity:0.4,weight:1.5});
+        let lbl=document.getElementById('pml-'+code);
+        if(lbl)lbl.innerHTML=`<div class="pm-label found">${layerInfo.name}</div>`;
+      }
+      // Update counters
+      let total=codes.length;
+      let fn=document.getElementById('pmFoundN');if(fn)fn.textContent=PM.found.length;
+      let ln=document.getElementById('pmLeftN');if(ln)ln.textContent=total-PM.found.length;
+      let ct=document.getElementById('pmCounter');if(ct)ct.textContent=PM.found.length+'/'+total;
+      // Check if all found
+      if(PM.found.length>=total){
+        toast('correct',t('pmCorrectAll'));
+        setTimeout(()=>{pmFinish('type');},1500);
+      }
+      return;
+    }
+  }
+}
+
+// ── PM Click Mode ──
+function rPmClick(a){
+  let cont=PM.continent;
+  let total=PM.qi.length;
+  let cur=PM.qi[PM.ci];
+  a.innerHTML=`<div class="qw"><div class="pm-qbar"><button class="qbk" onclick="pmCleanMap();S.v='pmselect';RR()">✕ ${t('svEnd')}</button><div class="pm-country-label" id="pmTarget">${cur.name}</div><div class="pm-stats"><div class="pm-stat"><div class="pv" style="color:var(--correct)" id="pmClickOk">${PM.sc}</div><div class="pl">${t('ok')}</div></div><div class="pm-stat"><div class="pv" style="color:var(--wrong)" id="pmClickBad">${PM.mis.length}</div><div class="pl">${t('bad')}</div></div><div class="pm-stat"><div class="pv" id="pmClickNr">${PM.ci+1}/${total}</div><div class="pl">${t('nr')}</div></div></div></div><div class="qpg"><div class="qf" id="pmProg" style="width:${(PM.ci/total)*100}%"></div></div><div id="pmmap" style="flex:1"></div></div>`;
+  PM.timerStart=Date.now();
+  setTimeout(()=>{
+    pmInitMap(cont,true);
+    let features=PM.geoData;
+    let filtered=cont==='Świat'?features:features.filter(f=>pmGetContinent(f.properties.id)===cont);
+    filtered.forEach((f,i)=>{
+      let id=f.properties.id;
+      let color=PM_COLORS[i%PM_COLORS.length];
+      let layer=L.geoJSON(f,{
+        style:{color:color,fillColor:color,fillOpacity:0.35,weight:1.2,opacity:0.7}
+      }).addTo(PM.map);
+      layer.on('click',()=>pmHandleClick(id));
+      PM.layers[id]={layer,feature:f,color,name:pmCountryName(id)};
+    });
+  },50);
+}
+
+let _pmClickFb=false;
+function pmHandleClick(clickedId){
+  if(_pmClickFb)return;
+  let cur=PM.qi[PM.ci];
+  let total=PM.qi.length;
+  let ok=clickedId===cur.id;
+  let layerInfo=PM.layers[clickedId];
+  if(ok){
+    PM.sc++;sfx('correct');
+    if(layerInfo){
+      layerInfo.layer.setStyle({color:'#6ec97a',fillColor:'#6ec97a',fillOpacity:0.5,weight:2});
+      let center=layerInfo.layer.getBounds().getCenter();
+      L.marker(center,{icon:L.divIcon({className:'',html:`<div class="pm-label found">${layerInfo.name}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(PM.map);
+    }
+    toast('correct',`✓ ${t('hit')}`);
+  }else{
+    sfx('wrong');
+    PM.mis.push({n:cur.name,clicked:layerInfo?layerInfo.name:'?'});
+    if(layerInfo)layerInfo.layer.setStyle({fillColor:'#e05c6c',fillOpacity:0.5});
+    // Show correct one
+    let correctLayer=PM.layers[cur.id];
+    if(correctLayer){
+      correctLayer.layer.setStyle({color:'#6ec97a',fillColor:'#6ec97a',fillOpacity:0.5,weight:2});
+      let center=correctLayer.layer.getBounds().getCenter();
+      L.marker(center,{icon:L.divIcon({className:'',html:`<div class="pm-label target">${cur.name}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(PM.map);
+    }
+    toast('wrong',`✗ ${layerInfo?layerInfo.name:'?'}`);
+  }
+  _pmClickFb=true;
+  setTimeout(()=>{
+    _pmClickFb=false;
+    rmToast();
+    // Reset clicked layer color if wrong
+    if(!ok&&layerInfo)layerInfo.layer.setStyle({fillColor:layerInfo.color,fillOpacity:0.35});
+    PM.ci++;
+    if(PM.ci>=total){pmFinish('click');return;}
+    // Update UI
+    let next=PM.qi[PM.ci];
+    let el=document.getElementById('pmTarget');if(el)el.textContent=next.name;
+    let ok2=document.getElementById('pmClickOk');if(ok2)ok2.textContent=PM.sc;
+    let bad2=document.getElementById('pmClickBad');if(bad2)bad2.textContent=PM.mis.length;
+    let nr2=document.getElementById('pmClickNr');if(nr2)nr2.textContent=(PM.ci+1)+'/'+total;
+    let prog=document.getElementById('pmProg');if(prog)prog.style.width=(PM.ci/total*100)+'%';
+  },ok?500:1200);
+}
+
+async function pmFinish(mode){
+  pmCleanMap();
+  let total=mode==='type'?PM.countries.length:PM.qi.length;
+  let sc=mode==='type'?PM.found.length:PM.sc;
+  let pct=Math.round((sc/total)*100);
+  let elapsed=PM.timerStart?Math.floor((Date.now()-PM.timerStart)/1000):null;
+  // Save result
+  if(S.user&&!PM._resultSaved){
+    PM._resultSaved=true;
+    try{
+      await sb.from('pm_results').insert({
+        user_id:S.user.id,continent:PM.continent,mode:mode,
+        score:sc,total:total,percentage:pct,time_seconds:elapsed,
+        created_at:new Date().toISOString()
+      });
+    }catch(e){console.error('pm save err',e);}
+    // Reload PM stats
+    await pmLoadStats();
+  }
+  S.v='pmresults';
+  PM._lastResult={mode,sc,total,pct,elapsed,mis:PM.mis};
+  RR();
+}
+
+function rPmResults(a){
+  let r=PM._lastResult||{mode:'click',sc:0,total:0,pct:0,elapsed:null,mis:[]};
+  let hm=r.mis.length>0;
+  let timeHTML=r.elapsed!==null?`<div class="fi d2" style="font-family:var(--mono);font-size:14px;color:var(--text2);margin-bottom:6px">⏱ ${fmtTime(r.elapsed)}</div>`:'';
+  a.innerHTML=`<div class="res"><div class="res-in"><div class="emo fi">${r.pct>=90?'🏆':r.pct>=70?'🎯':r.pct>=50?'📖':'💪'}</div><h2 class="fi d1">${r.pct>=90?t('exc'):r.pct>=70?t('good'):r.pct>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${r.pct}%</div>${timeHTML}<div class="rsub fi d2">${r.sc} / ${r.total} ${t('corr')}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${r.mis.slice(0,20).map(m=>`<div class="er"><div class="d"></div><span>${m.n}</span>${m.clicked?`<span class="dt">→ ${m.clicked}</span>`:''}</div>`).join('')}</div>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="S.v='polmaps';RR()">${t('menu')}</button><button class="rb-f" onclick="pmStartGame('${r.mode}')">${t('again')}</button></div></div></div>`;
+}
+
+async function pmLoadStats(){
+  if(!S.user)return;
+  try{
+    const{data}=await sb.from('pm_results').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false});
+    S.pmHistory=data||[];
+  }catch(e){S.pmHistory=[];}
+}
+
+// ══════════════════════════════════════════
 // WHAT'S NEW BANNER
 // ══════════════════════════════════════════
 const CHANGELOG={
-  version:'Beta 1.6',
+  version:'Beta 1.7',
   items:[
+    {tag:'new',text:{pl:'🏳️ Mapy polityczne — nowy tryb! Nauka, wpisywanie i odgadywanie państw na mapie',en:'🏳️ Political Maps — new mode! Learn, type and guess countries on the map'}},
+    {tag:'new',text:{pl:'🌍 ~175 państw z granicami z Natural Earth — wszystkie kontynenty + cały świat',en:'🌍 ~175 countries with Natural Earth borders — all continents + whole world'}},
+    {tag:'new',text:{pl:'✏️ Tryb wpisywania — wpisuj nazwy państw z pamięci w swoim języku',en:'✏️ Typing mode — type country names from memory in your language'}},
+    {tag:'new',text:{pl:'📊 Osobne statystyki i historia dla map politycznych',en:'📊 Separate stats and history for political maps'}},
     {tag:'new',text:{pl:'🧭 Dwa style kompasu — nowoczesny (pasek kierunkowy) i klasyczny (okrągły w stylu iOS)',en:'🧭 Two compass styles — modern (heading strip) and classic (iOS-style circle)'}},
     {tag:'new',text:{pl:'🙃 Tryb „Do góry nogami" — Street View odwrócony o 180°, dostępny w solo i pokoju prywatnym',en:'🙃 "Upside down" mode — Street View flipped 180°, available in solo and private rooms'}},
     {tag:'new',text:{pl:'🔊 Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'🔊 Correct/wrong sounds in physical maps and StreetVox'}},
