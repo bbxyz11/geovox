@@ -515,16 +515,52 @@ function grRenderCalc(ex) {
 function grRenderMapClick(ex) {
   let usePL = S.lang !== 'en';
   let question = usePL ? (ex.questionPL || '') : (ex.questionEN || ex.questionPL || '');
-  // Convert to flashcard-style for now
-  let options = shuffleArray([ex.answer || '', ...(ex.distractors || ['A','B','C'])].slice(0,4));
-  window._grFlashcardCorrect = ex.answer || '';
+
+  // Build answer choices from correct region + distractors from same map or lesson
+  let correctLabel = ex.correctRegion || '';
+  let distractors = [];
+
+  // Find other map_click exercises with same mapId for realistic distractors
+  let lesson = GR_LESSONS.find(l => l.id === EX.lessonId);
+  if (lesson) {
+    lesson.exercises.forEach(e => {
+      if (e.type === 'map_click' && e.correctRegion !== correctLabel && distractors.length < 3) {
+        distractors.push(e.correctRegion);
+      }
+    });
+  }
+  // If not enough, pull from all lessons with same mapId
+  if (distractors.length < 3 && ex.mapId) {
+    GR_LESSONS.forEach(l => {
+      l.exercises.forEach(e => {
+        if (e.type === 'map_click' && e.mapId === ex.mapId && e.correctRegion !== correctLabel && !distractors.includes(e.correctRegion) && distractors.length < 3) {
+          distractors.push(e.correctRegion);
+        }
+      });
+    });
+  }
+  // Still not enough — use generic geo distractors
+  let fallbacks = ['nizina_mazowiecka','wyz_lubelska','pobrzeze_gdanskie','pojezierze_mazurskie','kotlina_sandomierska','karpaty','sudety','tatry'];
+  while (distractors.length < 3) {
+    let fb = fallbacks.find(f => f !== correctLabel && !distractors.includes(f));
+    if (fb) distractors.push(fb);
+    else distractors.push('region_' + distractors.length);
+    fallbacks = fallbacks.filter(f => f !== fb);
+  }
+
+  // Format region names for display (replace underscores, capitalize)
+  function formatRegion(r) {
+    return r.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  let options = shuffleArray([correctLabel, ...distractors.slice(0,3)]);
+  window._grFlashcardCorrect = correctLabel;
 
   let optHTML = options.map((o, i) =>
-    `<button class="gr-ex-opt" onclick="grCheckFlashcard(this,${i})" data-val="${String(o).replace(/"/g,'&quot;')}">${o}</button>`
+    `<button class="gr-ex-opt" onclick="grCheckFlashcard(this,${i})" data-val="${String(o).replace(/"/g,'&quot;')}">${formatRegion(o)}</button>`
   ).join('');
 
   return `<div class="gr-ex-question">${question}</div>
-    <div class="gr-map-placeholder"><p>${grT('Mapa zostanie dodana w przyszłej aktualizacji.','Map will be added in a future update.')}</p><p>${grT('Na razie wybierz poprawną odpowiedź:','For now, choose the correct answer:')}</p></div>
     <div class="gr-ex-options">${optHTML}</div>`;
 }
 
