@@ -35,11 +35,14 @@ function icon(name,size){let s=size||'20px';return `<span class="gv-icon" style=
 let S={v:"landing",tab:"builtin",fc:null,cs:[],sel:null,qi:[],ci:0,sc:0,mis:[],fb:null,map:null,hint:false,retryMode:false,user:null,stats:null,history:null,svHistory:null,svStats:null,profileTab:'maps',menuOpen:false,timerStart:null,timerInterval:null,nickname:'Anonim',leaderboard:null,lang:'pl'};
 
 // ═══ GAME PREFERENCES ═══
-let GP={mapTheme:'dark',compassSize:'normal'};
+let GP={mapTheme:'dark',compassSize:'normal',animations:true};
 try{let saved=localStorage.getItem('gvPrefs');if(saved)Object.assign(GP,JSON.parse(saved));}catch(e){}
 function saveGP(){try{localStorage.setItem('gvPrefs',JSON.stringify(GP));}catch(e){}}
 function gpSetMap(v){GP.mapTheme=v;saveGP();document.querySelectorAll('.gear-opt[data-g="map"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyMapTheme();}
 function gpSetCompass(v){GP.compassSize=v;saveGP();document.querySelectorAll('.gear-opt[data-g="compass"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===v);});gpApplyCompass();}
+function gpSetAnim(v){GP.animations=v;saveGP();document.querySelectorAll('.gear-opt[data-g="anim"]').forEach(b=>{b.classList.toggle('gear-sel',b.dataset.v===(v?'on':'off'));});gpApplyAnim();}
+function gpApplyAnim(){document.documentElement.classList.toggle('no-animations',!GP.animations);}
+gpApplyAnim();
 function gpTileUrl(){
   if(GP.mapTheme==='light')return'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
   if(GP.mapTheme==='voyager')return'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
@@ -125,6 +128,16 @@ function gearPanel(isTop){
 <div class="gear-group"><div class="gear-label">${ml?'Sounds':'Dźwięki'}</div><div class="gear-opts">
 <button class="gear-opt${_sfxEnabled?' gear-sel':''}" data-g="sfx" data-v="on" onclick="sfxToggle(true);this.classList.add('gear-sel');this.nextElementSibling.classList.remove('gear-sel')">ON</button>
 <button class="gear-opt${!_sfxEnabled?' gear-sel':''}" data-g="sfx" data-v="off" onclick="sfxToggle(false);this.classList.add('gear-sel');this.previousElementSibling.classList.remove('gear-sel')">OFF</button>
+</div></div>
+<div class="gear-sep"></div>
+<div class="gear-group"><div class="gear-label">${ml?'Volume':'Głośność'}</div><div class="gear-slider-wrap">
+<input type="range" class="gear-slider" min="0" max="1" step="0.05" value="${_sfxVolume}" oninput="sfxSetVol(parseFloat(this.value));this.nextElementSibling.textContent=Math.round(this.value*100)+'%'">
+<span class="gear-slider-val">${Math.round(_sfxVolume*100)}%</span>
+</div></div>
+<div class="gear-sep"></div>
+<div class="gear-group"><div class="gear-label">${ml?'Animations':'Animacje'}</div><div class="gear-opts">
+<button class="gear-opt${GP.animations?' gear-sel':''}" data-g="anim" data-v="on" onclick="gpSetAnim(true)">ON</button>
+<button class="gear-opt${!GP.animations?' gear-sel':''}" data-g="anim" data-v="off" onclick="gpSetAnim(false)">OFF</button>
 </div></div>
 </div>`;
 }

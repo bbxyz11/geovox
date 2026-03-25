@@ -93,7 +93,72 @@ ${pmh.length?pmh.slice(0,30).map(r=>{
 
 function rSettings(a){
   if(!S.user){goPage('auth.html',{return:'profile.html?tab=settings'});return;}
-  a.innerHTML=appNav('profile')+`<div class="sett"><div class="sett-in"><button class="bk" onclick="S.v='profile';RR()">← ${S.lang==='en'?'Back to profile':'Wróć do profilu'}</button><h2 class="fi">${t('sett')}</h2><div class="nick-box fi d1"><label>${t('nickL')}</label><div class="nick-row"><input id="nickInput" value="${S.nickname}" maxlength="20" placeholder="${t('nickP')}"><button onclick="doSaveNick()">${t('save')}</button></div><div class="nick-ok" id="nickOk">${t('nickOk')}</div></div></div></div>`;
+  let ml=S.lang==='en';
+  a.innerHTML=appNav('profile')+`<div class="sett"><div class="sett-in">
+<button class="bk" onclick="S.v='profile';RR()">← ${ml?'Back to profile':'Wróć do profilu'}</button>
+<h2 class="fi">${t('sett')}</h2>
+
+<div class="sett-section fi d1">
+<div class="sett-label">${t('nickL')}</div>
+<div class="nick-row"><input id="nickInput" value="${S.nickname}" maxlength="20" placeholder="${t('nickP')}"><button onclick="doSaveNick()">${t('save')}</button></div>
+<div class="nick-ok" id="nickOk"></div>
+</div>
+
+<div class="sett-section fi d2">
+<div class="sett-label">${ml?'Language':'Język'}</div>
+<div class="sett-lang-row">
+<button class="sett-lang-btn${S.lang==='pl'?' active':''}" onclick="setLang('pl')">PL — Polski</button>
+<button class="sett-lang-btn${S.lang==='en'?' active':''}" onclick="setLang('en')">EN — English</button>
+</div>
+</div>
+
+<div class="sett-section sett-danger fi d3">
+<div class="sett-label">${ml?'Danger zone':'Strefa niebezpieczna'}</div>
+<p class="sett-danger-desc">${ml?'Permanently delete your account and all associated data. This action cannot be undone.':'Trwale usuń swoje konto i wszystkie powiązane dane. Tej operacji nie można cofnąć.'}</p>
+<button class="sett-delete-btn" id="deleteAccountBtn" onclick="confirmDeleteAccount()">${ml?'Delete account':'Usuń konto'}</button>
+<div class="sett-delete-confirm" id="deleteConfirm" style="display:none">
+<p>${ml?'Are you sure? Type DELETE to confirm:':'Czy na pewno? Wpisz USUN aby potwierdzić:'}</p>
+<div class="nick-row"><input id="deleteConfirmInput" placeholder="${ml?'DELETE':'USUN'}" maxlength="10"><button class="sett-delete-btn" onclick="doDeleteAccount()">${ml?'Confirm deletion':'Potwierdź usunięcie'}</button></div>
+</div>
+</div>
+
+</div></div>`;
+}
+
+function setLang(lang){
+  S.lang=lang;
+  localStorage.setItem('gvLang',lang);
+  RR();
+}
+
+function confirmDeleteAccount(){
+  document.getElementById('deleteAccountBtn').style.display='none';
+  document.getElementById('deleteConfirm').style.display='block';
+}
+
+async function doDeleteAccount(){
+  let ml=S.lang==='en';
+  let input=document.getElementById('deleteConfirmInput')?.value?.trim();
+  let expected=ml?'DELETE':'USUN';
+  if(input!==expected){
+    alert(ml?'Type DELETE to confirm':'Wpisz USUN aby potwierdzić');
+    return;
+  }
+  try{
+    // Delete user data from Supabase tables
+    let uid=S.user.id;
+    await sb.from('results').delete().eq('user_id',uid);
+    await sb.from('sv_results').delete().eq('user_id',uid);
+    await sb.from('pm_results').delete().eq('user_id',uid);
+    await sb.from('friends').delete().or(`sender_id.eq.${uid},receiver_id.eq.${uid}`);
+    await sb.from('profiles').delete().eq('id',uid);
+    // Sign out
+    await sb.auth.signOut();
+    localStorage.clear();
+    goPage('index.html');
+  }catch(e){
+    alert(ml?'Error deleting account. Please try again.':'Błąd usuwania konta. Spróbuj ponownie.');
+  }
 }
 
 async function doSaveNick(){
