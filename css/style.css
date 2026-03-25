@@ -290,6 +290,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .hero-title{font-family:var(--serif);font-size:clamp(68px,15vw,110px);font-weight:800;letter-spacing:-5px;line-height:.88;margin-bottom:20px}
 .hero-title .w{color:var(--text)}
 .hero-title .g{color:var(--gold-bright);text-shadow:0 0 80px rgba(201,162,64,.1),0 0 200px rgba(201,162,64,.04)}
+.hero-devade{display:inline-block;font-family:'Outfit',sans-serif;font-size:13px;font-weight:400;color:var(--text3);text-decoration:none;letter-spacing:.5px;margin-bottom:20px;transition:color .25s}
+.hero-devade:hover{color:var(--gold)}
 .hero-sub{font-family:var(--serif);font-size:clamp(17px,2.8vw,26px);font-weight:500;color:var(--text);margin-bottom:16px;letter-spacing:-.3px}
 .hero-desc{font-size:clamp(14px,1.8vw,16px);color:var(--text2);line-height:1.8;max-width:480px;margin:0 auto 40px;font-weight:400}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -393,13 +395,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 
 /* Depth background */
 .lbg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.lbg canvas{opacity:.6;mix-blend-mode:screen}
 .lbg .orb{position:absolute;border-radius:50%;filter:blur(180px)}
 .lbg .o1{width:1000px;height:1000px;background:rgba(212,168,67,0.04);top:-30%;left:-20%;animation:oF 28s ease-in-out infinite}
 .lbg .o2{width:700px;height:700px;background:rgba(240,200,80,0.025);bottom:-25%;right:-15%;animation:oF 34s ease-in-out infinite reverse}
 .lbg .o3{width:500px;height:500px;background:rgba(212,168,67,0.03);top:40%;left:55%;animation:oF 22s ease-in-out 4s infinite}
 @keyframes oF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-50px) scale(1.05)}66%{transform:translate(-30px,40px) scale(0.95)}}
 .lbg .grd{position:absolute;inset:0;background-image:linear-gradient(rgba(212,168,67,.008) 1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.008) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 50% 40%,black 20%,transparent 60%)}
-.lbg .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,var(--bg) 100%)}
+.lbg .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 20%,var(--bg) 75%);z-index:1}
 
 .lin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:0 24px}
 

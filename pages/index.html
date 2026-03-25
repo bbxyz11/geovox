@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/ogl@1.0.8/dist/ogl.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ogl/dist/ogl.umd.js"></script>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script>
 // Google Analytics — load only if user consented
 function loadGA(){
@@ -89,6 +89,7 @@ function rLanding(a){
   <div class="hero-content">
     <div class="hero-badge anim-up d1"><span class="hero-badge-dot"></span>Beta 1.8 · <span id="onlineCount">${onlineCount||1}</span> online</div>
     <h1 class="hero-title anim-up d2"><span class="w">GEO</span><span class="g">VOX</span></h1>
+    <a href="https://devade.vercel.app/" target="_blank" class="hero-devade anim-up d2">by devade</a>
     <p class="hero-sub anim-up d3">${pl?'Odkrywaj świat. Wskazuj. Rywalizuj.':'Discover the world. Point. Compete.'}</p>
     <p class="hero-desc anim-up d4">${pl?'Interaktywna platforma do nauki geografii nowej generacji — mapy fizyczne, Street View, multiplayer w czasie rzeczywistym.':'Next-generation interactive geography learning platform — physical maps, Street View, real-time multiplayer.'}</p>
     <div class="hero-cta anim-up d5">

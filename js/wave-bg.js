@@ -69,7 +69,8 @@ void main() {
  * @returns {function} cleanup function
  */
 function initWaveBackground(canvas, opts) {
-  const { Renderer, Program, Mesh, Triangle, Vec2 } = window.OGL || {};
+  const lib = window.ogl || window.OGL || {};
+  const { Renderer, Program, Mesh, Triangle, Vec2 } = lib;
   if (!Renderer) {
     console.warn('OGL not loaded, wave background disabled');
     return () => {};
