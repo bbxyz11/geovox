@@ -218,6 +218,33 @@ function rLanding(a){
   <div style="text-align:center;margin-top:20px" class="anim-up"><button class="cta-primary" onclick="if(requireLogin()){goPage('streetvox.html')}">▶ ${pl?'Zagraj teraz':'Play now'}</button></div>
 </section>
 
+<!-- GEO ROZSZERZONA PROMO -->
+<section class="gr-promo anim-up">
+  <div class="gr-promo-inner">
+    <div class="gr-promo-badge">NEW</div>
+    <div class="gr-promo-content">
+      <div class="gr-promo-label">${pl?'NOWY TRYB NAUKI':'NEW LEARNING MODE'}</div>
+      <h2 class="gr-promo-title">${pl?'Geografia Rozszerzona':'Advanced Geography'}</h2>
+      <p class="gr-promo-desc">${pl
+        ?'Przygotuj się do matury z geografii rozszerzonej. 36 lekcji, 358 interaktywnych ćwiczeń — od kartografii po problemy środowiskowe. Flashcards, dopasowywanie, obliczenia i wskazywanie na mapie.'
+        :'Prepare for the advanced geography exam. 36 lessons, 358 interactive exercises — from cartography to environmental issues. Flashcards, matching, calculations, and map pointing.'
+      }</p>
+      <div class="gr-promo-tags">
+        <span>${pl?'10 sekcji tematycznych':'10 thematic sections'}</span>
+        <span>${pl?'Podstawa CKE 2025':'CKE 2025 Curriculum'}</span>
+        <span>${pl?'System XP i postępu':'XP & progress system'}</span>
+      </div>
+      <button class="cta-primary" onclick="goPage('georoz.html')" style="margin-top:24px">${pl?'Rozpocznij naukę':'Start learning'} →</button>
+    </div>
+    <div class="gr-promo-visual">
+      <div class="gr-promo-card">${icon('book','24px')}<span>${pl?'Kartografia & GIS':'Cartography & GIS'}</span></div>
+      <div class="gr-promo-card">${icon('globe','24px')}<span>${pl?'Litosfera & Geologia':'Lithosphere & Geology'}</span></div>
+      <div class="gr-promo-card">${icon('flag','24px')}<span>${pl?'Regiony Polski':'Regions of Poland'}</span></div>
+      <div class="gr-promo-card">${icon('users','24px')}<span>${pl?'Demografia':'Demographics'}</span></div>
+    </div>
+  </div>
+</section>
+
 <!-- ABOUT -->
 <section class="about-section" id="secAbout">
   <div class="section-label anim-up">${pl?'O PROJEKCIE':'ABOUT'}</div>

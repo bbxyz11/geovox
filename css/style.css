@@ -360,6 +360,28 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .demo-window-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:rgba(212,168,67,.02);border-bottom:1px solid var(--border)}
 .demo-window-dot{width:8px;height:8px;border-radius:50%}
 .demo-window-body{position:relative;height:380px;overflow:hidden}
+
+/* Geo Rozszerzona Promo */
+.gr-promo{max-width:800px;margin:0 auto;padding:60px 24px 20px}
+.gr-promo-inner{position:relative;border-radius:var(--r-lg);border:1px solid rgba(201,162,64,.12);background:linear-gradient(170deg,rgba(201,162,64,.04),rgba(201,162,64,.01));padding:48px 40px;display:flex;gap:40px;align-items:center;overflow:hidden}
+.gr-promo-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,64,.25),transparent)}
+.gr-promo-badge{position:absolute;top:16px;right:16px;font-size:9px;font-family:var(--mono);letter-spacing:1.5px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--gold-dim);color:var(--gold);border:1px solid rgba(201,162,64,.15)}
+.gr-promo-content{flex:1;min-width:0}
+.gr-promo-label{font-family:var(--mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+.gr-promo-title{font-family:var(--serif);font-size:clamp(24px,4vw,32px);font-weight:700;color:var(--text);letter-spacing:-1px;margin-bottom:12px;line-height:1.1}
+.gr-promo-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:16px}
+.gr-promo-tags{display:flex;flex-wrap:wrap;gap:6px}
+.gr-promo-tags span{font-size:10px;font-family:var(--mono);padding:3px 10px;border-radius:20px;background:var(--gold-dim);color:var(--gold);letter-spacing:.5px;font-weight:600}
+.gr-promo-visual{display:flex;flex-direction:column;gap:8px;flex-shrink:0;width:200px}
+.gr-promo-card{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-glass);font-size:12px;font-weight:600;color:var(--text2);transition:border-color .3s,transform .3s}
+.gr-promo-card:hover{border-color:rgba(201,162,64,.2);transform:translateX(4px)}
+.gr-promo-card svg{width:18px;height:18px;color:var(--gold);flex-shrink:0}
+@media(max-width:700px){
+.gr-promo-inner{flex-direction:column;padding:32px 24px}
+.gr-promo-visual{width:100%;flex-direction:row;flex-wrap:wrap}
+.gr-promo-card{flex:1;min-width:140px}
+}
+
 .about-section{max-width:800px;margin:0 auto;padding:60px 24px 40px}
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
 @media(max-width:600px){.about-grid{grid-template-columns:1fr}}
