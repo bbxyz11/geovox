@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEOVOX — Geo Rozszerzona</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon_io/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon_io/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../favicon_io/apple-touch-icon.png">
+<link rel="manifest" href="../favicon_io/site.webmanifest">
+<link rel="stylesheet" href="../css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+/* ═══ GEO ROZSZERZONA STYLES ═══ */
+
+/* Lesson Map */
+.gr-top-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;z-index:50;background:rgba(8,8,12,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.gr-back{background:none;border:none;color:var(--text2);font-family:var(--body);font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-sm);transition:color 0.2s,background 0.2s}
+.gr-back:hover{color:var(--text);background:var(--surface)}
+.gr-back:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gr-back:active{transform:scale(0.96)}
+.gr-xp-badge{display:flex;align-items:center;gap:6px;background:var(--gold-dim);border:1px solid rgba(201,162,64,0.15);border-radius:var(--r-pill);padding:6px 14px 6px 10px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--gold-bright)}
+
+.gr-path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 0 120px;max-width:400px;margin:0 auto;position:relative}
+
+.gr-section-banner{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 20px;margin:12px 0 4px;width:fit-content;max-width:90%}
+.gr-section-icon{font-size:20px;display:flex;align-items:center}
+.gr-section-name{font-family:var(--serif);font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.3px}
+
+.gr-lesson{position:relative;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:3px solid var(--border);background:var(--surface);transition:transform 0.2s var(--ease-spring),box-shadow 0.2s;flex-shrink:0}
+.gr-lesson:hover:not(.locked){transform:scale(1.08)}
+.gr-lesson:active:not(.locked){transform:scale(0.95)}
+.gr-lesson:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.gr-lesson .gr-lesson-num{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text2)}
+.gr-lesson .gr-lesson-icon{position:absolute;bottom:-4px;right:-4px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid var(--bg)}
+
+/* Lesson states */
+.gr-lesson.locked{opacity:0.4;cursor:not-allowed;border-color:var(--border)}
+.gr-lesson.locked .gr-lesson-num{color:var(--text3)}
+
+.gr-lesson.available{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 20px rgba(201,162,64,0.15),0 0 40px rgba(201,162,64,0.06);animation:gr-pulse 2.5s ease-in-out infinite}
+.gr-lesson.available .gr-lesson-num{color:var(--gold-bright)}
+
+.gr-lesson.completed{border-color:var(--correct);background:rgba(92,199,110,0.08)}
+.gr-lesson.completed .gr-lesson-num{color:var(--correct)}
+.gr-lesson.completed .gr-lesson-icon{background:var(--correct);color:#fff}
+
+.gr-lesson.perfect{border-color:var(--gold-bright);background:rgba(232,190,74,0.1);box-shadow:0 0 24px rgba(201,162,64,0.12)}
+.gr-lesson.perfect .gr-lesson-num{color:var(--gold-bright)}
+.gr-lesson.perfect .gr-lesson-icon{background:var(--gold-bright);color:var(--bg)}
+
+@keyframes gr-pulse{
+  0%,100%{box-shadow:0 0 20px rgba(201,162,64,0.15),0 0 40px rgba(201,162,64,0.06)}
+  50%{box-shadow:0 0 28px rgba(201,162,64,0.25),0 0 56px rgba(201,162,64,0.1)}
+}
+
+/* Serpentine offsets */
+.gr-lesson.gr-pos-0{margin-left:0}
+.gr-lesson.gr-pos-1{margin-left:100px}
+.gr-lesson.gr-pos-2{margin-left:0}
+.gr-lesson.gr-pos-3{margin-right:100px}
+.gr-lesson.gr-pos-4{margin-left:0}
+.gr-lesson.gr-pos-5{margin-left:100px}
+
+/* Lesson Start Screen */
+.gr-start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
+.gr-start-section{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.gr-start-title{font-family:var(--serif);font-size:clamp(24px,5vw,32px);font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:-0.03em}
+.gr-start-hearts{display:flex;gap:8px;margin-bottom:32px}
+.gr-start-heart{color:var(--wrong);font-size:24px}
+.gr-start-btn{background:var(--gold);color:var(--bg);font-family:var(--serif);font-size:16px;font-weight:700;padding:14px 48px;border:none;border-radius:var(--r-pill);cursor:pointer;transition:transform 0.2s var(--ease-spring),box-shadow 0.2s;box-shadow:0 4px 20px rgba(201,162,64,0.2)}
+.gr-start-btn:hover{transform:scale(1.04);box-shadow:0 6px 28px rgba(201,162,64,0.3)}
+.gr-start-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.gr-start-btn:active{transform:scale(0.97)}
+.gr-start-back{margin-top:20px;background:none;border:none;color:var(--text2);font-family:var(--body);font-size:14px;cursor:pointer;padding:8px 16px;border-radius:var(--r-sm);transition:color 0.2s}
+.gr-start-back:hover{color:var(--text)}
+.gr-start-back:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Exercise Screen */
+.gr-ex-wrap{display:flex;flex-direction:column;min-height:100vh;background:var(--bg)}
+.gr-ex-topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.gr-ex-close{background:none;border:none;color:var(--text2);cursor:pointer;padding:6px;border-radius:var(--r-sm);transition:color 0.2s,background 0.2s;display:flex;align-items:center}
+.gr-ex-close:hover{color:var(--wrong);background:var(--wrong-dim)}
+.gr-ex-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gr-ex-progress{flex:1;height:10px;background:var(--surface2);border-radius:var(--r-pill);overflow:hidden}
+.gr-ex-progress-fill{height:100%;background:var(--gold);border-radius:var(--r-pill);transition:width 0.4s var(--ease)}
+.gr-ex-hearts{display:flex;gap:4px;align-items:center}
+.gr-ex-heart{font-size:18px;transition:opacity 0.3s,transform 0.3s}
+.gr-ex-heart.lost{opacity:0.2;transform:scale(0.85)}
+
+.gr-ex-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 120px;max-width:600px;margin:0 auto;width:100%}
+.gr-ex-question{font-family:var(--serif);font-size:clamp(18px,4vw,24px);font-weight:600;color:var(--text);text-align:center;margin-bottom:28px;line-height:1.5;letter-spacing:-0.02em}
+
+/* Flashcard options */
+.gr-ex-options{display:flex;flex-direction:column;gap:10px;width:100%;max-width:500px}
+.gr-ex-opt{background:var(--surface);border:2px solid var(--border);border-radius:var(--r-md);padding:14px 18px;font-family:var(--body);font-size:15px;color:var(--text);cursor:pointer;text-align:left;line-height:1.5;transition:border-color 0.2s,background 0.2s,transform 0.15s var(--ease-spring)}
+.gr-ex-opt:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.gr-ex-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gr-ex-opt:active{transform:scale(0.98)}
+.gr-ex-opt.gr-opt-correct{border-color:var(--correct);background:var(--correct-dim);color:var(--correct)}
+.gr-ex-opt.gr-opt-wrong{border-color:var(--wrong);background:var(--wrong-dim);color:var(--wrong)}
+.gr-ex-opt.gr-opt-disabled{pointer-events:none;opacity:0.6}
+
+/* Matching */
+.gr-match-container{display:flex;gap:16px;width:100%;max-width:600px}
+.gr-match-left,.gr-match-right{flex:1;display:flex;flex-direction:column;gap:8px}
+.gr-match-item{background:var(--surface);border:2px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-family:var(--body);font-size:13px;color:var(--text);cursor:pointer;text-align:center;line-height:1.4;transition:border-color 0.2s,background 0.2s,transform 0.15s var(--ease-spring);word-break:break-word}
+.gr-match-item:hover:not(.gr-match-done){border-color:var(--border-hover);background:var(--surface-hover)}
+.gr-match-item:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gr-match-item:active:not(.gr-match-done){transform:scale(0.97)}
+.gr-match-item.gr-match-selected{border-color:var(--gold);background:var(--gold-dim);color:var(--gold-bright)}
+.gr-match-item.gr-match-done{border-color:var(--correct);background:var(--correct-dim);color:var(--correct);pointer-events:none;opacity:0.7}
+.gr-match-item.gr-match-wrong{border-color:var(--wrong);background:var(--wrong-dim);animation:gr-shake 0.4s ease}
+
+@keyframes gr-shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+
+/* Calculation */
+.gr-calc-input{display:flex;gap:10px;width:100%;max-width:400px}
+.gr-calc-input input{flex:1;background:var(--surface);border:2px solid var(--border);border-radius:var(--r-sm);padding:12px 16px;font-family:var(--mono);font-size:16px;color:var(--text);outline:none;transition:border-color 0.2s}
+.gr-calc-input input:focus{border-color:var(--gold)}
+.gr-calc-input input::placeholder{color:var(--text3)}
+.gr-calc-input button{background:var(--gold);color:var(--bg);border:none;border-radius:var(--r-sm);padding:12px 20px;font-family:var(--serif);font-size:14px;font-weight:700;cursor:pointer;transition:transform 0.2s var(--ease-spring),opacity 0.2s;white-space:nowrap}
+.gr-calc-input button:hover{transform:scale(1.03)}
+.gr-calc-input button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gr-calc-input button:active{transform:scale(0.97)}
+.gr-calc-hint{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px}
+
+/* Map placeholder */
+.gr-map-placeholder{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:24px;text-align:center;margin-bottom:20px;color:var(--text2);font-family:var(--body);font-size:14px;line-height:1.6}
+
+/* Feedback overlay */
+.gr-feedback{position:fixed;bottom:0;left:0;right:0;z-index:100;padding:20px 16px;display:flex;flex-direction:column;gap:10px;animation:gr-slide-up 0.3s var(--ease)}
+.gr-feedback.gr-fb-correct{background:rgba(92,199,110,0.12);border-top:2px solid var(--correct);backdrop-filter:blur(16px)}
+.gr-feedback.gr-fb-wrong{background:rgba(217,83,106,0.12);border-top:2px solid var(--wrong);backdrop-filter:blur(16px)}
+.gr-feedback-text{font-family:var(--serif);font-size:16px;font-weight:700}
+.gr-fb-correct .gr-feedback-text{color:var(--correct)}
+.gr-fb-wrong .gr-feedback-text{color:var(--wrong)}
+.gr-feedback-detail{font-family:var(--body);font-size:13px;color:var(--text2);line-height:1.5}
+.gr-feedback-btn{align-self:flex-end;background:none;border:2px solid;border-radius:var(--r-sm);padding:10px 28px;font-family:var(--serif);font-size:14px;font-weight:700;cursor:pointer;transition:transform 0.2s var(--ease-spring),opacity 0.2s}
+.gr-fb-correct .gr-feedback-btn{color:var(--correct);border-color:var(--correct)}
+.gr-fb-wrong .gr-feedback-btn{color:var(--wrong);border-color:var(--wrong)}
+.gr-feedback-btn:hover{transform:scale(1.04)}
+.gr-feedback-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gr-feedback-btn:active{transform:scale(0.97)}
+
+@keyframes gr-slide-up{
+  from{transform:translateY(100%);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+
+/* Summary */
+.gr-summary{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
+.gr-summary-stars{display:flex;gap:8px;margin-bottom:16px}
+.gr-summary-star{font-size:36px;color:var(--text3);transition:color 0.3s,transform 0.3s}
+.gr-summary-star.earned{color:var(--gold-bright);transform:scale(1.15)}
+.gr-summary-xp{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--gold-bright);margin-bottom:8px}
+.gr-summary-sub{font-family:var(--body);font-size:15px;color:var(--text2);margin-bottom:8px;line-height:1.6}
+.gr-summary-title{font-family:var(--serif);font-size:clamp(22px,5vw,28px);font-weight:700;color:var(--text);margin-bottom:20px;letter-spacing:-0.03em}
+.gr-summary-btns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+.gr-summary-btn{padding:12px 32px;border-radius:var(--r-pill);font-family:var(--serif);font-size:15px;font-weight:700;cursor:pointer;border:none;transition:transform 0.2s var(--ease-spring),box-shadow 0.2s}
+.gr-summary-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.gr-summary-btn:active{transform:scale(0.97)}
+.gr-summary-btn.primary{background:var(--gold);color:var(--bg);box-shadow:0 4px 20px rgba(201,162,64,0.2)}
+.gr-summary-btn.primary:hover{transform:scale(1.04);box-shadow:0 6px 28px rgba(201,162,64,0.3)}
+.gr-summary-btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.gr-summary-btn.secondary:hover{transform:scale(1.04);border-color:var(--border-hover)}
+
+/* Connecting line for serpentine */
+.gr-connector{width:2px;height:18px;background:var(--border);border-radius:1px;flex-shrink:0}
+.gr-connector.done{background:var(--correct)}
+
+/* Lesson tooltip on hover */
+.gr-lesson-tooltip{position:absolute;top:-40px;left:50%;transform:translateX(-50%);background:var(--surface-solid);border:1px solid var(--border);border-radius:var(--r-sm);padding:4px 10px;font-family:var(--body);font-size:11px;color:var(--text2);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:10}
+.gr-lesson:hover .gr-lesson-tooltip{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script src="../js/georoz-data.js"></script>
+<script>
+// ═══ GEO ROZSZERZONA — Duolingo-style Learning Mode ═══
+
+// ── Progress (localStorage) ──
+let GR = {
+  currentLesson: 1,
+  xp: 0,
+  lessons: {} // lesson_1: {status:'completed'|'perfect', best:10, attempts:1}
+};
+try { let s = localStorage.getItem('gvGeoRoz'); if(s) Object.assign(GR, JSON.parse(s)); } catch(e) {}
+function saveGR() { localStorage.setItem('gvGeoRoz', JSON.stringify(GR)); }
+
+// ── Current exercise session ──
+let EX = {
+  lessonId: null,
+  exercises: [],
+  current: 0,
+  lives: 3,
+  correct: 0,
+  xpEarned: 0,
+  answers: []
+};
+
+// ── Matching state ──
+let _matchState = { selectedLeft: null, pairs: [], matched: [], leftItems: [], rightItems: [] };
+
+// ── Feedback lock ──
+let _fbActive = false;
+
+// ── Utility: shuffle ──
+function shuffleArray(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── Section icon helper (some icons not in ICONS, use emoji fallback) ──
+const GR_ICON_MAP = {
+  map: () => icon('map','20px'),
+  star: () => icon('star','20px'),
+  mountain: () => icon('mountain','20px'),
+  cloud: () => '<span style="font-size:18px">☁️</span>',
+  droplet: () => '<span style="font-size:18px">💧</span>',
+  plant: () => '<span style="font-size:18px">🌱</span>',
+  flag: () => icon('flag','20px'),
+  people: () => icon('users','20px'),
+  factory: () => '<span style="font-size:18px">🏭</span>',
+  earth: () => icon('globe','20px')
+};
+function grSectionIcon(key) {
+  return GR_ICON_MAP[key] ? GR_ICON_MAP[key]() : icon('globe','20px');
+}
+
+// ── Heart SVG ──
+function grHeart(active) {
+  let color = active ? 'var(--wrong)' : 'var(--text3)';
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${active?color:'none'}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`;
+}
+
+// ── Lesson state ──
+function grLessonState(id) {
+  let data = GR.lessons['lesson_'+id];
+  if (data && data.status === 'perfect') return 'perfect';
+  if (data && data.status === 'completed') return 'completed';
+  if (id === 1) return 'available';
+  let prev = GR.lessons['lesson_'+(id-1)];
+  if (prev && (prev.status === 'completed' || prev.status === 'perfect')) return 'available';
+  return 'locked';
+}
+
+// ── Find section for a lesson id ──
+function grFindSection(lessonId) {
+  return GR_SECTIONS.find(sec => sec.lessons.includes(lessonId));
+}
+
+// ── i18n helper for this page ──
+function grT(pl, en) { return S.lang === 'en' ? en : pl; }
+
+// ═══ VIEWS ═══
+
+// ── 1. Lesson Map ──
+function rGrMap(a) {
+  let pl = S.lang !== 'en';
+  let nav = appNav('georoz');
+
+  let topBar = `<div class="gr-top-bar">
+    <button class="gr-back" onclick="goPage('index.html')">${icon('back','16px')} ${grT('Wróć','Back')}</button>
+    <div style="font-family:var(--serif);font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.02em">${grT('Geo Rozszerzona','Extended Geography')}</div>
+    <div class="gr-xp-badge">${icon('star','14px')} ${GR.xp} XP</div>
+  </div>`;
+
+  // Build path
+  let pathHTML = '';
+  let posIndex = 0; // serpentine position counter
+
+  for (let si = 0; si < GR_SECTIONS.length; si++) {
+    let sec = GR_SECTIONS[si];
+    let secName = S.lang === 'en' ? (sec.nameEN || sec.name) : (sec.namePL || sec.name);
+    pathHTML += `<div class="gr-section-banner"><span class="gr-section-icon">${grSectionIcon(sec.icon)}</span><span class="gr-section-name">${secName}</span></div>`;
+
+    for (let li = 0; li < sec.lessons.length; li++) {
+      let lessonId = sec.lessons[li];
+      let lesson = GR_LESSONS.find(l => l.id === lessonId);
+      if (!lesson) continue;
+      let state = grLessonState(lessonId);
+      let posClass = 'gr-pos-' + (posIndex % 6);
+      posIndex++;
+
+      let stateIcon = '';
+      if (state === 'completed') stateIcon = `<div class="gr-lesson-icon">✓</div>`;
+      else if (state === 'perfect') stateIcon = `<div class="gr-lesson-icon">★</div>`;
+
+      let title = S.lang === 'en' ? (lesson.titleEN || lesson.titlePL) : lesson.titlePL;
+      let tooltip = `<div class="gr-lesson-tooltip">${title}</div>`;
+
+      let clickAttr = state === 'locked' ? '' : `onclick="grOpenLesson(${lessonId})"`;
+
+      // Connector line between lessons (not before first in section)
+      if (li > 0) {
+        let prevState = grLessonState(sec.lessons[li-1]);
+        let connClass = (prevState === 'completed' || prevState === 'perfect') ? 'gr-connector done' : 'gr-connector';
+        pathHTML += `<div class="${connClass}"></div>`;
+      }
+
+      pathHTML += `<button class="gr-lesson ${state} ${posClass}" ${clickAttr} tabindex="${state==='locked'?'-1':'0'}">
+        ${tooltip}
+        <span class="gr-lesson-num">${lessonId}</span>
+        ${stateIcon}
+      </button>`;
+    }
+  }
+
+  a.innerHTML = nav + topBar + `<div class="gr-path">${pathHTML}</div>`;
+}
+
+// ── 2. Lesson Start Screen ──
+function rGrStart(a) {
+  let lesson = GR_LESSONS.find(l => l.id === EX.lessonId);
+  if (!lesson) { S.v = 'grmap'; RR(); return; }
+  let sec = grFindSection(lesson.id);
+  let secName = sec ? (S.lang === 'en' ? (sec.nameEN||sec.name) : (sec.namePL||sec.name)) : '';
+  let title = S.lang === 'en' ? (lesson.titleEN || lesson.titlePL) : lesson.titlePL;
+
+  let hearts = '';
+  for (let i = 0; i < 3; i++) hearts += `<span class="gr-start-heart">${grHeart(true)}</span>`;
+
+  a.innerHTML = `<div class="gr-start-screen">
+    <div class="gr-start-section">${secName}</div>
+    <h2 class="gr-start-title">${title}</h2>
+    <div style="font-family:var(--body);font-size:14px;color:var(--text2);margin-bottom:8px">${lesson.exercises.length} ${grT('ćwiczeń','exercises')}</div>
+    <div class="gr-start-hearts">${hearts}</div>
+    <button class="gr-start-btn" onclick="grStartLesson(${lesson.id})">${grT('Rozpocznij','Start')}</button>
+    <button class="gr-start-back" onclick="S.v='grmap';RR()">${icon('back','14px')} ${grT('Wróć do mapy','Back to map')}</button>
+  </div>`;
+}
+
+// ── 3. Exercise Screen ──
+function rGrExercise(a) {
+  if (EX.current >= EX.exercises.length) { grComplete(); return; }
+  _fbActive = false;
+
+  let ex = EX.exercises[EX.current];
+  let pct = (EX.current / EX.exercises.length) * 100;
+
+  // Top bar
+  let heartsHTML = '';
+  for (let i = 0; i < 3; i++) {
+    heartsHTML += `<span class="gr-ex-heart${i >= EX.lives ? ' lost' : ''}">${grHeart(i < EX.lives)}</span>`;
+  }
+
+  let topbar = `<div class="gr-ex-topbar">
+    <button class="gr-ex-close" onclick="grQuit()" title="${grT('Zakończ','Quit')}">${icon('x','20px')}</button>
+    <div class="gr-ex-progress"><div class="gr-ex-progress-fill" style="width:${pct}%"></div></div>
+    <div class="gr-ex-hearts">${heartsHTML}</div>
+  </div>`;
+
+  // Exercise content
+  let content = '';
+  if (ex.type === 'flashcard') content = grRenderFlashcard(ex);
+  else if (ex.type === 'matching') content = grRenderMatching(ex);
+  else if (ex.type === 'calculation') content = grRenderCalc(ex);
+  else if (ex.type === 'map_click') content = grRenderMapClick(ex);
+  else content = grRenderFlashcard(ex); // fallback
+
+  a.innerHTML = `<div class="gr-ex-wrap">${topbar}<div class="gr-ex-content">${content}</div></div>`;
+
+  // Init matching state if needed
+  if (ex.type === 'matching') grInitMatching(ex);
+
+  // Focus calc input
+  if (ex.type === 'calculation') {
+    let inp = document.getElementById('grCalcInput');
+    if (inp) setTimeout(() => inp.focus(), 100);
+  }
+}
+
+// ── Flashcard renderer ──
+function grRenderFlashcard(ex) {
+  let usePL = S.lang !== 'en';
+  // Randomly: variant A (show term, pick definition) or B (show definition, pick term)
+  let varB = Math.random() < 0.5;
+
+  let term = usePL ? ex.termPL : (ex.termEN || ex.termPL);
+  let def = usePL ? ex.defPL : (ex.defEN || ex.defPL);
+  let distractors = usePL ? (ex.distractorsPL || []) : (ex.distractorsEN || ex.distractorsPL || []);
+
+  let question, correctAnswer, options;
+
+  if (varB) {
+    // Show definition, pick term
+    question = def;
+    correctAnswer = term;
+    options = shuffleArray([term, ...distractors.slice(0, 3)]);
+  } else {
+    // Show term, pick definition
+    question = term;
+    correctAnswer = def;
+    // Build definition distractors from other exercises in the same lesson
+    let lesson = GR_LESSONS.find(l => l.id === EX.lessonId);
+    let defDistractors = [];
+    if (lesson) {
+      let others = lesson.exercises.filter(e => e.type === 'flashcard' && (usePL ? e.termPL : e.termEN) !== (usePL ? ex.termPL : ex.termEN));
+      let shuffled = shuffleArray(others);
+      for (let i = 0; i < 3 && i < shuffled.length; i++) {
+        defDistractors.push(usePL ? shuffled[i].defPL : (shuffled[i].defEN || shuffled[i].defPL));
+      }
+    }
+    // Fill remaining with term distractors if needed
+    while (defDistractors.length < 3) {
+      defDistractors.push(distractors[defDistractors.length] || ('---'));
+    }
+    options = shuffleArray([correctAnswer, ...defDistractors.slice(0, 3)]);
+  }
+
+  // Store correct answer index for checking
+  window._grFlashcardCorrect = correctAnswer;
+
+  let optHTML = options.map((o, i) =>
+    `<button class="gr-ex-opt" onclick="grCheckFlashcard(this,${i})" data-val="${o.replace(/"/g,'&quot;')}">${o}</button>`
+  ).join('');
+
+  return `<div class="gr-ex-question">${question}</div><div class="gr-ex-options">${optHTML}</div>`;
+}
+
+// ── Matching renderer ──
+function grRenderMatching(ex) {
+  let usePL = S.lang !== 'en';
+  let pairs = usePL ? (ex.pairsPL || []) : (ex.pairsEN || ex.pairsPL || []);
+
+  let leftItems = shuffleArray(pairs.map((p, i) => ({ text: p.left, idx: i })));
+  let rightItems = shuffleArray(pairs.map((p, i) => ({ text: p.right, idx: i })));
+
+  let leftHTML = leftItems.map((it, i) =>
+    `<button class="gr-match-item" id="gml${i}" data-idx="${it.idx}" onclick="grSelectLeft(${i})">${it.text}</button>`
+  ).join('');
+  let rightHTML = rightItems.map((it, i) =>
+    `<button class="gr-match-item" id="gmr${i}" data-idx="${it.idx}" onclick="grSelectRight(${i})">${it.text}</button>`
+  ).join('');
+
+  return `<div class="gr-ex-question">${grT('Dopasuj pary','Match the pairs')}</div>
+    <div class="gr-match-container">
+      <div class="gr-match-left">${leftHTML}</div>
+      <div class="gr-match-right">${rightHTML}</div>
+    </div>`;
+}
+
+function grInitMatching(ex) {
+  let usePL = S.lang !== 'en';
+  let pairs = usePL ? (ex.pairsPL || []) : (ex.pairsEN || ex.pairsPL || []);
+  _matchState = {
+    selectedLeft: null,
+    pairs: pairs,
+    matched: [],
+    totalPairs: pairs.length
+  };
+}
+
+// ── Calculation renderer ──
+function grRenderCalc(ex) {
+  let usePL = S.lang !== 'en';
+  let question = usePL ? ex.questionPL : (ex.questionEN || ex.questionPL);
+  let hint = usePL ? (ex.hintPL || '') : (ex.hintEN || ex.hintPL || '');
+  let unit = ex.unit || '';
+
+  return `<div class="gr-ex-question">${question}</div>
+    <div class="gr-calc-input">
+      <input type="text" id="grCalcInput" placeholder="${grT('Wpisz odpowiedź','Enter answer')}${unit ? ' ('+unit+')' : ''}" onkeydown="if(event.key==='Enter')grCheckCalc()">
+      <button onclick="grCheckCalc()">${grT('Sprawdź','Check')}</button>
+    </div>
+    <div class="gr-calc-hint" id="grCalcHint" style="display:none">${grT('Podpowiedź:','Hint:')} ${hint}</div>`;
+}
+
+// ── Map click (placeholder → multiple choice) ──
+function grRenderMapClick(ex) {
+  let usePL = S.lang !== 'en';
+  let question = usePL ? (ex.questionPL || '') : (ex.questionEN || ex.questionPL || '');
+  // Convert to flashcard-style for now
+  let options = shuffleArray([ex.answer || '', ...(ex.distractors || ['A','B','C'])].slice(0,4));
+  window._grFlashcardCorrect = ex.answer || '';
+
+  let optHTML = options.map((o, i) =>
+    `<button class="gr-ex-opt" onclick="grCheckFlashcard(this,${i})" data-val="${String(o).replace(/"/g,'&quot;')}">${o}</button>`
+  ).join('');
+
+  return `<div class="gr-ex-question">${question}</div>
+    <div class="gr-map-placeholder"><p>${grT('Mapa zostanie dodana w przyszłej aktualizacji.','Map will be added in a future update.')}</p><p>${grT('Na razie wybierz poprawną odpowiedź:','For now, choose the correct answer:')}</p></div>
+    <div class="gr-ex-options">${optHTML}</div>`;
+}
+
+// ═══ ANSWER CHECKING ═══
+
+function grCheckFlashcard(btn, idx) {
+  if (_fbActive) return;
+  _fbActive = true;
+
+  let selected = btn.getAttribute('data-val');
+  let isCorrect = selected === window._grFlashcardCorrect;
+
+  // Highlight buttons
+  document.querySelectorAll('.gr-ex-opt').forEach(b => {
+    b.classList.add('gr-opt-disabled');
+    if (b.getAttribute('data-val') === window._grFlashcardCorrect) b.classList.add('gr-opt-correct');
+  });
+  if (!isCorrect) btn.classList.add('gr-opt-wrong');
+
+  EX.answers.push({ correct: isCorrect, exercise: EX.exercises[EX.current] });
+  if (isCorrect) EX.correct++;
+  else EX.lives--;
+
+  grShowFeedback(isCorrect, window._grFlashcardCorrect);
+}
+
+function grSelectLeft(i) {
+  if (_fbActive) return;
+  let el = document.getElementById('gml'+i);
+  if (!el || el.classList.contains('gr-match-done')) return;
+
+  // Deselect previous
+  document.querySelectorAll('.gr-match-left .gr-match-item').forEach(b => b.classList.remove('gr-match-selected'));
+  el.classList.add('gr-match-selected');
+  _matchState.selectedLeft = { displayIdx: i, pairIdx: parseInt(el.getAttribute('data-idx')) };
+}
+
+function grSelectRight(i) {
+  if (_fbActive || _matchState.selectedLeft === null) return;
+  let el = document.getElementById('gmr'+i);
+  if (!el || el.classList.contains('gr-match-done')) return;
+
+  let rightPairIdx = parseInt(el.getAttribute('data-idx'));
+  let leftPairIdx = _matchState.selectedLeft.pairIdx;
+  let leftEl = document.getElementById('gml'+_matchState.selectedLeft.displayIdx);
+
+  if (leftPairIdx === rightPairIdx) {
+    // Correct match
+    el.classList.add('gr-match-done');
+    leftEl.classList.remove('gr-match-selected');
+    leftEl.classList.add('gr-match-done');
+    _matchState.matched.push(leftPairIdx);
+    _matchState.selectedLeft = null;
+    sfx('correct');
+
+    // Check if all matched
+    if (_matchState.matched.length >= _matchState.totalPairs) {
+      EX.correct++;
+      EX.answers.push({ correct: true, exercise: EX.exercises[EX.current] });
+      _fbActive = true;
+      grShowFeedback(true, '');
+    }
+  } else {
+    // Wrong match
+    el.classList.add('gr-match-wrong');
+    leftEl.classList.add('gr-match-wrong');
+    sfx('wrong');
+    EX.lives--;
+
+    // Update hearts display
+    grUpdateHearts();
+
+    setTimeout(() => {
+      el.classList.remove('gr-match-wrong');
+      leftEl.classList.remove('gr-match-wrong','gr-match-selected');
+      _matchState.selectedLeft = null;
+
+      // Check lives
+      if (EX.lives <= 0) {
+        EX.answers.push({ correct: false, exercise: EX.exercises[EX.current] });
+        grFail();
+      }
+    }, 500);
+  }
+}
+
+function grCheckCalc() {
+  if (_fbActive) return;
+  _fbActive = true;
+
+  let inp = document.getElementById('grCalcInput');
+  if (!inp) return;
+
+  let ex = EX.exercises[EX.current];
+  let val = parseFloat(inp.value.replace(',','.').replace(/\s/g,''));
+
+  if (isNaN(val)) {
+    // Show hint, allow retry
+    _fbActive = false;
+    let hint = document.getElementById('grCalcHint');
+    if (hint) hint.style.display = 'block';
+    inp.style.borderColor = 'var(--wrong)';
+    setTimeout(() => { inp.style.borderColor = 'var(--border)'; }, 1000);
+    return;
+  }
+
+  let tolerance = ex.tolerance || 0;
+  let isCorrect = Math.abs(val - ex.answer) <= tolerance;
+
+  EX.answers.push({ correct: isCorrect, exercise: ex });
+  if (isCorrect) EX.correct++;
+  else {
+    EX.lives--;
+    let hint = document.getElementById('grCalcHint');
+    if (hint) hint.style.display = 'block';
+  }
+
+  let unit = ex.unit || '';
+  grShowFeedback(isCorrect, ex.answer + (unit ? ' ' + unit : ''));
+}
+
+function grUpdateHearts() {
+  document.querySelectorAll('.gr-ex-heart').forEach((el, i) => {
+    if (i >= EX.lives) {
+      el.classList.add('lost');
+      el.innerHTML = grHeart(false);
+    }
+  });
+}
+
+// ═══ FEEDBACK OVERLAY ═══
+
+function grShowFeedback(isCorrect, correctAnswer) {
+  if (isCorrect) sfx('correct');
+  else sfx('wrong');
+
+  grUpdateHearts();
+
+  let cls = isCorrect ? 'gr-fb-correct' : 'gr-fb-wrong';
+  let text = isCorrect ? grT('Dobrze!','Correct!') : grT('Źle!','Wrong!');
+  let detail = '';
+  if (!isCorrect && correctAnswer) {
+    detail = `<div class="gr-feedback-detail">${grT('Poprawna odpowiedź:','Correct answer:')} ${correctAnswer}</div>`;
+  }
+
+  let fb = document.createElement('div');
+  fb.className = 'gr-feedback ' + cls;
+  fb.innerHTML = `<div class="gr-feedback-text">${text}</div>${detail}<button class="gr-feedback-btn" onclick="grNextExercise()">${grT('Dalej','Continue')}</button>`;
+  document.body.appendChild(fb);
+
+  // Also allow Enter/Space to continue
+  function onKey(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      document.removeEventListener('keydown', onKey);
+      grNextExercise();
+    }
+  }
+  document.addEventListener('keydown', onKey);
+}
+
+function grNextExercise() {
+  // Remove feedback overlay
+  document.querySelectorAll('.gr-feedback').forEach(el => el.remove());
+
+  EX.current++;
+  if (EX.lives <= 0) { grFail(); return; }
+  if (EX.current >= EX.exercises.length) { grComplete(); return; }
+  rGrExercise(document.getElementById('app'));
+}
+
+// ═══ LESSON FLOW ═══
+
+function grOpenLesson(lessonId) {
+  let state = grLessonState(lessonId);
+  if (state === 'locked') return;
+  EX.lessonId = lessonId;
+  S.v = 'grstart';
+  RR();
+}
+
+function grStartLesson(lessonId) {
+  let lesson = GR_LESSONS.find(l => l.id === lessonId);
+  if (!lesson) return;
+  EX.lessonId = lessonId;
+  EX.exercises = shuffleArray([...lesson.exercises]);
+  EX.current = 0;
+  EX.lives = 3;
+  EX.correct = 0;
+  EX.xpEarned = 0;
+  EX.answers = [];
+  _fbActive = false;
+  S.v = 'grexercise';
+  RR();
+}
+
+function grComplete() {
+  let pct = (EX.correct / EX.exercises.length) * 100;
+  let passed = pct >= 70;
+  let stars = pct >= 100 ? 3 : pct >= 90 ? 2 : pct >= 70 ? 1 : 0;
+  let xp = EX.correct * 10 + (pct === 100 ? 50 : 0);
+  EX.xpEarned = xp;
+  EX._stars = stars;
+  EX._pct = pct;
+  EX._passed = passed;
+
+  if (passed) {
+    let key = 'lesson_' + EX.lessonId;
+    let prev = GR.lessons[key] || {};
+    let status = stars === 3 ? 'perfect' : 'completed';
+    if (prev.status === 'perfect') status = 'perfect';
+    GR.lessons[key] = { status: status, best: Math.max(prev.best||0, EX.correct), attempts: (prev.attempts||0)+1 };
+    GR.xp += xp;
+    if (EX.lessonId >= GR.currentLesson) GR.currentLesson = EX.lessonId + 1;
+    saveGR();
+  }
+  S.v = 'grsummary';
+  RR();
+}
+
+function grFail() {
+  EX.xpEarned = 0;
+  EX._stars = 0;
+  EX._pct = (EX.correct / EX.exercises.length) * 100;
+  EX._passed = false;
+  S.v = 'grsummary';
+  RR();
+}
+
+function grQuit() {
+  // Remove any feedback overlay
+  document.querySelectorAll('.gr-feedback').forEach(el => el.remove());
+  S.v = 'grmap';
+  RR();
+}
+
+// ── 5. Summary ──
+function rGrSummary(a) {
+  let stars = EX._stars || 0;
+  let pct = EX._pct || 0;
+  let passed = EX._passed || false;
+
+  let starsHTML = '';
+  for (let i = 0; i < 3; i++) {
+    starsHTML += `<span class="gr-summary-star${i < stars ? ' earned' : ''}">★</span>`;
+  }
+
+  let title = passed
+    ? (pct >= 100 ? grT('Perfekcyjnie!','Perfect!') : pct >= 90 ? grT('Świetnie!','Excellent!') : grT('Zaliczone!','Passed!'))
+    : grT('Nie udało się...','Not this time...');
+
+  let btns = '';
+  if (passed) {
+    btns = `<button class="gr-summary-btn primary" onclick="S.v='grmap';RR()">${grT('Dalej','Continue')}</button>`;
+  } else {
+    btns = `<button class="gr-summary-btn primary" onclick="grStartLesson(${EX.lessonId})">${grT('Spróbuj ponownie','Try again')}</button>
+      <button class="gr-summary-btn secondary" onclick="S.v='grmap';RR()">${grT('Wróć do mapy','Back to map')}</button>`;
+  }
+
+  a.innerHTML = `<div class="gr-summary">
+    <div class="gr-summary-stars">${starsHTML}</div>
+    <h2 class="gr-summary-title">${title}</h2>
+    <div class="gr-summary-xp">+${EX.xpEarned} XP</div>
+    <div class="gr-summary-sub">${EX.correct} / ${EX.exercises.length} ${grT('poprawnych','correct')} (${Math.round(pct)}%)</div>
+    <div class="gr-summary-btns">${btns}</div>
+  </div>`;
+}
+
+// ═══ DISPATCHER ═══
+
+function RR() {
+  // Remove any stale feedback overlays
+  document.querySelectorAll('.gr-feedback').forEach(el => el.remove());
+  let a = document.getElementById('app');
+  if (S.v === 'grstart') rGrStart(a);
+  else if (S.v === 'grexercise') rGrExercise(a);
+  else if (S.v === 'grsummary') rGrSummary(a);
+  else rGrMap(a);
+}
+
+// ═══ INIT ═══
+
+initPage().then(() => {
+  S.v = 'grmap';
+  RR();
+  setTimeout(() => {
+    let avail = document.querySelector('.gr-lesson.available');
+    if (avail) avail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 300);
+});
+</script>
+</body>
+</html>

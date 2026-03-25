@@ -167,14 +167,15 @@ function rLanding(a){
       </div>
     </div>
 
-    <div class="mode-card mode-card-sm off anim-up">
+    <div class="mode-card mode-card-sm anim-up" onclick="goPage('georoz.html')" style="position:relative">
+      <div class="notif-dot"></div>
       <div class="mode-card-content">
-        <span class="mode-icon-sm">🧩</span>
+        <span class="mode-icon-sm">${icon('book','24px')}</span>
         <div class="mode-info-sm">
-          <h4>${t('soonT')}</h4>
-          <p>${pl?'Nowe tryby wkrótce':'New modes coming'}</p>
+          <h4>${pl?'Geo Rozszerzona':'Advanced Geo'}</h4>
+          <p>${pl?'36 lekcji w stylu Duolingo':'36 Duolingo-style lessons'}</p>
         </div>
-        <div class="mode-status so">${t('soon')}</div>
+        <div class="mode-status on">NEW</div>
       </div>
     </div>
   </div>
