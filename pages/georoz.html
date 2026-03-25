@@ -270,7 +270,11 @@ function grSectionProgress(sec) {
 let _grExpanded = {};
 function grToggleSection(id) {
   _grExpanded[id] = !_grExpanded[id];
+  let scr = document.querySelector('.gr-browser');
+  let scrollPos = scr ? scr.scrollTop : 0;
   RR();
+  let scr2 = document.querySelector('.gr-browser');
+  if (scr2) scr2.scrollTop = scrollPos;
 }
 
 // ── Find section for a lesson id ──
