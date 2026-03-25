@@ -44,6 +44,12 @@ if(localStorage.getItem('gvCookies')==='accepted')loadGA();
 <div class="orbit-text"><svg viewBox="0 0 220 220"><defs><path id="cp" d="M110,110 m-98,0 a98,98 0 1,1 196,0 a98,98 0 1,1 -196,0"/></defs><text><textPath href="#cp">GEOVOX · GEOVOX · GEOVOX · </textPath></text></svg></div>
 </div>
 </div>
+<!-- Static background canvas — outside #app so RR() can't destroy it -->
+<div class="lbg" id="staticBg">
+  <canvas id="waveBgCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+  <div class="lbg-grain"></div>
+  <div class="vig"></div>
+</div>
 <div id="app"></div>
 <script src="../js/data.js"></script>
 <script src="../js/common.js"></script>
@@ -61,13 +67,6 @@ function rLanding(a){
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">EN</button></div>`;
   a.innerHTML=`<div class="landing">
-
-<!-- ISOMETRIC GRID BG -->
-<div class="lbg" id="waveBgWrap">
-  <canvas id="waveBgCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
-  <div class="lbg-grain"></div>
-  <div class="vig"></div>
-</div>
 
 <!-- NAVBAR -->
 <nav class="land-nav">
@@ -306,14 +305,17 @@ function rLanding(a){
 
 function RR(){rLanding(document.getElementById('app'));}
 
-initPage().then(()=>{
-  RR();
-  dismissSplash();
-  // Init beams background after render
+// Init background immediately (canvas is outside #app, never destroyed)
+(function(){
   let wc=document.getElementById('waveBgCanvas');
   if(wc&&typeof initWaveBackground==='function'){
     initWaveBackground(wc,{color:'201,162,64',speed:0.3,density:45});
   }
+})();
+
+initPage().then(()=>{
+  RR();
+  dismissSplash();
 });
 </script>
 </body>
