@@ -959,7 +959,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .sett-delete-confirm p{font-size:13px;color:var(--text2);margin-bottom:10px}
 
 /* ═══════════ GEO ROZSZERZONA ═══════════ */
-.gr-map-wrap{min-height:100vh;overflow-y:auto;position:relative;padding-top:60px}
+.gr-map-wrap{height:100vh;overflow-y:auto;position:relative;padding-top:60px;-webkit-overflow-scrolling:touch}
 .gr-map-header{text-align:center;padding:24px 20px 0}
 .gr-map-header h2{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--text);letter-spacing:-1px;margin-bottom:4px}
 .gr-map-header p{font-size:13px;color:var(--text2)}
@@ -980,7 +980,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 @keyframes grPulse{0%,100%{box-shadow:0 0 16px rgba(201,162,64,.25)}50%{box-shadow:0 0 28px rgba(201,162,64,.45)}}
 
 /* Geo Roz - Start Screen */
-.gr-start{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.gr-start{height:100vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 .gr-start-section{font-size:12px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
 .gr-start h2{font-family:var(--serif);font-size:28px;color:var(--text);margin-bottom:12px}
 .gr-start-info{font-size:13px;color:var(--text2);margin-bottom:24px}
@@ -991,7 +991,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .gr-start-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-gold)}
 
 /* Geo Roz - Exercise Screen */
-.gr-ex-wrap{min-height:100vh;display:flex;flex-direction:column;padding-top:0}
+.gr-ex-wrap{height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding-top:0}
 .gr-ex-top{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--surface-glass);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .gr-ex-close{background:none;border:none;color:var(--text2);cursor:pointer;padding:4px}
 .gr-ex-close:hover{color:var(--text)}
@@ -1034,7 +1034,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 @keyframes grSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 
 /* Summary */
-.gr-summary{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.gr-summary{height:100vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 .gr-summary-stars{font-size:48px;margin-bottom:16px;display:flex;gap:8px;justify-content:center}
 .gr-summary-star{color:var(--border);transition:color .3s}
 .gr-summary-star.earned{color:var(--gold)}

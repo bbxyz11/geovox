@@ -155,28 +155,42 @@ function rLanding(a){
       <div class="mode-status on">Beta</div>
     </div>
 
-    <div class="mode-card mode-card-sm anim-up" onclick="if(requireLogin()){goPage('political.html')}" style="position:relative">
+    <div class="mode-card mode-card-lg anim-up" onclick="if(requireLogin()){goPage('political.html')}" style="position:relative">
       <div class="notif-dot"></div>
+      <div class="mode-card-glow"></div>
       <div class="mode-card-content">
-        <span class="mode-icon-sm">${icon('flag','24px')}</span>
-        <div class="mode-info-sm">
-          <h4>${pl?'Mapy polityczne':'Political Maps'}</h4>
-          <p>${pl?'Flagi, granice, stolice':'Flags, borders, capitals'}</p>
+        <div class="mode-icon-wrap">${icon('flag','32px')}</div>
+        <div class="mode-info">
+          <h3>${pl?'Mapy polityczne':'Political Maps'}</h3>
+          <p>${pl?'Flagi, granice, stolice — poznaj kraje świata':'Flags, borders, capitals — discover the world\'s countries'}</p>
+          <div class="mode-features">
+            <span>${pl?'6 kontynentów':'6 continents'}</span>
+            <span>${pl?'3 tryby gry':'3 game modes'}</span>
+            <span>${pl?'175 krajów':'175 countries'}</span>
+          </div>
         </div>
-        <div class="mode-status on">Beta</div>
+        <div class="mode-arrow">→</div>
       </div>
+      <div class="mode-status on">Beta</div>
     </div>
 
-    <div class="mode-card mode-card-sm anim-up" onclick="goPage('georoz.html')" style="position:relative">
+    <div class="mode-card mode-card-lg anim-up" onclick="goPage('georoz.html')" style="position:relative">
       <div class="notif-dot"></div>
+      <div class="mode-card-glow"></div>
       <div class="mode-card-content">
-        <span class="mode-icon-sm">${icon('book','24px')}</span>
-        <div class="mode-info-sm">
-          <h4>${pl?'Geo Rozszerzona':'Advanced Geo'}</h4>
-          <p>${pl?'36 lekcji w stylu Duolingo':'36 Duolingo-style lessons'}</p>
+        <div class="mode-icon-wrap">${icon('book','32px')}</div>
+        <div class="mode-info">
+          <h3>${pl?'Geo Rozszerzona':'Advanced Geo'}</h3>
+          <p>${pl?'36 lekcji w stylu Duolingo — ucz się geografii rozszerzonej krok po kroku':'36 Duolingo-style lessons — learn advanced geography step by step'}</p>
+          <div class="mode-features">
+            <span>${pl?'36 lekcji':'36 lessons'}</span>
+            <span>${pl?'358 ćwiczeń':'358 exercises'}</span>
+            <span>${pl?'Matura CKE':'CKE Exam prep'}</span>
+          </div>
         </div>
-        <div class="mode-status on">NEW</div>
+        <div class="mode-arrow">→</div>
       </div>
+      <div class="mode-status on">NEW</div>
     </div>
   </div>
 </section>
