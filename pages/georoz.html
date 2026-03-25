@@ -248,15 +248,29 @@ function grHeart(active) {
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="${active?color:'none'}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`;
 }
 
-// ── Lesson state ──
+// ── Lesson state (all lessons always available) ──
 function grLessonState(id) {
   let data = GR.lessons['lesson_'+id];
   if (data && data.status === 'perfect') return 'perfect';
   if (data && data.status === 'completed') return 'completed';
-  if (id === 1) return 'available';
-  let prev = GR.lessons['lesson_'+(id-1)];
-  if (prev && (prev.status === 'completed' || prev.status === 'perfect')) return 'available';
-  return 'locked';
+  return 'available';
+}
+
+// ── Section progress ──
+function grSectionProgress(sec) {
+  let done = 0;
+  sec.lessons.forEach(id => {
+    let s = grLessonState(id);
+    if (s === 'completed' || s === 'perfect') done++;
+  });
+  return { done, total: sec.lessons.length };
+}
+
+// ── Expanded sections tracking ──
+let _grExpanded = {};
+function grToggleSection(id) {
+  _grExpanded[id] = !_grExpanded[id];
+  RR();
 }
 
 // ── Find section for a lesson id ──
@@ -269,59 +283,75 @@ function grT(pl, en) { return S.lang === 'en' ? en : pl; }
 
 // ═══ VIEWS ═══
 
-// ── 1. Lesson Map ──
+// ── 1. Section Browser ──
 function rGrMap(a) {
   let pl = S.lang !== 'en';
   let nav = appNav('georoz');
 
-  let topBar = `<div class="gr-top-bar">
-    <button class="gr-back" onclick="goPage('index.html')">${icon('back','16px')} ${grT('Wróć','Back')}</button>
-    <div style="font-family:var(--serif);font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.02em">${grT('Geo Rozszerzona','Extended Geography')}</div>
-    <div class="gr-xp-badge">${icon('star','14px')} ${GR.xp} XP</div>
+  // Count total progress
+  let totalDone = 0, totalAll = 0;
+  GR_SECTIONS.forEach(sec => { let p = grSectionProgress(sec); totalDone += p.done; totalAll += p.total; });
+  let pct = totalAll > 0 ? Math.round(totalDone / totalAll * 100) : 0;
+
+  let header = `<div class="gr-browser-header">
+    <h2>${grT('Geografia Rozszerzona','Advanced Geography')}</h2>
+    <p>${grT('Wybierz temat, którego chcesz się uczyć','Choose a topic you want to study')}</p>
+    <div class="gr-stats-row">
+      <div class="gr-xp-badge">${icon('star','14px')} ${GR.xp} XP</div>
+      <div class="gr-xp-badge">${totalDone}/${totalAll} ${grT('lekcji','lessons')} · ${pct}%</div>
+    </div>
   </div>`;
 
-  // Build path
-  let pathHTML = '';
-  let posIndex = 0; // serpentine position counter
-
-  for (let si = 0; si < GR_SECTIONS.length; si++) {
-    let sec = GR_SECTIONS[si];
+  let sectionsHTML = '';
+  for (let sec of GR_SECTIONS) {
     let secName = S.lang === 'en' ? (sec.nameEN || sec.name) : (sec.namePL || sec.name);
-    pathHTML += `<div class="gr-section-banner"><span class="gr-section-icon">${grSectionIcon(sec.icon)}</span><span class="gr-section-name">${secName}</span></div>`;
+    let prog = grSectionProgress(sec);
+    let isOpen = _grExpanded[sec.id];
+    let progPct = prog.total > 0 ? Math.round(prog.done / prog.total * 100) : 0;
+    let progClass = prog.done === prog.total && prog.total > 0 ? 'gr-prog-full' : '';
 
-    for (let li = 0; li < sec.lessons.length; li++) {
-      let lessonId = sec.lessons[li];
-      let lesson = GR_LESSONS.find(l => l.id === lessonId);
-      if (!lesson) continue;
-      let state = grLessonState(lessonId);
-      let posClass = 'gr-pos-' + (posIndex % 6);
-      posIndex++;
+    let lessonsHTML = '';
+    if (isOpen) {
+      for (let lessonId of sec.lessons) {
+        let lesson = GR_LESSONS.find(l => l.id === lessonId);
+        if (!lesson) continue;
+        let state = grLessonState(lessonId);
+        let title = S.lang === 'en' ? (lesson.titleEN || lesson.titlePL) : lesson.titlePL;
+        let exCount = lesson.exercises.length;
 
-      let stateIcon = '';
-      if (state === 'completed') stateIcon = `<div class="gr-lesson-icon">✓</div>`;
-      else if (state === 'perfect') stateIcon = `<div class="gr-lesson-icon">★</div>`;
+        let stateLabel = '';
+        if (state === 'perfect') stateLabel = `<span class="gr-lesson-badge perfect">${icon('star','12px')}</span>`;
+        else if (state === 'completed') stateLabel = `<span class="gr-lesson-badge completed">${icon('check','12px')}</span>`;
 
-      let title = S.lang === 'en' ? (lesson.titleEN || lesson.titlePL) : lesson.titlePL;
-      let tooltip = `<div class="gr-lesson-tooltip">${title}</div>`;
-
-      let clickAttr = state === 'locked' ? '' : `onclick="grOpenLesson(${lessonId})"`;
-
-      // Connector line between lessons (not before first in section)
-      if (li > 0) {
-        let prevState = grLessonState(sec.lessons[li-1]);
-        let connClass = (prevState === 'completed' || prevState === 'perfect') ? 'gr-connector done' : 'gr-connector';
-        pathHTML += `<div class="${connClass}"></div>`;
+        lessonsHTML += `<button class="gr-lesson-row ${state}" onclick="grOpenLesson(${lessonId})">
+          <span class="gr-lesson-num-sm">${lessonId}</span>
+          <div class="gr-lesson-info">
+            <div class="gr-lesson-title">${title}</div>
+            <div class="gr-lesson-meta">${exCount} ${grT('ćwiczeń','exercises')}</div>
+          </div>
+          ${stateLabel}
+          <span class="gr-lesson-arrow">→</span>
+        </button>`;
       }
-
-      pathHTML += `<button class="gr-lesson ${state} ${posClass}" ${clickAttr} tabindex="${state==='locked'?'-1':'0'}">
-        ${tooltip}
-        <span class="gr-lesson-num">${lessonId}</span>
-        ${stateIcon}
-      </button>`;
     }
+
+    sectionsHTML += `<div class="gr-section-card ${isOpen?'open':''}">
+      <button class="gr-section-header" onclick="grToggleSection('${sec.id}')">
+        <span class="gr-section-icon-wrap">${grSectionIcon(sec.icon)}</span>
+        <div class="gr-section-info">
+          <div class="gr-section-name-lg">${secName}</div>
+          <div class="gr-section-meta">${prog.done}/${prog.total} ${grT('ukończonych','completed')}</div>
+        </div>
+        <div class="gr-section-prog-wrap">
+          <div class="gr-section-prog ${progClass}"><div class="gr-section-prog-fill" style="width:${progPct}%"></div></div>
+        </div>
+        <span class="gr-section-chevron ${isOpen?'open':''}">${icon('back','16px')}</span>
+      </button>
+      ${isOpen ? `<div class="gr-section-lessons">${lessonsHTML}</div>` : ''}
+    </div>`;
   }
 
-  a.innerHTML = nav + topBar + `<div class="gr-path">${pathHTML}</div>`;
+  a.innerHTML = nav + `<div class="gr-browser">${header}<div class="gr-sections-list">${sectionsHTML}</div></div>`;
 }
 
 // ── 2. Lesson Start Screen ──

@@ -959,25 +959,46 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .sett-delete-confirm p{font-size:13px;color:var(--text2);margin-bottom:10px}
 
 /* ═══════════ GEO ROZSZERZONA ═══════════ */
-.gr-map-wrap{height:100vh;overflow-y:auto;position:relative;padding-top:60px;-webkit-overflow-scrolling:touch}
-.gr-map-header{text-align:center;padding:24px 20px 0}
-.gr-map-header h2{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--text);letter-spacing:-1px;margin-bottom:4px}
-.gr-map-header p{font-size:13px;color:var(--text2)}
-.gr-xp-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface-glass);border:1px solid var(--border);border-radius:var(--r-pill);padding:6px 14px;font-size:13px;font-weight:700;color:var(--gold);margin-top:10px}
-.gr-path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 0 100px;position:relative}
-.gr-section-banner{display:flex;align-items:center;gap:10px;background:var(--surface-glass);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px 20px;margin:12px 0;max-width:280px;width:90%}
-.gr-section-icon{font-size:20px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(201,162,64,.1);border-radius:8px}
-.gr-section-name{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--text);letter-spacing:-.3px}
-.gr-lesson{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--body);font-weight:700;font-size:18px;cursor:pointer;border:3px solid transparent;transition:transform .2s var(--ease),box-shadow .2s;position:relative}
-.gr-lesson:hover:not(.locked){transform:scale(1.1)}
-.gr-lesson.locked{background:var(--surface-solid);color:var(--text2);opacity:.4;cursor:not-allowed;border-color:var(--border)}
-.gr-lesson.available{background:var(--surface-glass);color:var(--gold);border-color:var(--gold);box-shadow:0 0 16px rgba(201,162,64,.25);animation:grPulse 2s ease infinite}
-.gr-lesson.completed{background:rgba(76,175,80,.15);color:#4caf50;border-color:#4caf50}
-.gr-lesson.perfect{background:rgba(201,162,64,.15);color:var(--gold);border-color:var(--gold)}
-.gr-lesson .gr-star{position:absolute;top:-6px;right:-6px;font-size:14px;color:var(--gold)}
-.gr-lesson .gr-check{position:absolute;bottom:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:#4caf50;display:flex;align-items:center;justify-content:center}
-.gr-lesson .gr-check svg{width:12px;height:12px;color:#fff}
-@keyframes grPulse{0%,100%{box-shadow:0 0 16px rgba(201,162,64,.25)}50%{box-shadow:0 0 28px rgba(201,162,64,.45)}}
+/* Section Browser Layout */
+.gr-browser{height:100vh;overflow-y:auto;padding-top:60px;-webkit-overflow-scrolling:touch}
+.gr-browser-header{text-align:center;padding:32px 20px 0}
+.gr-browser-header h2{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--text);letter-spacing:-1px;margin-bottom:6px}
+.gr-browser-header p{font-size:14px;color:var(--text2);margin-bottom:16px}
+.gr-stats-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gr-xp-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface-glass);border:1px solid var(--border);border-radius:var(--r-pill);padding:6px 14px;font-size:13px;font-weight:700;color:var(--gold)}
+.gr-sections-list{max-width:600px;margin:28px auto;padding:0 20px 80px;display:flex;flex-direction:column;gap:10px}
+
+/* Section Card */
+.gr-section-card{border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface-glass);transition:border-color .3s,box-shadow .3s}
+.gr-section-card.open{border-color:rgba(201,162,64,.15);box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.gr-section-header{width:100%;display:flex;align-items:center;gap:14px;padding:18px 20px;background:none;border:none;cursor:pointer;color:var(--text);font-family:var(--body);text-align:left;transition:background .2s}
+.gr-section-header:hover{background:rgba(255,255,255,.02)}
+.gr-section-icon-wrap{width:40px;height:40px;border-radius:10px;background:rgba(201,162,64,.08);border:1px solid rgba(201,162,64,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gr-section-info{flex:1;min-width:0}
+.gr-section-name-lg{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.gr-section-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.gr-section-prog-wrap{width:60px;flex-shrink:0}
+.gr-section-prog{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.gr-section-prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s var(--ease)}
+.gr-section-prog.gr-prog-full .gr-section-prog-fill{background:#4caf50}
+.gr-section-chevron{flex-shrink:0;color:var(--text3);transition:transform .3s var(--ease);transform:rotate(180deg)}
+.gr-section-chevron.open{transform:rotate(270deg)}
+
+/* Lessons inside section */
+.gr-section-lessons{padding:0 12px 12px;display:flex;flex-direction:column;gap:4px}
+.gr-lesson-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:var(--radius-sm);border:1px solid transparent;background:rgba(255,255,255,.015);cursor:pointer;transition:background .2s,border-color .2s,transform .15s;font-family:var(--body);text-align:left;color:var(--text)}
+.gr-lesson-row:hover{background:rgba(255,255,255,.04);border-color:var(--border);transform:translateX(4px)}
+.gr-lesson-num-sm{width:28px;height:28px;border-radius:50%;background:var(--surface-solid);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
+.gr-lesson-row.completed .gr-lesson-num-sm{border-color:#4caf50;color:#4caf50;background:rgba(76,175,80,.08)}
+.gr-lesson-row.perfect .gr-lesson-num-sm{border-color:var(--gold);color:var(--gold);background:rgba(201,162,64,.08)}
+.gr-lesson-info{flex:1;min-width:0}
+.gr-lesson-title{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-lesson-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.gr-lesson-badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gr-lesson-badge.completed{background:rgba(76,175,80,.12);color:#4caf50}
+.gr-lesson-badge.perfect{background:rgba(201,162,64,.12);color:var(--gold)}
+.gr-lesson-arrow{color:var(--text3);font-size:14px;flex-shrink:0;transition:color .2s,transform .2s}
+.gr-lesson-row:hover .gr-lesson-arrow{color:var(--gold);transform:translateX(2px)}
 
 /* Geo Roz - Start Screen */
 .gr-start{height:100vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
