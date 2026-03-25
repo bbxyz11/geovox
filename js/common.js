@@ -1,3 +1,37 @@
+// ═══ SVG ICON SYSTEM ═══
+// All icons: outlined, 1.5px stroke, round caps. Usage: ICONS.globe, ICONS.pin, etc.
+const ICONS={
+  globe:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10A15 15 0 0112 2z"/></svg>`,
+  pin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  map:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+  compass:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+  streetview:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v4"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>`,
+  users:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
+  trophy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4a2 2 0 01-2-2V5a2 2 0 012-2h2"/><path d="M18 9h2a2 2 0 002-2V5a2 2 0 00-2-2h-2"/><path d="M4 22h16"/><path d="M10 22V8a6 6 0 0112 0v14"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 19.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 19.24 17 22"/></svg>`,
+  chart:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>`,
+  gear:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`,
+  logout:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  back:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+  flag:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+  x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  play:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  star:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  mountain:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 8 5-5 5 15H2L8 3z"/></svg>`,
+  send:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+  lightbulb:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg>`,
+  skip:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`,
+  bug:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M6 10H2"/><path d="M22 10h-4"/><path d="M6 18H2"/><path d="M22 18h-4"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>`,
+  volume:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg>`,
+  maptheme:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
+  friend:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>`,
+  game:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4m-2-2v4"/><circle cx="17" cy="11" r="1"/><circle cx="15" cy="14" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>`,
+};
+// Helper: wrap icon in sized span. Usage: icon('globe'), icon('pin','24px')
+function icon(name,size){let s=size||'20px';return `<span class="gv-icon" style="width:${s};height:${s};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ICONS[name]||''}</span>`;}
+
 let S={v:"landing",tab:"builtin",fc:null,cs:[],sel:null,qi:[],ci:0,sc:0,mis:[],fb:null,map:null,hint:false,retryMode:false,user:null,stats:null,history:null,svHistory:null,svStats:null,profileTab:'maps',menuOpen:false,timerStart:null,timerInterval:null,nickname:'Anonim',leaderboard:null,lang:'pl'};
 
 // ═══ GAME PREFERENCES ═══
@@ -75,31 +109,31 @@ function gearPanel(isTop){
   let ml=S.lang==='en';
   return `<div class="gear-panel${isTop?' gp-top':''}" id="gearPanel">
 <div class="gear-title">${ml?'Game settings':'Ustawienia gry'}</div>
-<div class="gear-group"><div class="gear-label">🗺️ ${ml?'Map theme':'Styl mapy'}</div><div class="gear-opts">
-<button class="gear-opt${GP.mapTheme==='dark'?' gear-sel':''}" data-g="map" data-v="dark" onclick="gpSetMap('dark')">🌑 ${ml?'Dark':'Ciemna'}</button>
-<button class="gear-opt${GP.mapTheme==='light'?' gear-sel':''}" data-g="map" data-v="light" onclick="gpSetMap('light')">☀️ ${ml?'Light':'Jasna'}</button>
-<button class="gear-opt${GP.mapTheme==='voyager'?' gear-sel':''}" data-g="map" data-v="voyager" onclick="gpSetMap('voyager')">🧭 Voyager</button>
-<button class="gear-opt${GP.mapTheme==='satellite'?' gear-sel':''}" data-g="map" data-v="satellite" onclick="gpSetMap('satellite')">🛰️ ${ml?'Satellite':'Satelita'}</button>
+<div class="gear-group"><div class="gear-label">${ml?'Map theme':'Styl mapy'}</div><div class="gear-opts">
+<button class="gear-opt${GP.mapTheme==='dark'?' gear-sel':''}" data-g="map" data-v="dark" onclick="gpSetMap('dark')">${ml?'Dark':'Ciemna'}</button>
+<button class="gear-opt${GP.mapTheme==='light'?' gear-sel':''}" data-g="map" data-v="light" onclick="gpSetMap('light')">${ml?'Light':'Jasna'}</button>
+<button class="gear-opt${GP.mapTheme==='voyager'?' gear-sel':''}" data-g="map" data-v="voyager" onclick="gpSetMap('voyager')">Voyager</button>
+<button class="gear-opt${GP.mapTheme==='satellite'?' gear-sel':''}" data-g="map" data-v="satellite" onclick="gpSetMap('satellite')">${ml?'Satellite':'Satelita'}</button>
 </div></div>
 <div class="gear-sep"></div>
-<div class="gear-group"><div class="gear-label">🧭 ${ml?'Compass':'Kompas'}</div><div class="gear-opts">
+<div class="gear-group"><div class="gear-label">${ml?'Compass':'Kompas'}</div><div class="gear-opts">
 <button class="gear-opt${GP.compassSize==='normal'?' gear-sel':''}" data-g="compass" data-v="normal" onclick="gpSetCompass('normal')">${ml?'Normal':'Normalny'}</button>
 <button class="gear-opt${GP.compassSize==='small'?' gear-sel':''}" data-g="compass" data-v="small" onclick="gpSetCompass('small')">${ml?'Small':'Mały'}</button>
 <button class="gear-opt${GP.compassSize==='hidden'?' gear-sel':''}" data-g="compass" data-v="hidden" onclick="gpSetCompass('hidden')">${ml?'Hidden':'Ukryty'}</button>
 </div></div>
 <div class="gear-sep"></div>
-<div class="gear-group"><div class="gear-label">🔊 ${ml?'Sounds':'Dźwięki'}</div><div class="gear-opts">
+<div class="gear-group"><div class="gear-label">${ml?'Sounds':'Dźwięki'}</div><div class="gear-opts">
 <button class="gear-opt${_sfxEnabled?' gear-sel':''}" data-g="sfx" data-v="on" onclick="sfxToggle(true);this.classList.add('gear-sel');this.nextElementSibling.classList.remove('gear-sel')">ON</button>
 <button class="gear-opt${!_sfxEnabled?' gear-sel':''}" data-g="sfx" data-v="off" onclick="sfxToggle(false);this.classList.add('gear-sel');this.previousElementSibling.classList.remove('gear-sel')">OFF</button>
 </div></div>
 </div>`;
 }
-function gearInline(){return `<button class="gear-btn-inline" onclick="toggleGear(event)" title="${S.lang==='en'?'Game settings':'Ustawienia gry'}">⚙️</button>${gearPanel(true)}`;}
-function gearGame(){return `<button class="gear-btn-game" onclick="toggleGear(event)">⚙️</button>${gearPanel(false)}`;}
+function gearInline(){return `<button class="gear-btn-inline" onclick="toggleGear(event)" title="${S.lang==='en'?'Game settings':'Ustawienia gry'}">${icon('gear','16px')}</button>${gearPanel(true)}`;}
+function gearGame(){return `<button class="gear-btn-game" onclick="toggleGear(event)">${icon('gear','16px')}</button>${gearPanel(false)}`;}
 
 // ═══ i18n SYSTEM ═══
 
-const UI_PL={subtitle:"Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.",physMaps:"Mapy fizyczne",physDesc:"Morza, góry, rzeki, wyspy, pustynie — wskazuj elementy na interaktywnej mapie świata",avail:"Dostępne",soon:"Wkrótce",soonT:"Wkrótce...",soonD:"Nowe tryby nauki pojawią się w kolejnych aktualizacjach platformy",svDesc:"Rozpoznaj lokalizację na podstawie widoku Street View — eksploruj i zgaduj!",chooseSet:"Wybierz <span>zestaw</span>",chooseSub:"Wskazuj elementy geograficzne na interaktywnej mapie",ready:"Gotowe zestawy",custom:"Własne zestawy",allF:"Wszystkie",el1:"element",el24:"elementy",el5:"elementów",noSets:"Brak zestawów.",noCust:"Brak własnych zestawów — stwórz pierwszy.",createNew:"+ Stwórz nowy zestaw",stats:"Statystyki",clickM:"Wskaż na mapie",clickD:"Klikaj w miejsca, gdzie znajduje się dany element — sprawdź swoją wiedzę!",learnM:"Tryb nauki",learnD:"Przeglądaj lokalizacje elementów na mapie — bez presji czasu",start:"Rozpocznij",explore:"Eksploruj",lb:"Ranking najlepszych",noLb:"Brak bezbłędnych wyników — bądź pierwszy!",ok:"OK",bad:"ŹLE",nr:"NR",back:"Wróć",hit:"Trafione!",close:"Blisko",fromT:"km od celu",skip:"Pominięto",exc:"Doskonale!",good:"Dobra robota!",notBad:"Nieźle!",keep:"Ćwicz dalej!",corr:"poprawnych odpowiedzi",abort:"(przerwano)",toRev:"Elementy do powtórki",retry:"Popraw się",retryA:"Spróbuj jeszcze raz",menu:"← Menu",again:"Zagraj ponownie",perf:"bezbłędnie! 🏆",myStats:"Moje statystyki",done:"Ukończone testy",avg:"Średni wynik",best:"Najlepszy wynik",retrySes:"sesji \"Popraw się\" (nie liczone do średniej)",hist:"Historia",noRes:"Brak wyników — zagraj swój pierwszy quiz!",toRev2:"do powtórki",sett:"Ustawienia",nickL:"Twój nick (widoczny w rankingach)",nickP:"Wpisz nick...",save:"Zapisz",nickOk:"✓ Nick zapisany!",newSet:"Nowy zestaw",cont:"Kontynent",cat:"Kategoria",catP:"np. Góry, Rzeki...",elLbl:"Elementy — nazwa, szer. geogr., dł. geogr.",saveSet:"Zapisz zestaw",svSolo:"STREETVOX · SOLO",svCfg:"Konfiguracja gry",svCfgS:"Dostosuj grę do swoich preferencji",svGM:"Tryb gry",svRnd:"Liczba rund",svTL:"Limit czasu na rundę",svNL:"Bez limitu",svStart:"🎯 Rozpocznij grę",svMP:"Multiplayer",svMPD:"Rywalizuj z innymi graczami w czasie rzeczywistym",svAll:"Wszystkie lokalizacje",svAllD:"Losowe lokalizacje z całego świata",svCap:"Tylko stolice",svCapD:"Stolice państw z całego świata",svCity:"Znane miasta",svCityD:"Najbardziej rozpoznawalne miasta świata",svGuess:"Zgaduj!",svRound:"RUNDA",svPts:"pkt",svEnd:"Zakończ",svNext:"Następna runda →",svTimeUp:"Czas minął!",svPo:"punktów",svMax:"możliwych punktów",svBk:"← StreetVox",svSearch:"Szukanie lokalizacji...",svUnk:"Nieznana lokalizacja",login:"Zaloguj się",logout:"Wyloguj się",learnT:"TRYB NAUKI",elem:"ELEM.",lang:"Język",
+const UI_PL={subtitle:"Interaktywna platforma do nauki geografii.<br>Wskazuj, ucz się, sprawdzaj swoją wiedzę.",physMaps:"Mapy fizyczne",physDesc:"Morza, góry, rzeki, wyspy, pustynie — wskazuj elementy na interaktywnej mapie świata",avail:"Dostępne",soon:"Wkrótce",soonT:"Wkrótce...",soonD:"Nowe tryby nauki pojawią się w kolejnych aktualizacjach platformy",svDesc:"Rozpoznaj lokalizację na podstawie widoku Street View — eksploruj i zgaduj!",chooseSet:"Wybierz <span>zestaw</span>",chooseSub:"Wskazuj elementy geograficzne na interaktywnej mapie",ready:"Gotowe zestawy",custom:"Własne zestawy",allF:"Wszystkie",el1:"element",el24:"elementy",el5:"elementów",noSets:"Brak zestawów.",noCust:"Brak własnych zestawów — stwórz pierwszy.",createNew:"+ Stwórz nowy zestaw",stats:"Statystyki",clickM:"Wskaż na mapie",clickD:"Klikaj w miejsca, gdzie znajduje się dany element — sprawdź swoją wiedzę!",learnM:"Tryb nauki",learnD:"Przeglądaj lokalizacje elementów na mapie — bez presji czasu",start:"Rozpocznij",explore:"Eksploruj",lb:"Ranking najlepszych",noLb:"Brak bezbłędnych wyników — bądź pierwszy!",ok:"OK",bad:"ŹLE",nr:"NR",back:"Wróć",hit:"Trafione!",close:"Blisko",fromT:"km od celu",skip:"Pominięto",exc:"Doskonale!",good:"Dobra robota!",notBad:"Nieźle!",keep:"Ćwicz dalej!",corr:"poprawnych odpowiedzi",abort:"(przerwano)",toRev:"Elementy do powtórki",retry:"Popraw się",retryA:"Spróbuj jeszcze raz",menu:"← Menu",again:"Zagraj ponownie",perf:"bezbłędnie! ★",myStats:"Moje statystyki",done:"Ukończone testy",avg:"Średni wynik",best:"Najlepszy wynik",retrySes:"sesji \"Popraw się\" (nie liczone do średniej)",hist:"Historia",noRes:"Brak wyników — zagraj swój pierwszy quiz!",toRev2:"do powtórki",sett:"Ustawienia",nickL:"Twój nick (widoczny w rankingach)",nickP:"Wpisz nick...",save:"Zapisz",nickOk:"✓ Nick zapisany!",newSet:"Nowy zestaw",cont:"Kontynent",cat:"Kategoria",catP:"np. Góry, Rzeki...",elLbl:"Elementy — nazwa, szer. geogr., dł. geogr.",saveSet:"Zapisz zestaw",svSolo:"STREETVOX · SOLO",svCfg:"Konfiguracja gry",svCfgS:"Dostosuj grę do swoich preferencji",svGM:"Tryb gry",svRnd:"Liczba rund",svTL:"Limit czasu na rundę",svNL:"Bez limitu",svStart:"Rozpocznij grę",svMP:"Multiplayer",svMPD:"Rywalizuj z innymi graczami w czasie rzeczywistym",svAll:"Wszystkie lokalizacje",svAllD:"Losowe lokalizacje z całego świata",svCap:"Tylko stolice",svCapD:"Stolice państw z całego świata",svCity:"Znane miasta",svCityD:"Najbardziej rozpoznawalne miasta świata",svGuess:"Zgaduj!",svRound:"RUNDA",svPts:"pkt",svEnd:"Zakończ",svNext:"Następna runda →",svTimeUp:"Czas minął!",svPo:"punktów",svMax:"możliwych punktów",svBk:"← StreetVox",svSearch:"Szukanie lokalizacji...",svUnk:"Nieznana lokalizacja",login:"Zaloguj się",logout:"Wyloguj się",learnT:"TRYB NAUKI",elem:"ELEM.",lang:"Język",
 // Nick picker
 npTitle:"Wybierz swój nick",npSub:"Nick musi być unikalny i będzie widoczny dla innych graczy",npTaken:"Ten nick jest już zajęty",npShort:"Nick musi mieć 3-20 znaków",npConfirm:"Potwierdź nick",
 // Friends
@@ -110,7 +144,7 @@ mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Stwórz pokój",mpJoin:"Dołącz do
 pmTitle:"Mapy polityczne",pmDesc:"Flagi, granice, stolice — poznaj kraje świata",pmChoose:"Wybierz kontynent",pmWorld:"Cały świat",pmLearn:"Tryb nauki",pmLearnD:"Przeglądaj kraje na mapie — bez presji",pmType:"Tryb wpisywania",pmTypeD:"Wpisuj nazwy krajów z pamięci",pmClick:"Tryb odgadywania",pmClickD:"Nazwa państwa pojawia się — wskaż je na mapie",pmFound:"odgadnięte",pmLeft:"pozostało",pmTypePh:"Wpisz nazwę państwa...",pmCorrectAll:"Brawo! Wszystkie państwa odgadnięte!",pmCountries:"krajów",pmLoading:"Ładowanie granic..."};
 
 
-const UI_EN={subtitle:"Interactive geography learning platform.<br>Point, learn, test your knowledge.",physMaps:"Physical Maps",physDesc:"Seas, mountains, rivers, islands, deserts — point elements on an interactive world map",avail:"Available",soon:"Soon",soonT:"Coming soon...",soonD:"New learning modes will appear in future updates",svDesc:"Identify the location from Street View — explore and guess!",chooseSet:"Choose a <span>set</span>",chooseSub:"Point geographic elements on an interactive map",ready:"Ready sets",custom:"Custom sets",allF:"All",el1:"element",el24:"elements",el5:"elements",noSets:"No sets available.",noCust:"No custom sets — create your first one.",createNew:"+ Create new set",stats:"Statistics",clickM:"Point on map",clickD:"Click where the element is located — test your knowledge!",learnM:"Learn mode",learnD:"Browse element locations on the map — no time pressure",start:"Start",explore:"Explore",lb:"Leaderboard",noLb:"No perfect scores yet — be the first!",ok:"OK",bad:"WRONG",nr:"NR",back:"Back",hit:"Hit!",close:"Close",fromT:"km from target",skip:"Skipped",exc:"Excellent!",good:"Good job!",notBad:"Not bad!",keep:"Keep practicing!",corr:"correct answers",abort:"(aborted)",toRev:"Elements to review",retry:"Try again",retryA:"Try once more",menu:"← Menu",again:"Play again",perf:"flawless! 🏆",myStats:"My statistics",done:"Completed tests",avg:"Average score",best:"Best score",retrySes:"retry sessions (not counted in average)",hist:"History",noRes:"No results — play your first quiz!",toRev2:"to review",sett:"Settings",nickL:"Your nickname (visible in rankings)",nickP:"Enter nickname...",save:"Save",nickOk:"✓ Nickname saved!",newSet:"New set",cont:"Continent",cat:"Category",catP:"e.g. Mountains, Rivers...",elLbl:"Elements — name, latitude, longitude",saveSet:"Save set",svSolo:"STREETVOX · SOLO",svCfg:"Game configuration",svCfgS:"Customize the game to your preferences",svGM:"Game mode",svRnd:"Number of rounds",svTL:"Time limit per round",svNL:"No limit",svStart:"🎯 Start game",svMP:"Multiplayer",svMPD:"Compete with other players in real time",svAll:"All locations",svAllD:"Random locations from around the world",svCap:"Capitals only",svCapD:"Country capitals from around the world",svCity:"Famous cities",svCityD:"Most recognizable cities in the world",svGuess:"Guess!",svRound:"ROUND",svPts:"pts",svEnd:"End",svNext:"Next round →",svTimeUp:"Time's up!",svPo:"points",svMax:"possible points",svBk:"← StreetVox",svSearch:"Searching locations...",svUnk:"Unknown location",login:"Sign in",logout:"Sign out",learnT:"LEARN MODE",elem:"ELEM.",lang:"Language",
+const UI_EN={subtitle:"Interactive geography learning platform.<br>Point, learn, test your knowledge.",physMaps:"Physical Maps",physDesc:"Seas, mountains, rivers, islands, deserts — point elements on an interactive world map",avail:"Available",soon:"Soon",soonT:"Coming soon...",soonD:"New learning modes will appear in future updates",svDesc:"Identify the location from Street View — explore and guess!",chooseSet:"Choose a <span>set</span>",chooseSub:"Point geographic elements on an interactive map",ready:"Ready sets",custom:"Custom sets",allF:"All",el1:"element",el24:"elements",el5:"elements",noSets:"No sets available.",noCust:"No custom sets — create your first one.",createNew:"+ Create new set",stats:"Statistics",clickM:"Point on map",clickD:"Click where the element is located — test your knowledge!",learnM:"Learn mode",learnD:"Browse element locations on the map — no time pressure",start:"Start",explore:"Explore",lb:"Leaderboard",noLb:"No perfect scores yet — be the first!",ok:"OK",bad:"WRONG",nr:"NR",back:"Back",hit:"Hit!",close:"Close",fromT:"km from target",skip:"Skipped",exc:"Excellent!",good:"Good job!",notBad:"Not bad!",keep:"Keep practicing!",corr:"correct answers",abort:"(aborted)",toRev:"Elements to review",retry:"Try again",retryA:"Try once more",menu:"← Menu",again:"Play again",perf:"flawless! ★",myStats:"My statistics",done:"Completed tests",avg:"Average score",best:"Best score",retrySes:"retry sessions (not counted in average)",hist:"History",noRes:"No results — play your first quiz!",toRev2:"to review",sett:"Settings",nickL:"Your nickname (visible in rankings)",nickP:"Enter nickname...",save:"Save",nickOk:"✓ Nickname saved!",newSet:"New set",cont:"Continent",cat:"Category",catP:"e.g. Mountains, Rivers...",elLbl:"Elements — name, latitude, longitude",saveSet:"Save set",svSolo:"STREETVOX · SOLO",svCfg:"Game configuration",svCfgS:"Customize the game to your preferences",svGM:"Game mode",svRnd:"Number of rounds",svTL:"Time limit per round",svNL:"No limit",svStart:"Start game",svMP:"Multiplayer",svMPD:"Compete with other players in real time",svAll:"All locations",svAllD:"Random locations from around the world",svCap:"Capitals only",svCapD:"Country capitals from around the world",svCity:"Famous cities",svCityD:"Most recognizable cities in the world",svGuess:"Guess!",svRound:"ROUND",svPts:"pts",svEnd:"End",svNext:"Next round →",svTimeUp:"Time's up!",svPo:"points",svMax:"possible points",svBk:"← StreetVox",svSearch:"Searching locations...",svUnk:"Unknown location",login:"Sign in",logout:"Sign out",learnT:"LEARN MODE",elem:"ELEM.",lang:"Language",
 npTitle:"Choose your nickname",npSub:"Nickname must be unique and will be visible to other players",npTaken:"This nickname is already taken",npShort:"Nickname must be 3-20 characters",npConfirm:"Confirm nickname",
 frTitle:"Friends",frAdd:"Add friend",frAddP:"Enter friend's nickname...",frSend:"Send",frPending:"Pending",frAccepted:"Friends",frAccept:"Accept",frReject:"Reject",frRemove:"Remove",frNone:"No friends yet",frNotFound:"No player found with this nickname",frSent:"Invitation sent!",frSelf:"You can't add yourself!",frAlready:"Already added!",frIncoming:"Invitations to you",frOutgoing:"Sent invitations",
 mpTitle:"STREETVOX · MULTIPLAYER",mpCreate:"Create room",mpJoin:"Join room",mpRandom:"Random opponent",mpFriend:"Play with friend",mpWait:"Waiting for players...",mpPlayers:"Players in room",mpStartWhen:"Host will start when everyone is ready",mpStart:"Start game!",mpLeave:"Leave room",mpSearching:"Searching for opponent...",mpCancel:"Cancel",mpRound:"Round",mpWaiting:"Waiting for other players...",mpAllDone:"Everyone guessed!",mpResults:"Multiplayer results",mpYou:"YOU",mpWinner:"Winner!",mpCode:"Room code",mpCopy:"Copy",mpCopied:"Copied!",mpJoinCode:"Enter room code",mpJoinBtn:"Join",mpInvFriend:"Invite friend",mpOr:"or",
@@ -280,13 +314,13 @@ function goPage(page,params){
 const CHANGELOG={
   version:'Beta 1.7',
   items:[
-    {tag:'new',text:{pl:'🏳️ Mapy polityczne — nowy tryb! Nauka, wpisywanie i odgadywanie państw na mapie',en:'🏳️ Political Maps — new mode! Learn, type and guess countries on the map'}},
-    {tag:'new',text:{pl:'🌍 ~175 państw z granicami z Natural Earth — wszystkie kontynenty + cały świat',en:'🌍 ~175 countries with Natural Earth borders — all continents + whole world'}},
-    {tag:'new',text:{pl:'✏️ Tryb wpisywania — wpisuj nazwy państw z pamięci w swoim języku',en:'✏️ Typing mode — type country names from memory in your language'}},
-    {tag:'new',text:{pl:'📊 Osobne statystyki i historia dla map politycznych',en:'📊 Separate stats and history for political maps'}},
-    {tag:'new',text:{pl:'🧭 Dwa style kompasu — nowoczesny (pasek kierunkowy) i klasyczny (okrągły w stylu iOS)',en:'🧭 Two compass styles — modern (heading strip) and classic (iOS-style circle)'}},
+    {tag:'new',text:{pl:'Mapy polityczne — nowy tryb! Nauka, wpisywanie i odgadywanie państw na mapie',en:'Political Maps — new mode! Learn, type and guess countries on the map'}},
+    {tag:'new',text:{pl:'~175 państw z granicami z Natural Earth — wszystkie kontynenty + cały świat',en:'~175 countries with Natural Earth borders — all continents + whole world'}},
+    {tag:'new',text:{pl:'Tryb wpisywania — wpisuj nazwy państw z pamięci w swoim języku',en:'Typing mode — type country names from memory in your language'}},
+    {tag:'new',text:{pl:'Osobne statystyki i historia dla map politycznych',en:'Separate stats and history for political maps'}},
+    {tag:'new',text:{pl:'Dwa style kompasu — nowoczesny (pasek kierunkowy) i klasyczny (okrągły w stylu iOS)',en:'Two compass styles — modern (heading strip) and classic (iOS-style circle)'}},
     {tag:'new',text:{pl:'🙃 Tryb „Do góry nogami" — Street View odwrócony o 180°, dostępny w solo i pokoju prywatnym',en:'🙃 "Upside down" mode — Street View flipped 180°, available in solo and private rooms'}},
-    {tag:'new',text:{pl:'🔊 Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'🔊 Correct/wrong sounds in physical maps and StreetVox'}},
+    {tag:'new',text:{pl:'Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'Correct/wrong sounds in physical maps and StreetVox'}},
     {tag:'new',text:{pl:'💬 Powiadomienia o wyjściu gracza z pokoju/rozgrywki',en:'💬 Notifications when a player leaves room/game'}},
     {tag:'change',text:{pl:'Sekcja „Modyfikatory" w konfiguracji gry (rush, do góry nogami) jako karty',en:'"Modifiers" section in game config (rush, upside down) as cards'}},
     {tag:'change',text:{pl:'Minimapa z prześwitem (opacity), powiększa się 2.5× po najechaniu (16:9)',en:'Translucent minimap (opacity), enlarges 2.5× on hover (16:9)'}},
@@ -355,14 +389,14 @@ function injectBugButton(){
   _bugOpen=false;
   let pl=S.lang!=='en';
   let trig=document.createElement('button');trig.id='bugTrigger';trig.className='bug-trigger';
-  trig.onclick=toggleBug;trig.innerHTML='🐛';trig.title=pl?'Zgłoś błąd':'Report a bug';
+  trig.onclick=toggleBug;trig.innerHTML=ICONS.bug;trig.title=pl?'Zgłoś błąd':'Report a bug';
   document.body.appendChild(trig);
 
   let ov=document.createElement('div');ov.id='bugOverlay';ov.className='bug-overlay';ov.onclick=toggleBug;
   document.body.appendChild(ov);
 
   let pan=document.createElement('div');pan.id='bugPanel';pan.className='bug-panel';
-  pan.innerHTML=`<div class="bug-title">🐛 ${pl?'Zgłoś błąd':'Report a bug'}</div>
+  pan.innerHTML=`<div class="bug-title">${pl?'Zgłoś błąd':'Report a bug'}</div>
 <select class="bug-select" id="bugCat">
 <option value="bug">${pl?'🔴 Błąd / Glitch':'🔴 Bug / Glitch'}</option>
 <option value="ui">${pl?'🎨 Problem z wyglądem':'🎨 UI Issue'}</option>
@@ -449,21 +483,32 @@ function dismissSplash(){
   setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();if(typeof injectWnewBanner==='function')injectWnewBanner();if(typeof injectBugButton==='function')injectBugButton();let landing=document.querySelector('.landing');if(landing)landing.classList.add('land-revealed');},600);},1500);
 }
 
-// Common navbar for app pages (not landing)
+// Common navbar for app pages
 function appNav(activePage){
   let pl=S.lang!=='en';
-  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
-  let userBtn='';
+  let links=[
+    {id:'home',href:'home.html',icon:'globe',label:pl?'Zestawy':'Sets'},
+    {id:'streetvox',href:'streetvox.html',icon:'streetview',label:'StreetVox'},
+    {id:'political',href:'political.html',icon:'flag',label:pl?'Polityczne':'Political'},
+    {id:'profile',href:'profile.html',icon:'chart',label:pl?'Profil':'Profile'},
+  ];
+  let navLinks=links.map(l=>`<a class="nav-item${activePage===l.id?' nav-active':''}" onclick="goPage('${l.href}')">${icon(l.icon,'18px')}<span>${l.label}</span></a>`).join('');
+  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">EN</button></div>`;
+  let rightSide='';
   if(S.user){
     let av=S.user.user_metadata?.avatar_url||'';
     let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
-    userBtn=`<div class="g-account" style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div><div class="lumenu" id="umenu"><button onclick="goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+    rightSide=`<div class="nav-right-group">${langSw}<div class="g-account"><div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><span class="un">${dispName}</span></div><div class="lumenu" id="umenu"><button onclick="goPage('profile.html')">${icon('chart','16px')} ${t('myStats')}</button><button onclick="goPage('friends.html')">${icon('users','16px')} ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">${icon('gear','16px')} ${t('sett')}</button><button class="lo" onclick="logout()">${icon('logout','16px')} ${t('logout')}</button></div></div></div>`;
   }else{
-    userBtn=`<div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog-styled" onclick="goPage('auth.html')">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div>`;
+    rightSide=`<div class="nav-right-group">${langSw}<button class="llog-styled" onclick="goPage('auth.html')">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div>`;
   }
-  return `<nav class="land-nav">
-  <div class="land-nav-logo" onclick="goPage('index.html')"><span class="w">GEO</span><span class="g">VOX</span></div>
-  <div class="land-nav-right">${langSw}${userBtn}</div>
+  return `<nav class="app-nav">
+  <div class="app-nav-left">
+    <div class="app-nav-logo" onclick="goPage('index.html')"><span class="w">GEO</span><span class="g">VOX</span></div>
+    <div class="app-nav-sep"></div>
+    <div class="app-nav-links">${navLinks}</div>
+  </div>
+  ${rightSide}
 </nav>`;
 }
 

@@ -68,7 +68,7 @@ function rAuth(a){
 }
 
 function rNickPick(a){
-  a.innerHTML=`<div class="np-scr"><div class="np-in"><div style="font-size:48px">👤</div><h2 class="fi">${t('npTitle')}</h2><div class="np-sub fi d1">${t('npSub')}</div><div class="np-row fi d2"><input id="npNick" maxlength="20" placeholder="${t('nickP')}" oninput="npCheck()"><button id="npBtn" disabled onclick="npConfirm()">${t('npConfirm')}</button></div><div id="npMsg" class="np-err fi d2"></div></div></div>`;
+  a.innerHTML=`<div class="np-scr"><div class="np-in"><div style="font-size:48px">${icon('users','48px')}</div><h2 class="fi">${t('npTitle')}</h2><div class="np-sub fi d1">${t('npSub')}</div><div class="np-row fi d2"><input id="npNick" maxlength="20" placeholder="${t('nickP')}" oninput="npCheck()"><button id="npBtn" disabled onclick="npConfirm()">${t('npConfirm')}</button></div><div id="npMsg" class="np-err fi d2"></div></div></div>`;
 }
 let _npTimer=null;
 function npCheck(){

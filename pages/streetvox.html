@@ -73,9 +73,9 @@ const SV_LOCS=[
 
 // ═══ STREETVOX MODE DEFINITIONS ═══
 const SV_MODES=[
-  {id:"all",name:"Wszystkie lokalizacje",icon:"🌍",desc:"Losowe lokalizacje z całego świata"},
-  {id:"capitals",name:"Tylko stolice",icon:"🏛️",desc:"Stolice państw z całego świata"},
-  {id:"cities",name:"Znane miasta",icon:"🏙️",desc:"Najbardziej rozpoznawalne miasta świata"}
+  {id:"all",name:"Wszystkie lokalizacje",icon:icon('globe','24px'),desc:"Losowe lokalizacje z całego świata"},
+  {id:"capitals",name:"Tylko stolice",icon:icon('flag','24px'),desc:"Stolice państw z całego świata"},
+  {id:"cities",name:"Znane miasta",icon:icon('pin','24px'),desc:"Najbardziej rozpoznawalne miasta świata"}
 ];
 
 // ═══ STREETVOX STATE ═══
@@ -173,13 +173,13 @@ function rStreetvox(a){
   a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button>${accountPill()}</div>
 <div class="sv-hub-hero fi">
-<div class="sv-hub-icon">📍</div>
+<div class="sv-hub-icon">${icon('pin','32px')}</div>
 <div class="sv-hub-logo"><span style="color:var(--text)">Street</span><span style="color:var(--gold)">Vox</span></div>
 <p class="sv-hub-sub">${S.lang==='en'?'Explore Street View panoramas and guess your location':'Eksploruj panoramy Street View i zgadnij swoją lokalizację'}</p>
 </div>
 <div class="sv-hub-cards">
 <button class="sv-hub-card fi d2" onclick="S.v='svsolo';RR()">
-<div class="sv-hc-icon">🎯</div>
+<div class="sv-hc-icon">${icon('pin','24px')}</div>
 <div class="sv-hc-body">
 <div class="sv-hc-title">${S.lang==='en'?'Singleplayer':'Singleplayer'}</div>
 <div class="sv-hc-desc">${S.lang==='en'?'Play solo — choose mode, rounds, and time limit':'Graj sam — wybierz tryb, rundy i limit czasu'}</div>
@@ -187,7 +187,7 @@ function rStreetvox(a){
 <div class="sv-hc-arrow">→</div>
 </button>
 <button class="sv-hub-card fi d3" onclick="if(!S.user){loginGoogle();return;}goPage('multiplayer.html')">
-<div class="sv-hc-icon">👥</div>
+<div class="sv-hc-icon">${icon('users','24px')}</div>
 <div class="sv-hc-body">
 <div class="sv-hc-title">Multiplayer</div>
 <div class="sv-hc-desc">${S.lang==='en'?'Quick 1v1 match or create a private room with friends':'Szybki mecz 1v1 lub prywatny pokój ze znajomymi'}</div>
@@ -203,8 +203,8 @@ function rSvSolo(a){
   let modeCards=SV_MODES.map(m=>`<button class="mcard fi d3 ${SV.mode===m.id?'sv-active':''}" onclick="SV.mode='${m.id}';RR()" style="text-align:left${SV.mode===m.id?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${m.icon}</span><div><div class="ti">${svModeNames[m.id].n}</div><div class="ds">${svModeNames[m.id].d}</div></div></button>`).join('');
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${SV.timeLimit===v?' sv-sel':''}" onclick="SV.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
   let pl=S.lang!=='en';
-  let modCards=`<button class="mcard fi d3 ${SV.upsideDown?'sv-active':''}" onclick="SV.upsideDown=!SV.upsideDown;RR()" style="text-align:left${SV.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">🙃</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
-  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🎯 ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
+  let modCards=`<button class="mcard fi d3 ${SV.upsideDown?'sv-active':''}" onclick="SV.upsideDown=!SV.upsideDown;RR()" style="text-align:left${SV.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${icon('streetview','24px')}</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
+  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${icon('pin','14px')} ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" id="svRounds" min="1" max="20" value="${SV.rounds}" oninput="SV.rounds=+this.value;document.getElementById('svRval').textContent=this.value"><span class="sv-rval" id="svRval">${SV.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
@@ -216,7 +216,7 @@ function rSvSolo(a){
 function rSvGame(a){
   let loc=SV.locs[SV.round];
   let timeTxt=SV.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${SV.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">${icon('star','16px')} ${SV.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">${icon('flag','16px')}</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
 
   SV._startLat=loc.lat;SV._startLng=loc.lng;SV._guessed=false;
 
@@ -292,7 +292,7 @@ function svTimeUp(){
     SV.roundResults.push({name:loc.name,dist:99999,pts:0});
     let wrap=document.querySelector('.svg-wrap');
     let ov=document.createElement('div');ov.className='svg-result-overlay';
-    ov.innerHTML=`<div class="svg-result-card"><div style="font-size:48px">⏰</div><div style="font-size:14px;color:var(--text2);margin-top:8px">${loc.name}</div><div class="svg-dist">${t('svTimeUp')}</div><div class="svg-score">+0 ${t('svPo')}</div><button onclick="svNextRound()">${t('svNext')}</button></div>`;
+    ov.innerHTML=`<div class="svg-result-card"><div style="font-size:48px">${icon('clock','48px')}</div><div style="font-size:14px;color:var(--text2);margin-top:8px">${loc.name}</div><div class="svg-dist">${t('svTimeUp')}</div><div class="svg-score">+0 ${t('svPo')}</div><button onclick="svNextRound()">${t('svNext')}</button></div>`;
     wrap.appendChild(ov);
   }
 }
@@ -360,7 +360,7 @@ function svShowResultCard(dist,pts,loc){
   sfx(pts>=4500?'correct':'wrong');
   let wrap=document.querySelector('.svg-wrap');
   let distTxt=dist<1?`${Math.round(dist*1000)} m`:dist<100?`${dist.toFixed(1)} km`:`${Math.round(dist)} km`;
-  let emoji=pts>=4000?'🎯':pts>=2000?'👍':pts>=500?'🤔':'😅';
+  let emoji=pts>=4000?icon('star','36px'):pts>=2000?icon('star','36px'):pts>=500?icon('star','36px'):icon('star','36px');
   let card=document.createElement('div');
   card.className='svg-result-over-map';
   card.innerHTML=`<div style="font-size:36px;margin-bottom:4px">${emoji}</div><div style="font-size:13px;color:var(--text2)">${loc.name}</div><div class="svg-dist">${distTxt}</div><div class="svg-score">+${pts} ${t('svPo')}</div><button onclick="svNextRound()" style="padding:10px 28px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer">${t('svNext')}</button>`;
@@ -379,7 +379,7 @@ function svNextRound(){
 function rSvResults(a){
   let maxPts=SV.rounds*5000;
   let pct=Math.round((SV.score/maxPts)*100);
-  let emoji=pct>=80?'🏆':pct>=60?'🎯':pct>=40?'📖':'💪';
+  let emoji=pct>=80?'★':pct>=60?'★':pct>=40?'★':'★';
   // Save result once
   if(!SV._resultSaved){
     SV._resultSaved=true;

@@ -80,7 +80,7 @@ const PM_CONT_VIEW={
   "Ameryka Północna":{c:[45,-95],z:3},"Ameryka Południowa":{c:[-15,-58],z:3},"Oceania":{c:[-25,140],z:4},
   "Świat":{c:[20,0],z:2}
 };
-const PM_CONT_ICONS={"Europa":"🌍","Azja":"🏔️","Afryka":"🌅","Ameryka Północna":"🗽","Ameryka Południowa":"🌿","Oceania":"🦘","Świat":"🌐"};
+const PM_CONT_ICONS={"Europa":icon('globe','18px'),"Azja":icon('mountain','18px'),"Afryka":icon('globe','18px'),"Ameryka Północna":icon('globe','18px'),"Ameryka Południowa":icon('globe','18px'),"Oceania":icon('globe','18px'),"Świat":icon('globe','18px')};
 const PM_CONTINENTS=["Europa","Azja","Afryka","Ameryka Północna","Ameryka Południowa","Oceania"];
 const PM_COLORS=['#4fc3f7','#81c784','#ffb74d','#e57373','#ba68c8','#4dd0e1','#aed581','#ff8a65','#f06292','#7986cb','#a1887f','#90a4ae'];
 
@@ -246,7 +246,7 @@ function accountPill(){
   if(!S.user)return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}</div>`;
   let av=S.user.user_metadata?.avatar_url||'';
   let nm=S.nickname||(S.user.user_metadata?.full_name||'').split(' ')[0]||'';
-  return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div></div>`;
+  return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="goPage('profile.html')">${icon('chart','14px')} ${t('myStats')}</button><button onclick="goPage('friends.html')">${icon('users','14px')} ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">${icon('gear','14px')} ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div></div>`;
 }
 let _gmOpen=false;
 function toggleGMenu(){_gmOpen=!_gmOpen;let m=document.getElementById('gmenu');if(m)m.classList.toggle('show',_gmOpen);}
@@ -263,14 +263,14 @@ function rPolMaps(a){
   a.innerHTML=`<div class="pm-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="pm-hub-inner">
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button>${accountPill()}</div>
 <div class="pm-hub-hero fi">
-<div class="pm-hub-icon">🏳️</div>
+<div class="pm-hub-icon">${icon('flag','32px')}</div>
 <div class="pm-hub-logo"><span style="color:var(--text)">${pl?'Mapy':'Political'}</span> <span style="color:var(--gold)">${pl?'Polityczne':'Maps'}</span></div>
 <p class="pm-hub-sub">${t('pmDesc')}</p>
 </div>
 <div class="pm-mode-title fi d2">${t('pmChoose')}</div>
 <div class="pm-cont-grid fi d2">
 ${contCards}
-<button class="pm-cont-card pm-world fi d3" onclick="PM.continent='Świat';S.v='pmselect';RR()"><div class="pm-cc-icon">🌐</div><div><div class="pm-cc-name">${t('pmWorld')}</div><div class="pm-cc-count">${worldCount} ${t('pmCountries')}</div></div></button>
+<button class="pm-cont-card pm-world fi d3" onclick="PM.continent='Świat';S.v='pmselect';RR()"><div class="pm-cc-icon">${icon('globe','18px')}</div><div><div class="pm-cc-name">${t('pmWorld')}</div><div class="pm-cc-count">${worldCount} ${t('pmCountries')}</div></div></button>
 </div>
 </div></div>`;
 }
@@ -280,13 +280,13 @@ function rPmSelect(a){
   let pl=S.lang!=='en';
   let cont=PM.continent;
   a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='polmaps';RR()">← ${t('pmTitle')}</button>${accountPill()}</div>
-<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${PM_CONT_ICONS[cont]||'🌐'} ${contN(cont).toUpperCase()}</div>
+<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${PM_CONT_ICONS[cont]||icon('globe','18px')} ${contN(cont).toUpperCase()}</div>
 <h2 class="fi d1">${contN(cont)}</h2>
 <div class="sv-sub fi d2">${pmCountriesForContinent(cont).length} ${t('pmCountries')}</div>
 <div class="pm-mode-cards fi d3">
-<button class="pm-mode-card" onclick="pmStartGame('learn')"><div class="pm-mc-icon">📍</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmLearn')}</div><div class="pm-mc-desc">${t('pmLearnD')}</div></div><div class="pm-mc-arrow">→</div></button>
-<button class="pm-mode-card" onclick="pmStartGame('type')"><div class="pm-mc-icon">✏️</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmType')}</div><div class="pm-mc-desc">${t('pmTypeD')}</div></div><div class="pm-mc-arrow">→</div></button>
-<button class="pm-mode-card" onclick="pmStartGame('click')"><div class="pm-mc-icon">🎯</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmClick')}</div><div class="pm-mc-desc">${t('pmClickD')}</div></div><div class="pm-mc-arrow">→</div></button>
+<button class="pm-mode-card" onclick="pmStartGame('learn')"><div class="pm-mc-icon">${icon('pin','24px')}</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmLearn')}</div><div class="pm-mc-desc">${t('pmLearnD')}</div></div><div class="pm-mc-arrow">→</div></button>
+<button class="pm-mode-card" onclick="pmStartGame('type')"><div class="pm-mc-icon">${icon('send','24px')}</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmType')}</div><div class="pm-mc-desc">${t('pmTypeD')}</div></div><div class="pm-mc-arrow">→</div></button>
+<button class="pm-mode-card" onclick="pmStartGame('click')"><div class="pm-mc-icon">${icon('search','24px')}</div><div class="pm-mc-body"><div class="pm-mc-title">${t('pmClick')}</div><div class="pm-mc-desc">${t('pmClickD')}</div></div><div class="pm-mc-arrow">→</div></button>
 </div>
 </div></div>`;
 }
@@ -489,8 +489,8 @@ async function pmFinish(mode){
 function rPmResults(a){
   let r=PM._lastResult||{mode:'click',sc:0,total:0,pct:0,elapsed:null,mis:[]};
   let hm=r.mis.length>0;
-  let timeHTML=r.elapsed!==null?`<div class="fi d2" style="font-family:var(--mono);font-size:14px;color:var(--text2);margin-bottom:6px">⏱ ${fmtTime(r.elapsed)}</div>`:'';
-  a.innerHTML=`<div class="res"><div class="res-in"><div class="emo fi">${r.pct>=90?'🏆':r.pct>=70?'🎯':r.pct>=50?'📖':'💪'}</div><h2 class="fi d1">${r.pct>=90?t('exc'):r.pct>=70?t('good'):r.pct>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${r.pct}%</div>${timeHTML}<div class="rsub fi d2">${r.sc} / ${r.total} ${t('corr')}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${r.mis.slice(0,20).map(m=>`<div class="er"><div class="d"></div><span>${m.n}</span>${m.clicked?`<span class="dt">→ ${m.clicked}</span>`:''}</div>`).join('')}</div>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="S.v='polmaps';RR()">${t('menu')}</button><button class="rb-f" onclick="pmStartGame('${r.mode}')">${t('again')}</button></div></div></div>`;
+  let timeHTML=r.elapsed!==null?`<div class="fi d2" style="font-family:var(--mono);font-size:14px;color:var(--text2);margin-bottom:6px">${icon('clock','14px')} ${fmtTime(r.elapsed)}</div>`:'';
+  a.innerHTML=`<div class="res"><div class="res-in"><div class="emo fi">${r.pct>=90?'★':r.pct>=70?'★':r.pct>=50?'★':'★'}</div><h2 class="fi d1">${r.pct>=90?t('exc'):r.pct>=70?t('good'):r.pct>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${r.pct}%</div>${timeHTML}<div class="rsub fi d2">${r.sc} / ${r.total} ${t('corr')}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${r.mis.slice(0,20).map(m=>`<div class="er"><div class="d"></div><span>${m.n}</span>${m.clicked?`<span class="dt">→ ${m.clicked}</span>`:''}</div>`).join('')}</div>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="S.v='polmaps';RR()">${t('menu')}</button><button class="rb-f" onclick="pmStartGame('${r.mode}')">${t('again')}</button></div></div></div>`;
 }
 
 async function pmLoadStats(){

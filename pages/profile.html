@@ -40,16 +40,16 @@ function rProfile(a){
   let tab=S.profileTab||'maps';
 
   let tabBtns=`<div class="prof-tabs fi d2">
-<button class="${tab==='maps'?'prof-tab-a':''}" onclick="S.profileTab='maps';RR()">🌍 ${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</button>
-<button class="${tab==='sv'?'prof-tab-a':''}" onclick="S.profileTab='sv';RR()">📍 StreetVox</button>
-<button class="${tab==='pm'?'prof-tab-a':''}" onclick="S.profileTab='pm';RR()">🏳️ ${t('pmTitle')}</button>
+<button class="${tab==='maps'?'prof-tab-a':''}" onclick="S.profileTab='maps';RR()">${icon('globe','16px')} ${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</button>
+<button class="${tab==='sv'?'prof-tab-a':''}" onclick="S.profileTab='sv';RR()">${icon('pin','16px')} StreetVox</button>
+<button class="${tab==='pm'?'prof-tab-a':''}" onclick="S.profileTab='pm';RR()">${icon('flag','16px')} ${t('pmTitle')}</button>
 </div>`;
 
   let content='';
   if(tab==='maps'){
     let st=S.stats||{totalTests:0,avgPct:0,bestPct:0,retryCount:0};let hist=S.history||[];
     content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${st.totalTests}</div><div class="sl">${S.lang==='en'?'Tests completed':'Ukończone testy'}</div></div><div class="stat-box"><div class="sv">${st.avgPct}%</div><div class="sl">${S.lang==='en'?'Average':'Średni wynik'}</div></div><div class="stat-box"><div class="sv">${st.bestPct}%</div><div class="sl">${S.lang==='en'?'Best':'Najlepszy'}</div></div></div>
-${st.retryCount?`<div class="retry-info fi d3">🔄 ${st.retryCount} ${S.lang==='en'?'retry sessions (not in average)':'sesji "Popraw się" (nie w średniej)'}</div>`:''}
+${st.retryCount?`<div class="retry-info fi d3">${st.retryCount} ${S.lang==='en'?'retry sessions (not in average)':'sesji "Popraw się" (nie w średniej)'}</div>`:''}
 <div class="history-title fi d4">${S.lang==='en'?'History':'Historia'}</div>
 ${hist.length?hist.slice(0,30).map(r=>{
   let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short'});
@@ -69,8 +69,8 @@ ${svh.length?svh.slice(0,30).map(r=>{
   let maxS=r.max_score||r.rounds*5000;let pct=maxS?Math.round((r.score/maxS)*100):0;
   let col=pct>=80?'var(--correct)':pct>=50?'var(--gold)':'var(--wrong)';
   let typeTag=r.game_type==='mp'?'<span class="sv-type-tag mp">MP</span>':'<span class="sv-type-tag solo">SOLO</span>';
-  let modeTag={all:'🌍',capitals:'🏛️',cities:'🏙️',mm:'⚡'}[r.mode]||'🌍';
-  let winTag=r.is_win?`<span class="sv-win-tag">🏆 ${S.lang==='en'?'WIN':'WYGRANA'}</span>`:'';
+  let modeTag={all:icon('globe','14px'),capitals:icon('flag','14px'),cities:icon('pin','14px'),mm:icon('game','14px')}[r.mode]||icon('globe','14px');
+  let winTag=r.is_win?`<span class="sv-win-tag">★ ${S.lang==='en'?'WIN':'WYGRANA'}</span>`:'';
   let oppTxt=r.opponent?`<span class="sv-opp">vs ${r.opponent}</span>`:'';
   return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${typeTag} ${modeTag} ${r.rounds} ${S.lang==='en'?'rounds':'rund'} ${oppTxt}</div><div class="hcont">${winTag}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.score} ${S.lang==='en'?'pts':'pkt'}</div><div class="hdate">${ds}</div></div></div></div>`;
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play StreetVox!':'Brak gier — zagraj w StreetVox!'}</div>`}`;
@@ -84,11 +84,11 @@ ${svh.length?svh.slice(0,30).map(r=>{
 ${pmh.length?pmh.slice(0,30).map(r=>{
   let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short'});
   let col=r.percentage>=80?'var(--correct)':r.percentage>=50?'var(--gold)':'var(--wrong)';
-  return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${r.continent||'Świat'} · ${r.mode==='type'?'✏️':'🎯'} ${r.mode==='type'?(S.lang==='en'?'Typing':'Wpisywanie'):(S.lang==='en'?'Guessing':'Odgadywanie')}</div><div class="hcont">${r.score}/${r.total}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div></div>`;
+  return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${r.continent||'Świat'} · ${r.mode==='type'?'✏':'→'} ${r.mode==='type'?(S.lang==='en'?'Typing':'Wpisywanie'):(S.lang==='en'?'Guessing':'Odgadywanie')}</div><div class="hcont">${r.score}/${r.total}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div></div>`;
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play Political Maps!':'Brak gier — zagraj w Mapy polityczne!'}</div>`}`;
   }
 
-  a.innerHTML=appNav('profile')+`<div class="prof"><div class="prof-in"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button><h2 class="fi">${S.lang==='en'?'My statistics':'Moje statystyki'}</h2><div class="prof-header fi d1"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="pname">${nm}</div><div class="pemail">${em}</div></div></div><div class="prof-actions fi d1" style="display:flex;gap:8px;margin-bottom:12px"><button class="bk" onclick="goPage('friends.html')" style="font-size:13px">👥 ${t('frTitle')}</button><button class="bk" onclick="S.v='settings';RR()" style="font-size:13px">⚙️ ${t('sett')}</button></div>${tabBtns}${content}</div></div>`;
+  a.innerHTML=appNav('profile')+`<div class="prof"><div class="prof-in"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button><h2 class="fi">${S.lang==='en'?'My statistics':'Moje statystyki'}</h2><div class="prof-header fi d1"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="pname">${nm}</div><div class="pemail">${em}</div></div></div><div class="prof-actions fi d1" style="display:flex;gap:8px;margin-bottom:12px"><button class="bk" onclick="goPage('friends.html')" style="font-size:13px">${icon('users','16px')} ${t('frTitle')}</button><button class="bk" onclick="S.v='settings';RR()" style="font-size:13px">${icon('gear','16px')} ${t('sett')}</button></div>${tabBtns}${content}</div></div>`;
 }
 
 function rSettings(a){

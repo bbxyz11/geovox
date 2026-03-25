@@ -78,9 +78,9 @@ const SV_LOCS=[
 ];
 
 const SV_MODES=[
-  {id:"all",name:"Wszystkie lokalizacje",icon:"🌍",desc:"Losowe lokalizacje z całego świata"},
-  {id:"capitals",name:"Tylko stolice",icon:"🏛️",desc:"Stolice państw z całego świata"},
-  {id:"cities",name:"Znane miasta",icon:"🏙️",desc:"Najbardziej rozpoznawalne miasta świata"}
+  {id:"all",name:"Wszystkie lokalizacje",icon:icon('globe','24px'),desc:"Losowe lokalizacje z całego świata"},
+  {id:"capitals",name:"Tylko stolice",icon:icon('flag','24px'),desc:"Stolice państw z całego świata"},
+  {id:"cities",name:"Znane miasta",icon:icon('pin','24px'),desc:"Najbardziej rozpoznawalne miasta świata"}
 ];
 
 function svShuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
@@ -102,7 +102,7 @@ function accountPill(){
   if(!S.user)return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}</div>`;
   let av=S.user.user_metadata?.avatar_url||'';
   let nm=S.nickname||(S.user.user_metadata?.full_name||'').split(' ')[0]||'';
-  return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div></div>`;
+  return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="goPage('profile.html')">${icon('chart','14px')} ${t('myStats')}</button><button onclick="goPage('friends.html')">${icon('users','14px')} ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">${icon('gear','14px')} ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div></div>`;
 }
 let _gmOpen=false;
 function toggleGMenu(){_gmOpen=!_gmOpen;let m=document.getElementById('gmenu');if(m)m.classList.toggle('show',_gmOpen);}
@@ -167,7 +167,7 @@ function initInviteListener(){
   _inviteChannel.on('broadcast',{event:'game-invite'},(payload)=>{
     let d=payload.payload;
     mpShowNotif(
-      `🎮 <b>${d.fromNick}</b> ${S.lang==='en'?'invites you to play!':'zaprasza Cię do gry!'}`,
+      `${icon('game','16px')} <b>${d.fromNick}</b> ${S.lang==='en'?'invites you to play!':'zaprasza Cię do gry!'}`,
       [{label:S.lang==='en'?'Join':'Dołącz',cls:'acc',onclick:`mpJoinLobby('${d.lobbyId}')`},
        {label:S.lang==='en'?'Decline':'Odrzuć',cls:'rej',onclick:''}]
     );
@@ -513,22 +513,22 @@ function rMpLobby(a){
   a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
 <div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('streetvox.html')">← StreetVox</button>${accountPill()}</div>
 <div class="sv-hub-hero fi" style="padding-bottom:16px">
-<div class="sv-hub-icon">👥</div>
+<div class="sv-hub-icon">${icon('users','32px')}</div>
 <div class="sv-hub-logo"><span style="color:var(--text)">Multi</span><span style="color:var(--gold)">player</span></div>
 <p class="sv-hub-sub">${S.lang==='en'?'Compete with other players in real time':'Rywalizuj z innymi graczami w czasie rzeczywistym'}</p>
 </div>
 <div class="sv-hub-cards">
 <button class="sv-hub-card mp-quick fi d2" onclick="mpStartMatchmaking()">
-<div class="sv-hc-icon">⚡</div>
+<div class="sv-hc-icon">${icon('game','24px')}</div>
 <div class="sv-hc-body">
 <div class="sv-hc-title">${S.lang==='en'?'Quick match · 1v1':'Szybki mecz · 1v1'}</div>
 <div class="sv-hc-desc">${S.lang==='en'?'Instant matchmaking — 5 rounds, rush mode enabled. First to guess triggers 15s for opponent':'Automatyczne dopasowanie — 5 rund, tryb rush. Kto zgadnie pierwszy, uruchamia 15s'}</div>
 <div class="sv-hc-tags"><span class="sv-hc-tag">5 ${S.lang==='en'?'rounds':'rund'}</span><span class="sv-hc-tag">${S.lang==='en'?'Rush 15s':'Rush 15s'}</span><span class="sv-hc-tag">${S.lang==='en'?'Random':'Losowy'}</span></div>
 </div>
-<div class="sv-hc-arrow">⚔️</div>
+<div class="sv-hc-arrow">${icon('play','20px')}</div>
 </button>
 <button class="sv-hub-card fi d3" onclick="S.v='mpcreate';RR()">
-<div class="sv-hc-icon">🏠</div>
+<div class="sv-hc-icon">${icon('users','24px')}</div>
 <div class="sv-hc-body">
 <div class="sv-hc-title">${S.lang==='en'?'Private room':'Prywatny pokój'}</div>
 <div class="sv-hc-desc">${S.lang==='en'?'Create a custom room — choose mode, rounds, time, and invite friends':'Stwórz pokój — wybierz tryb, rundy, czas i zaproś znajomych'}</div>
@@ -537,7 +537,7 @@ function rMpLobby(a){
 <div class="sv-hc-arrow">→</div>
 </button>
 </div>
-<button class="bk fi d5" onclick="goPage('friends.html')" style="margin-top:8px">👥 ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
+<button class="bk fi d5" onclick="goPage('friends.html')" style="margin-top:8px">${icon('users','14px')} ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
 </div></div>`;
 }
 
@@ -548,12 +548,12 @@ function rMpSearch(a){
   let icon,status,sub='';
   if(mmState==='loading'){
     let names=MP.players.map(p=>`<b style="color:${p.user_id===S.user?.id?'var(--gold)':'var(--text)'}">${p.nickname||'?'}</b>`).join(' <span style="color:var(--text2);font-size:11px">VS</span> ');
-    icon='<div style="font-size:48px">⚔️</div>';
+    icon='<div style="font-size:48px">'+icon('play','48px')+'</div>';
     status=names||'...';
     sub=`<div style="font-size:13px;color:var(--text2);margin-top:8px">${S.lang==='en'?'Starting game...':'Uruchamianie gry...'}</div>`;
   }else if(mmState==='found'){
     let names=MP.players.map(p=>`<b style="color:${p.user_id===S.user?.id?'var(--gold)':'var(--text)'}">${p.nickname||'?'}</b>`).join(' <span style="color:var(--text2);font-size:11px">VS</span> ');
-    icon='<div style="font-size:48px">🎯</div>';
+    icon='<div style="font-size:48px">'+icon('check','48px')+'</div>';
     status=S.lang==='en'?'Opponent found!':'Znaleziono przeciwnika!';
     sub=`<div style="font-size:18px;margin-top:12px">${names}</div>`;
   }else{
@@ -581,17 +581,17 @@ function rMpCreate(a){
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${MP.timeLimit===v?' sv-sel':''}" onclick="MP.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
   let plOpts=[2,3,4,5,6,7,8].map(v=>`<button class="sv-opt${MP.maxPlayers===v?' sv-sel':''}" onclick="MP.maxPlayers=${v};RR()">${v}</button>`).join('');
   let pl=S.lang!=='en';
-  let modCards=`<button class="mcard fi d3 ${MP.rushMode?'sv-active':''}" onclick="MP.rushMode=!MP.rushMode;RR()" style="text-align:left${MP.rushMode?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">⚡</span><div><div class="ti">${pl?'Tryb rush':'Rush mode'}</div><div class="ds">${pl?'15 sekund na zgadnięcie po pierwszym graczu':'15 seconds to guess after first player'}</div></div></button><button class="mcard fi d3 ${MP.upsideDown?'sv-active':''}" onclick="MP.upsideDown=!MP.upsideDown;RR()" style="text-align:left${MP.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">🙃</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
+  let modCards=`<button class="mcard fi d3 ${MP.rushMode?'sv-active':''}" onclick="MP.rushMode=!MP.rushMode;RR()" style="text-align:left${MP.rushMode?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${icon('play','24px')}</span><div><div class="ti">${pl?'Tryb rush':'Rush mode'}</div><div class="ds">${pl?'15 sekund na zgadnięcie po pierwszym graczu':'15 seconds to guess after first player'}</div></div></button><button class="mcard fi d3 ${MP.upsideDown?'sv-active':''}" onclick="MP.upsideDown=!MP.upsideDown;RR()" style="text-align:left${MP.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${icon('streetview','24px')}</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
 
   a.innerHTML=`<div class="sv-scr"><div class="sv-in"><button class="bk" onclick="S.v='mplobby';RR()">← ${t('back')}</button>
-<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🏠 ${t('mpCreate')}</div>
+<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${icon('users','14px')} ${t('mpCreate')}</div>
 <h2 class="fi d1">${S.lang==='en'?'Room settings':'Ustawienia pokoju'}</h2>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" min="1" max="20" value="${MP.rounds}" oninput="MP.rounds=+this.value;document.getElementById('mpRval').textContent=this.value"><span class="sv-rval" id="mpRval">${MP.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${S.lang==='en'?'Max players':'Maks. graczy'}</label><div class="sv-opts">${plOpts}</div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${pl?'Modyfikatory':'Modifiers'}</label>${modCards}</div>
-<button class="sv-start fi d4" onclick="mpDoCreateRoom()">${S.lang==='en'?'🏠 Create room':'🏠 Stwórz pokój'}</button>
+<button class="sv-start fi d4" onclick="mpDoCreateRoom()">${S.lang==='en'?'Create room':'Stwórz pokój'}</button>
 </div></div>`;
 }
 
@@ -616,7 +616,7 @@ function rMpWait(a){
     return `<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts">${alreadyIn?`<span style="font-size:11px;color:var(--correct)">✓</span>`:`<button class="inv" id="inv-${f.uid}" onclick="mpInviteFriendFromLobby('${f.uid}','${f.nick}')">${S.lang==='en'?'Invite':'Zaproś'}</button>`}</div></div>`;
   }).join('');
 
-  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div style="font-size:48px;margin-bottom:8px">🏠</div>
+  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div style="font-size:48px;margin-bottom:8px">${icon('users','48px')}</div>
 <h2 class="fi d1" style="margin:0 0 4px">${S.lang==='en'?'Private room':'Prywatny pokój'}</h2>
 <div style="font-size:12px;color:var(--text2);margin-bottom:16px">${S.lang==='en'?'Invite friends to join':'Zaproś znajomych do gry'}</div>
 <div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:8px">${t('mpPlayers')} (${MP.players.length})</div>
@@ -637,7 +637,7 @@ function rMpCountdown(a){
 <div class="mpc-stats-row" id="mpcStats-${p.user_id}"><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'games':'gier'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'avg':'średnia'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'best':'najlepszy'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'wins':'wygrane'}</span></div></div>
 </div>`;
   });
-  let sep=MP.players.length===2?'<div class="mpc-vs-big">VS</div>':'<div class="mpc-vs-big">⚔️</div>';
+  let sep=MP.players.length===2?'<div class="mpc-vs-big">VS</div>':'<div class="mpc-vs-big">VS</div>';
   let cards=playerCards.join(sep);
 
   a.innerHTML=`<div class="mpc-scr"><div class="mpc-cards fi">${cards}</div><div class="mpc-num" id="mpcNum">5</div></div>`;
@@ -688,7 +688,7 @@ function rMpGame(a){
     timeTxt=`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`;
   }
 
-  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">${icon('star','16px')} ${MP.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">${icon('flag','16px')}</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
 
   MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
   MP._15sTimer=null;MP._15sStart=null;
@@ -794,7 +794,7 @@ function mpTimeUp(){
   let wrap=document.querySelector('.svg-wrap');
   if(wrap){
     let wb=document.createElement('div');wb.id='mpWaitBadge';wb.className='mp-wait-badge fi show';
-    wb.innerHTML=`<span>⏰ ${t('svTimeUp')} — ${S.lang==='en'?'Waiting...':'Czekam...'}</span>`;
+    wb.innerHTML=`<span>${icon('clock','16px')} ${t('svTimeUp')} — ${S.lang==='en'?'Waiting...':'Czekam...'}</span>`;
     wrap.appendChild(wb);
   }
   if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
@@ -871,7 +871,7 @@ function mpShowRoundReveal(guesses,roundIdx){
   setTimeout(()=>{
     let distTxt=myResult?((myResult.dist<1?`${Math.round(myResult.dist*1000)}m`:myResult.dist<100?`${myResult.dist.toFixed(1)}km`:`${Math.round(myResult.dist)}km`)):'—';
     let pts=myResult?myResult.pts:0;
-    let emoji=pts>=4500?'🎯':pts>=3000?'👍':pts>=1000?'🤔':'😅';
+    let emoji=pts>=4500?icon('star','28px'):pts>=3000?icon('star','28px'):pts>=1000?icon('star','28px'):icon('star','28px');
     let sorted=[...guesses].sort((a,b)=>b.pts-a.pts);
     let scRows=sorted.map(g=>{
       let isMe=g.uid===S.user?.id;
@@ -953,7 +953,7 @@ function rMpResults(a){
     saveSvResult({type:'mp',mode:MP.lobby?.mode||'all',rounds:MP.locs.length,score:MP.score,maxScore:MP.locs.length*5000,details:MP.roundResults,isWin:isWin,opponent:opp||null});
   }
   let podium=sorted.slice(0,3).map((p,i)=>{
-    let medal=i===0?'🥇':i===1?'🥈':'🥉';
+    let medal=i===0?'★':i===1?'★':'★';
     let isMe=p.user_id===S.user?.id;
     return `<div class="mpr-place"><div class="mpr-medal">${medal}</div><div class="mpr-pnick" ${isMe?'style="color:var(--gold)"':''}>${p.nickname||'?'}${isMe?' ('+t('mpYou')+')':''}</div><div class="mpr-pscore">${p.score||0} ${t('svPts')}</div>${i===0?`<div class="mpr-winner">${t('mpWinner')}</div>`:''}</div>`;
   }).join('');
@@ -971,10 +971,10 @@ function rMpResults(a){
   let isPrivate=MP.lobby&&MP.lobby.mode!=='mm';
   let againBtn=isPrivate
     ?(MP.isHost
-      ?`<button class="rb-f" onclick="mpRematch()">${S.lang==='en'?'🔄 Rematch':'🔄 Zagraj ponownie'}</button>`
+      ?`<button class="rb-f" onclick="mpRematch()">${S.lang==='en'?'Rematch':'Zagraj ponownie'}</button>`
       :`<button class="rb-f" id="rematchWait" disabled style="opacity:.6">${S.lang==='en'?'Waiting for host...':'Czekam na hosta...'}</button>`)
     :'';
-  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();goPage('streetvox.html')">${t('svBk')}</button>${isPrivate?'':'<button class="rb-f" onclick="mpCleanup();mpStartMatchmaking()">'+( S.lang==='en'?'⚡ New match':'⚡ Nowy mecz')+'</button>'}${againBtn}</div></div></div>`;
+  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">${icon('trophy','48px')}</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();goPage('streetvox.html')">${t('svBk')}</button>${isPrivate?'':'<button class="rb-f" onclick="mpCleanup();mpStartMatchmaking()">'+( S.lang==='en'?'New match':'Nowy mecz')+'</button>'}${againBtn}</div></div></div>`;
 }
 
 function mpCleanup(){

@@ -58,7 +58,7 @@ function rLanding(a){
     let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
     authBtn=`<div class="g-account" style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div><div class="lumenu" id="umenu"><button onclick="closeMenu();goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="closeMenu();goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="closeMenu();goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
   }
-  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
+  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">EN</button></div>`;
   a.innerHTML=`<div class="landing">
 
 <!-- AMBIENT BG -->
@@ -121,7 +121,7 @@ function rLanding(a){
     <div class="mode-card mode-card-lg anim-up" onclick="if(requireLogin()){goPage('home.html')}">
       <div class="mode-card-glow"></div>
       <div class="mode-card-content">
-        <div class="mode-icon-wrap"><span class="mode-icon">🌍</span></div>
+        <div class="mode-icon-wrap">${icon('globe','32px')}</div>
         <div class="mode-info">
           <h3>${t('physMaps')}</h3>
           <p>${t('physDesc')}</p>
@@ -140,7 +140,7 @@ function rLanding(a){
       <div class="notif-dot"></div>
       <div class="mode-card-glow"></div>
       <div class="mode-card-content">
-        <div class="mode-icon-wrap"><span class="mode-icon">📍</span></div>
+        <div class="mode-icon-wrap">${icon('streetview','32px')}</div>
         <div class="mode-info">
           <h3>StreetVox</h3>
           <p>${t('svDesc')}</p>
@@ -158,7 +158,7 @@ function rLanding(a){
     <div class="mode-card mode-card-sm anim-up" onclick="if(requireLogin()){goPage('political.html')}" style="position:relative">
       <div class="notif-dot"></div>
       <div class="mode-card-content">
-        <span class="mode-icon-sm">🏳️</span>
+        <span class="mode-icon-sm">${icon('flag','24px')}</span>
         <div class="mode-info-sm">
           <h4>${pl?'Mapy polityczne':'Political Maps'}</h4>
           <p>${pl?'Flagi, granice, stolice':'Flags, borders, capitals'}</p>
@@ -183,7 +183,7 @@ function rLanding(a){
 <!-- INTERACTIVE DEMOS -->
 <section class="demo-section" id="secMaps">
   <div class="section-label anim-up">${pl?'INTERAKTYWNE DEMO':'INTERACTIVE DEMO'}</div>
-  <h2 class="section-title anim-up">🌍 ${pl?'Mapy fizyczne':'Physical Maps'}</h2>
+  <h2 class="section-title anim-up">${pl?'Mapy fizyczne':'Physical Maps'}</h2>
   <p class="section-sub anim-up">${pl?'Wskazuj elementy geograficzne na interaktywnej mapie świata. Im bliżej klikniesz, tym więcej punktów.':'Point to geographic features on an interactive world map. The closer you click, the more points.'}</p>
   <div class="demo-window anim-up">
     <div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)">geovox.pl</span></div>
@@ -194,7 +194,7 @@ function rLanding(a){
 
 <section class="demo-section" id="secSV">
   <div class="section-label anim-up">STREETVOX</div>
-  <h2 class="section-title anim-up">📍 ${pl?'Rozpoznaj lokalizację':'Identify the location'}</h2>
+  <h2 class="section-title anim-up">${pl?'Rozpoznaj lokalizację':'Identify the location'}</h2>
   <p class="section-sub anim-up">${pl?'Zostań wrzucony w losowe miejsce na świecie i zgadnij gdzie jesteś. Graj solo lub w multiplayer.':'Get dropped in a random location and guess where you are. Play solo or multiplayer.'}</p>
   <div class="demo-window anim-up">
     <div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)">geovox.pl — StreetVox</span></div>
@@ -209,21 +209,21 @@ function rLanding(a){
   <h2 class="section-title anim-up">${pl?'Zbudowane z pasji':'Built with passion'}</h2>
 
   <div class="about-grid anim-up">
-    <div class="about-card"><div class="about-icon">🎯</div><h4>${pl?'Misja':'Mission'}</h4><p>${pl?'Uczynić naukę geografii angażującą i dostępną dla każdego. Interaktywne wskazywanie, eksploracja Street View i rywalizacja.':'Make learning geography engaging and accessible. Interactive pointing, Street View exploration, and competition.'}</p></div>
-    <div class="about-card"><div class="about-icon">🛠️</div><h4>${pl?'Technologia':'Technology'}</h4><p>${pl?'Single Page Application w czystym JavaScript. Multiplayer w czasie rzeczywistym, mapy i panoramy — bez frameworków.':'Single Page Application in vanilla JavaScript. Real-time multiplayer, maps and panoramas — no frameworks.'}</p></div>
-    <div class="about-card"><div class="about-icon">📊</div><h4>${pl?'Funkcje':'Features'}</h4><p>${pl?'Rankingi globalne, statystyki, system znajomych, personalizacja mapy, interfejs PL/EN.':'Global rankings, statistics, friend system, map customization, PL/EN interface.'}</p></div>
-    <div class="about-card"><div class="about-icon">🗺️</div><h4>${pl?'Zawartość':'Content'}</h4><p>${pl?'312+ lokalizacji Street View na 6 kontynentach. 53 zestawy map fizycznych. Baza stale rośnie.':'312+ Street View locations on 6 continents. 53 physical map sets. Constantly growing.'}</p></div>
+    <div class="about-card"><div class="about-icon">${icon('compass','24px')}</div><h4>${pl?'Misja':'Mission'}</h4><p>${pl?'Uczynić naukę geografii angażującą i dostępną dla każdego. Interaktywne wskazywanie, eksploracja Street View i rywalizacja.':'Make learning geography engaging and accessible. Interactive pointing, Street View exploration, and competition.'}</p></div>
+    <div class="about-card"><div class="about-icon">${icon('gear','24px')}</div><h4>${pl?'Technologia':'Technology'}</h4><p>${pl?'Single Page Application w czystym JavaScript. Multiplayer w czasie rzeczywistym, mapy i panoramy — bez frameworków.':'Single Page Application in vanilla JavaScript. Real-time multiplayer, maps and panoramas — no frameworks.'}</p></div>
+    <div class="about-card"><div class="about-icon">${icon('chart','24px')}</div><h4>${pl?'Funkcje':'Features'}</h4><p>${pl?'Rankingi globalne, statystyki, system znajomych, personalizacja mapy, interfejs PL/EN.':'Global rankings, statistics, friend system, map customization, PL/EN interface.'}</p></div>
+    <div class="about-card"><div class="about-icon">${icon('map','24px')}</div><h4>${pl?'Zawartość':'Content'}</h4><p>${pl?'312+ lokalizacji Street View na 6 kontynentach. 53 zestawy map fizycznych. Baza stale rośnie.':'312+ Street View locations on 6 continents. 53 physical map sets. Constantly growing.'}</p></div>
   </div>
 
   <div class="creator-card anim-up">
-    <div class="creator-avatar">👨‍💻</div>
+    <div class="creator-avatar" style="color:var(--gold)">${icon('globe','44px')}</div>
     <div class="creator-info">
       <h4>Bartosz Budziszewski</h4>
       <p>${pl?'Twórca i developer GEOVOX. 19 lat, Milanówek. <i>„Wszyscy wiedzieli, że to niemożliwe, aż przyszedł głupiec, który nie wiedział i to zrobił."</i>':'Creator and developer of GEOVOX. 19 years old, Poland. <i>"Everyone knew it was impossible, until a fool who didn\'t know came along and did it."</i>'}</p>
       <div class="creator-links">
-        <a href="mailto:kontakt@geovox.pl">📧 kontakt@geovox.pl</a>
-        <a href="https://www.instagram.com/geovox.pl/" target="_blank">📸 Instagram</a>
-        <a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank">💼 LinkedIn</a>
+        <a href="mailto:kontakt@geovox.pl">${icon('send','14px')} kontakt@geovox.pl</a>
+        <a href="https://www.instagram.com/geovox.pl/" target="_blank">Instagram</a>
+        <a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank">LinkedIn</a>
       </div>
     </div>
   </div>
