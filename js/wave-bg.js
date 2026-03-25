@@ -56,13 +56,8 @@ function initWaveBackground(canvas, opts) {
         // Ambient wave
         var wave = Math.sin(x * 0.15 + time) * Math.cos(y * 0.15 + time) * 10;
 
-        // Mouse repulsion
-        var dx = baseX - mouse.x;
-        var dy = baseY - mouse.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        var maxDist = 300;
-        var force = Math.max(0, (maxDist - dist) / maxDist);
-        var interactionY = -(force * force) * 80;
+        // Mouse repulsion disabled
+        var interactionY = 0;
 
         var finalX = baseX;
         var finalY = baseY + wave + interactionY;
