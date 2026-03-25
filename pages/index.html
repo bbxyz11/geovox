@@ -94,6 +94,11 @@ function rLanding(a){
       <button class="cta-primary" onclick="if(requireLogin()){goPage('home.html')}">${pl?'Zacznij grać':'Start playing'}</button>
       <button class="cta-secondary" onclick="document.getElementById('secModes').scrollIntoView({behavior:'smooth'})">${pl?'Odkryj tryby':'Explore modes'}</button>
     </div>
+    <a class="hero-georoz anim-up d6" onclick="goPage('georoz.html')">
+      <span class="hero-georoz-badge">NEW</span>
+      <span class="hero-georoz-text">${pl?'Geografia Rozszerzona — 36 lekcji do matury':'Advanced Geography — 36 exam prep lessons'}</span>
+      <span class="hero-georoz-arrow">→</span>
+    </a>
   </div>
   <div class="hero-scroll-indicator anim-up d6">
     <div class="scroll-line"></div>
@@ -216,33 +221,6 @@ function rLanding(a){
     <div class="demo-window-body" id="demoSV"></div>
   </div>
   <div style="text-align:center;margin-top:20px" class="anim-up"><button class="cta-primary" onclick="if(requireLogin()){goPage('streetvox.html')}">▶ ${pl?'Zagraj teraz':'Play now'}</button></div>
-</section>
-
-<!-- GEO ROZSZERZONA PROMO -->
-<section class="gr-promo anim-up">
-  <div class="gr-promo-inner">
-    <div class="gr-promo-badge">NEW</div>
-    <div class="gr-promo-content">
-      <div class="gr-promo-label">${pl?'NOWY TRYB NAUKI':'NEW LEARNING MODE'}</div>
-      <h2 class="gr-promo-title">${pl?'Geografia Rozszerzona':'Advanced Geography'}</h2>
-      <p class="gr-promo-desc">${pl
-        ?'Przygotuj się do matury z geografii rozszerzonej. 36 lekcji, 358 interaktywnych ćwiczeń — od kartografii po problemy środowiskowe. Flashcards, dopasowywanie, obliczenia i wskazywanie na mapie.'
-        :'Prepare for the advanced geography exam. 36 lessons, 358 interactive exercises — from cartography to environmental issues. Flashcards, matching, calculations, and map pointing.'
-      }</p>
-      <div class="gr-promo-tags">
-        <span>${pl?'10 sekcji tematycznych':'10 thematic sections'}</span>
-        <span>${pl?'Podstawa CKE 2025':'CKE 2025 Curriculum'}</span>
-        <span>${pl?'System XP i postępu':'XP & progress system'}</span>
-      </div>
-      <button class="cta-primary" onclick="goPage('georoz.html')" style="margin-top:24px">${pl?'Rozpocznij naukę':'Start learning'} →</button>
-    </div>
-    <div class="gr-promo-visual">
-      <div class="gr-promo-card">${icon('book','24px')}<span>${pl?'Kartografia & GIS':'Cartography & GIS'}</span></div>
-      <div class="gr-promo-card">${icon('globe','24px')}<span>${pl?'Litosfera & Geologia':'Lithosphere & Geology'}</span></div>
-      <div class="gr-promo-card">${icon('flag','24px')}<span>${pl?'Regiony Polski':'Regions of Poland'}</span></div>
-      <div class="gr-promo-card">${icon('users','24px')}<span>${pl?'Demografia':'Demographics'}</span></div>
-    </div>
-  </div>
 </section>
 
 <!-- ABOUT -->
