@@ -198,6 +198,58 @@ let GR = {
 try { let s = localStorage.getItem('gvGeoRoz'); if(s) Object.assign(GR, JSON.parse(s)); } catch(e) {}
 function saveGR() { localStorage.setItem('gvGeoRoz', JSON.stringify(GR)); }
 
+// ── Supabase sync ──
+async function grLoadFromSupabase() {
+  if (!S.user) return;
+  try {
+    // Load lesson progress
+    let { data: rows } = await sb.from('gr_progress').select('*').eq('user_id', S.user.id);
+    if (rows && rows.length) {
+      rows.forEach(r => {
+        let key = 'lesson_' + r.lesson_id;
+        let existing = GR.lessons[key];
+        // Take the better status (Supabase or local)
+        let sbStatus = r.status;
+        let localStatus = existing ? existing.status : null;
+        let status = sbStatus === 'perfect' || localStatus === 'perfect' ? 'perfect' : sbStatus || localStatus;
+        GR.lessons[key] = {
+          status: status,
+          best: Math.max(r.best_score || 0, existing ? existing.best || 0 : 0),
+          attempts: Math.max(r.attempts || 0, existing ? existing.attempts || 0 : 0)
+        };
+      });
+    }
+    // Load XP
+    let { data: xpRow } = await sb.from('gr_xp').select('total_xp').eq('user_id', S.user.id).single();
+    if (xpRow) GR.xp = Math.max(GR.xp, xpRow.total_xp || 0);
+    saveGR();
+  } catch(e) { console.warn('GR Supabase load error:', e); }
+}
+
+async function grSaveToSupabase(lessonId) {
+  if (!S.user) return;
+  let key = 'lesson_' + lessonId;
+  let ld = GR.lessons[key];
+  if (!ld) return;
+  try {
+    await sb.from('gr_progress').upsert({
+      user_id: S.user.id,
+      lesson_id: lessonId,
+      status: ld.status,
+      best_score: ld.best || 0,
+      attempts: ld.attempts || 0,
+      xp_earned: EX.xpEarned || 0,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,lesson_id' });
+
+    await sb.from('gr_xp').upsert({
+      user_id: S.user.id,
+      total_xp: GR.xp,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+  } catch(e) { console.warn('GR Supabase save error:', e); }
+}
+
 // ── Current exercise session ──
 let EX = {
   lessonId: null,
@@ -780,6 +832,7 @@ function grComplete() {
     GR.xp += xp;
     if (EX.lessonId >= GR.currentLesson) GR.currentLesson = EX.lessonId + 1;
     saveGR();
+    grSaveToSupabase(EX.lessonId);
   }
   S.v = 'grsummary';
   RR();
@@ -847,13 +900,11 @@ function RR() {
 
 // ═══ INIT ═══
 
-initPage().then(() => {
+initPage().then(async () => {
+  // Load progress from Supabase (merges with localStorage)
+  await grLoadFromSupabase();
   S.v = 'grmap';
   RR();
-  setTimeout(() => {
-    let avail = document.querySelector('.gr-lesson.available');
-    if (avail) avail.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 300);
 });
 </script>
 </body>

@@ -92,6 +92,20 @@ ${pmh.length?pmh.slice(0,30).map(r=>{
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play Political Maps!':'Brak gier — zagraj w Mapy polityczne!'}</div>`}`;
   }else if(tab==='gr'){
     let gr={};try{let s=localStorage.getItem('gvGeoRoz');if(s)gr=JSON.parse(s);}catch(e){}
+    // Merge with Supabase data if available
+    if(S.user&&!S._grLoaded){
+      S._grLoaded=true;
+      (async()=>{
+        try{
+          let{data:rows}=await sb.from('gr_progress').select('*').eq('user_id',S.user.id);
+          if(rows&&rows.length){rows.forEach(r=>{let k='lesson_'+r.lesson_id;let ex=gr.lessons?gr.lessons[k]:null;let st=r.status==='perfect'||(ex&&ex.status==='perfect')?'perfect':r.status||(ex?ex.status:null);if(st){if(!gr.lessons)gr.lessons={};gr.lessons[k]={status:st,best:Math.max(r.best_score||0,ex?ex.best||0:0),attempts:Math.max(r.attempts||0,ex?ex.attempts||0:0)};}});}
+          let{data:xpRow}=await sb.from('gr_xp').select('total_xp').eq('user_id',S.user.id).single();
+          if(xpRow)gr.xp=Math.max(gr.xp||0,xpRow.total_xp||0);
+          localStorage.setItem('gvGeoRoz',JSON.stringify(gr));
+          RR();
+        }catch(e){}
+      })();
+    }
     let xp=gr.xp||0;
     let lessons=gr.lessons||{};
     let completed=0,perfect=0,totalLessons=GR_LESSONS?GR_LESSONS.length:36;
