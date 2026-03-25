@@ -1,117 +1,106 @@
 /**
- * GEOVOX Beams Background — vanilla JS adaptation of BeamsBackground React component
- * Animated light beams with GEOVOX warm gold palette
+ * GEOVOX Isometric Wave Grid Background
+ * Vanilla JS adaptation of IsoLevelWarp React component
+ * Animated topographic grid with mouse interaction, GEOVOX gold palette
  */
 
-function createBeam(width, height) {
-  var angle = -35 + Math.random() * 10;
-  return {
-    x: Math.random() * width * 1.5 - width * 0.25,
-    y: Math.random() * height * 1.5 - height * 0.25,
-    width: 30 + Math.random() * 60,
-    length: height * 2.5,
-    angle: angle,
-    speed: 0.6 + Math.random() * 1.2,
-    opacity: 0.12 + Math.random() * 0.16,
-    hue: 35 + Math.random() * 25,        // warm gold hues (35-60) instead of blue (190-260)
-    pulse: Math.random() * Math.PI * 2,
-    pulseSpeed: 0.02 + Math.random() * 0.03,
-  };
-}
-
-function resetBeam(beam, index, totalBeams, canvas) {
-  var column = index % 3;
-  var spacing = canvas.width / 3;
-  beam.y = canvas.height + 100;
-  beam.x = column * spacing + spacing / 2 + (Math.random() - 0.5) * spacing * 0.5;
-  beam.width = 100 + Math.random() * 100;
-  beam.speed = 0.5 + Math.random() * 0.4;
-  beam.hue = 35 + (index * 25) / totalBeams;   // warm gold range
-  beam.opacity = 0.15 + Math.random() * 0.08;
-  return beam;
-}
-
-function drawBeam(ctx, beam, intensity) {
-  ctx.save();
-  ctx.translate(beam.x, beam.y);
-  ctx.rotate((beam.angle * Math.PI) / 180);
-
-  var pulsingOpacity = beam.opacity * (0.8 + Math.sin(beam.pulse) * 0.2) * intensity;
-  var gradient = ctx.createLinearGradient(0, 0, 0, beam.length);
-
-  // Gold-tinted beams: hsl(35-60, 75%, 55%)
-  gradient.addColorStop(0, 'hsla(' + beam.hue + ', 75%, 55%, 0)');
-  gradient.addColorStop(0.1, 'hsla(' + beam.hue + ', 75%, 55%, ' + (pulsingOpacity * 0.5) + ')');
-  gradient.addColorStop(0.4, 'hsla(' + beam.hue + ', 75%, 55%, ' + pulsingOpacity + ')');
-  gradient.addColorStop(0.6, 'hsla(' + beam.hue + ', 75%, 55%, ' + pulsingOpacity + ')');
-  gradient.addColorStop(0.9, 'hsla(' + beam.hue + ', 75%, 55%, ' + (pulsingOpacity * 0.5) + ')');
-  gradient.addColorStop(1, 'hsla(' + beam.hue + ', 75%, 55%, 0)');
-
-  ctx.fillStyle = gradient;
-  ctx.fillRect(-beam.width / 2, 0, beam.width, beam.length);
-  ctx.restore();
-}
-
-/**
- * Initialize beams background on a canvas element
- * @param {HTMLCanvasElement} canvas
- * @param {object} opts - { intensity: number (0-1), beamCount: number }
- * @returns {function} cleanup function
- */
 function initWaveBackground(canvas, opts) {
   var parent = canvas.parentElement;
   if (!parent) return function(){};
-
   var ctx = canvas.getContext('2d');
   if (!ctx) return function(){};
 
-  var intensity = (opts && opts.intensity) || 0.8;
-  var beamCount = (opts && opts.beamCount) || 25;
-  var beams = [];
-  var frame = 0;
+  var color = (opts && opts.color) || '201,162,64';  // GEOVOX gold RGB
+  var speed = (opts && opts.speed) || 1;
+  var density = (opts && opts.density) || 45;
+  var width = 0, height = 0;
+  var frame = 0, time = 0;
+  var mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000 };
 
-  function updateSize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = parent.clientWidth, h = parent.clientHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    ctx.scale(dpr, dpr);
-    beams = [];
-    for (var i = 0; i < beamCount; i++) {
-      beams.push(createBeam(w, h));
-    }
+  function resize() {
+    width = parent.clientWidth;
+    height = parent.clientHeight;
+    canvas.width = width;
+    canvas.height = height;
   }
 
-  updateSize();
-  window.addEventListener('resize', updateSize);
+  function onMove(e) {
+    var rect = canvas.getBoundingClientRect();
+    mouse.targetX = e.clientX - rect.left;
+    mouse.targetY = e.clientY - rect.top;
+  }
 
-  function animate() {
-    var w = parent.clientWidth, h = parent.clientHeight;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.filter = 'blur(35px)';
+  function onLeave() {
+    mouse.targetX = -1000;
+    mouse.targetY = -1000;
+  }
 
-    var total = beams.length;
-    for (var i = 0; i < total; i++) {
-      var beam = beams[i];
-      beam.y -= beam.speed;
-      beam.pulse += beam.pulseSpeed;
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
 
-      if (beam.y + beam.length < -100) {
-        resetBeam(beam, i, total, { width: w, height: h });
+    mouse.x += (mouse.targetX - mouse.x) * 0.1;
+    mouse.y += (mouse.targetY - mouse.y) * 0.1;
+    time += 0.01 * speed;
+
+    var rows = Math.ceil(height / density) + 5;
+    var cols = Math.ceil(width / density) + 5;
+
+    ctx.beginPath();
+
+    for (var y = 0; y <= rows; y++) {
+      var isFirst = true;
+      for (var x = 0; x <= cols; x++) {
+        var baseX = x * density - density * 2;
+        var baseY = y * density - density * 2;
+
+        // Ambient wave
+        var wave = Math.sin(x * 0.2 + time) * Math.cos(y * 0.2 + time) * 15;
+
+        // Mouse repulsion
+        var dx = baseX - mouse.x;
+        var dy = baseY - mouse.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var maxDist = 300;
+        var force = Math.max(0, (maxDist - dist) / maxDist);
+        var interactionY = -(force * force) * 80;
+
+        var finalX = baseX;
+        var finalY = baseY + wave + interactionY;
+
+        if (isFirst) {
+          ctx.moveTo(finalX, finalY);
+          isFirst = false;
+        } else {
+          ctx.lineTo(finalX, finalY);
+        }
       }
-
-      drawBeam(ctx, beam, intensity);
     }
 
-    frame = requestAnimationFrame(animate);
+    // Gradient stroke in GEOVOX gold
+    var gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, 'rgba(' + color + ', 0)');
+    gradient.addColorStop(0.3, 'rgba(' + color + ', 0.35)');
+    gradient.addColorStop(0.5, 'rgba(' + color + ', 0.5)');
+    gradient.addColorStop(0.7, 'rgba(' + color + ', 0.35)');
+    gradient.addColorStop(1, 'rgba(' + color + ', 0)');
+
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    frame = requestAnimationFrame(draw);
   }
 
-  animate();
+  resize();
+  window.addEventListener('resize', resize);
+  parent.addEventListener('mousemove', onMove);
+  parent.addEventListener('mouseleave', onLeave);
+  draw();
 
   return function() {
     cancelAnimationFrame(frame);
-    window.removeEventListener('resize', updateSize);
+    window.removeEventListener('resize', resize);
+    parent.removeEventListener('mousemove', onMove);
+    parent.removeEventListener('mouseleave', onLeave);
   };
 }

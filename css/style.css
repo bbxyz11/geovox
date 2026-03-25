@@ -399,7 +399,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 
 /* Depth background */
 .lbg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.lbg canvas{filter:blur(15px);opacity:.7}
+.lbg canvas{opacity:.5}
 .lbg .orb{position:absolute;border-radius:50%;filter:blur(180px)}
 .lbg .o1{width:1000px;height:1000px;background:rgba(212,168,67,0.04);top:-30%;left:-20%;animation:oF 28s ease-in-out infinite}
 .lbg .o2{width:700px;height:700px;background:rgba(240,200,80,0.025);bottom:-25%;right:-15%;animation:oF 34s ease-in-out infinite reverse}
