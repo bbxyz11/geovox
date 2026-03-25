@@ -501,8 +501,7 @@ async function mpQuickInvite(uid,nick){
 function rMpLobby(a){
   if(!S.user){goPage('auth.html',{return:'multiplayer.html'});return;}
 
-  a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('streetvox.html')">← StreetVox</button>${accountPill()}</div>
+  a.innerHTML=appNav('streetvox')+`<div class="sv-hub" style="padding-top:56px"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
 <div class="sv-hub-hero fi" style="padding-bottom:16px">
 <div class="sv-hub-icon">${icon('users','32px')}</div>
 <div class="sv-hub-logo"><span style="color:var(--text)">Multi</span><span style="color:var(--gold)">player</span></div>
@@ -552,7 +551,7 @@ function rMpSearch(a){
     status=S.lang==='en'?'Searching for opponent...':'Wyszukiwanie przeciwnika...';
     sub=`<div style="font-size:12px;color:var(--text2);margin-top:4px">${S.lang==='en'?'Players online':'Graczy online'}: ${onlineCount||1}</div>`;
   }
-  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div class="mpw-search">
+  a.innerHTML=appNav('streetvox')+`<div class="mpw-scr" style="padding-top:56px"><div class="mpw-in"><div class="mpw-search">
 <div id="mmIcon">${icon}</div>
 <div style="font-size:15px;color:var(--text);font-weight:600;margin-top:8px">${status}</div>
 <div style="font-family:var(--mono);font-size:24px;color:var(--gold);margin:12px 0" id="mmTime">${fmtTime(mmTime)}</div>
@@ -574,7 +573,7 @@ function rMpCreate(a){
   let pl=S.lang!=='en';
   let modCards=`<button class="mcard fi d3 ${MP.rushMode?'sv-active':''}" onclick="MP.rushMode=!MP.rushMode;RR()" style="text-align:left${MP.rushMode?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${icon('play','24px')}</span><div><div class="ti">${pl?'Tryb rush':'Rush mode'}</div><div class="ds">${pl?'15 sekund na zgadnięcie po pierwszym graczu':'15 seconds to guess after first player'}</div></div></button><button class="mcard fi d3 ${MP.upsideDown?'sv-active':''}" onclick="MP.upsideDown=!MP.upsideDown;RR()" style="text-align:left${MP.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${icon('streetview','24px')}</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
 
-  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><button class="bk" onclick="S.v='mplobby';RR()">← ${t('back')}</button>
+  a.innerHTML=appNav('streetvox')+`<div class="sv-scr" style="padding-top:56px"><div class="sv-in">
 <div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${icon('users','14px')} ${t('mpCreate')}</div>
 <h2 class="fi d1">${S.lang==='en'?'Room settings':'Ustawienia pokoju'}</h2>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
@@ -607,7 +606,7 @@ function rMpWait(a){
     return `<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts">${alreadyIn?`<span style="font-size:11px;color:var(--correct)">✓</span>`:`<button class="inv" id="inv-${f.uid}" onclick="mpInviteFriendFromLobby('${f.uid}','${f.nick}')">${S.lang==='en'?'Invite':'Zaproś'}</button>`}</div></div>`;
   }).join('');
 
-  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div style="font-size:48px;margin-bottom:8px">${icon('users','48px')}</div>
+  a.innerHTML=appNav('streetvox')+`<div class="mpw-scr" style="padding-top:56px"><div class="mpw-in"><div style="font-size:48px;margin-bottom:8px">${icon('users','48px')}</div>
 <h2 class="fi d1" style="margin:0 0 4px">${S.lang==='en'?'Private room':'Prywatny pokój'}</h2>
 <div style="font-size:12px;color:var(--text2);margin-bottom:16px">${S.lang==='en'?'Invite friends to join':'Zaproś znajomych do gry'}</div>
 <div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:8px">${t('mpPlayers')} (${MP.players.length})</div>
@@ -965,7 +964,7 @@ function rMpResults(a){
       ?`<button class="rb-f" onclick="mpRematch()">${S.lang==='en'?'Rematch':'Zagraj ponownie'}</button>`
       :`<button class="rb-f" id="rematchWait" disabled style="opacity:.6">${S.lang==='en'?'Waiting for host...':'Czekam na hosta...'}</button>`)
     :'';
-  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">${icon('trophy','48px')}</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();goPage('streetvox.html')">${t('svBk')}</button>${isPrivate?'':'<button class="rb-f" onclick="mpCleanup();mpStartMatchmaking()">'+( S.lang==='en'?'New match':'Nowy mecz')+'</button>'}${againBtn}</div></div></div>`;
+  a.innerHTML=appNav('streetvox')+`<div class="mpr-scr" style="padding-top:56px"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">${icon('trophy','48px')}</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();goPage('streetvox.html')">${t('svBk')}</button>${isPrivate?'':'<button class="rb-f" onclick="mpCleanup();mpStartMatchmaking()">'+( S.lang==='en'?'New match':'Nowy mecz')+'</button>'}${againBtn}</div></div></div>`;
 }
 
 function mpCleanup(){

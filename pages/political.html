@@ -251,8 +251,7 @@ function rPolMaps(a){
     return `<button class="pm-cont-card fi d3" onclick="PM.continent='${c}';S.v='pmselect';RR()"><div class="pm-cc-icon">${PM_CONT_ICONS[c]}</div><div><div class="pm-cc-name">${contN(c)}</div><div class="pm-cc-count">${count} ${t('pmCountries')}</div></div></button>`;
   }).join('');
   let worldCount=pmCountriesForContinent('Świat').length;
-  a.innerHTML=`<div class="pm-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="pm-hub-inner">
-<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button>${accountPill()}</div>
+  a.innerHTML=appNav('political')+`<div class="pm-hub" style="padding-top:56px"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="pm-hub-inner">
 <div class="pm-hub-hero fi">
 <div class="pm-hub-icon">${icon('flag','32px')}</div>
 <div class="pm-hub-logo"><span style="color:var(--text)">${pl?'Mapy':'Political'}</span> <span style="color:var(--gold)">${pl?'Polityczne':'Maps'}</span></div>
@@ -270,7 +269,7 @@ ${contCards}
 function rPmSelect(a){
   let pl=S.lang!=='en';
   let cont=PM.continent;
-  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='polmaps';RR()">← ${t('pmTitle')}</button>${accountPill()}</div>
+  a.innerHTML=appNav('political')+`<div class="sv-scr" style="padding-top:56px"><div class="sv-in">
 <div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${PM_CONT_ICONS[cont]||icon('globe','18px')} ${contN(cont).toUpperCase()}</div>
 <h2 class="fi d1">${contN(cont)}</h2>
 <div class="sv-sub fi d2">${pmCountriesForContinent(cont).length} ${t('pmCountries')}</div>
@@ -481,7 +480,7 @@ function rPmResults(a){
   let r=PM._lastResult||{mode:'click',sc:0,total:0,pct:0,elapsed:null,mis:[]};
   let hm=r.mis.length>0;
   let timeHTML=r.elapsed!==null?`<div class="fi d2" style="font-family:var(--mono);font-size:14px;color:var(--text2);margin-bottom:6px">${icon('clock','14px')} ${fmtTime(r.elapsed)}</div>`:'';
-  a.innerHTML=`<div class="res"><div class="res-in"><div class="emo fi">${r.pct>=90?'★':r.pct>=70?'★':r.pct>=50?'★':'★'}</div><h2 class="fi d1">${r.pct>=90?t('exc'):r.pct>=70?t('good'):r.pct>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${r.pct}%</div>${timeHTML}<div class="rsub fi d2">${r.sc} / ${r.total} ${t('corr')}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${r.mis.slice(0,20).map(m=>`<div class="er"><div class="d"></div><span>${m.n}</span>${m.clicked?`<span class="dt">→ ${m.clicked}</span>`:''}</div>`).join('')}</div>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="S.v='polmaps';RR()">${t('menu')}</button><button class="rb-f" onclick="pmStartGame('${r.mode}')">${t('again')}</button></div></div></div>`;
+  a.innerHTML=appNav('political')+`<div class="res" style="padding-top:56px"><div class="res-in"><div class="emo fi">${r.pct>=90?'★':r.pct>=70?'★':r.pct>=50?'★':'★'}</div><h2 class="fi d1">${r.pct>=90?t('exc'):r.pct>=70?t('good'):r.pct>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${r.pct}%</div>${timeHTML}<div class="rsub fi d2">${r.sc} / ${r.total} ${t('corr')}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${r.mis.slice(0,20).map(m=>`<div class="er"><div class="d"></div><span>${m.n}</span>${m.clicked?`<span class="dt">→ ${m.clicked}</span>`:''}</div>`).join('')}</div>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="S.v='polmaps';RR()">${t('menu')}</button><button class="rb-f" onclick="pmStartGame('${r.mode}')">${t('again')}</button></div></div></div>`;
 }
 
 async function pmLoadStats(){
