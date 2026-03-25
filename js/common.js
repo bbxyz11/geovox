@@ -313,7 +313,7 @@ function goPage(page,params){
 // RR() is now page-specific — defined in each page's script
 
 const CHANGELOG={
-  version:'Beta 1.7',
+  version:'Beta 1.8',
   items:[
     {tag:'new',text:{pl:'Mapy polityczne — nowy tryb! Nauka, wpisywanie i odgadywanie państw na mapie',en:'Political Maps — new mode! Learn, type and guess countries on the map'}},
     {tag:'new',text:{pl:'~175 państw z granicami z Natural Earth — wszystkie kontynenty + cały świat',en:'~175 countries with Natural Earth borders — all continents + whole world'}},
