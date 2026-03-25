@@ -169,6 +169,7 @@ async function initAuth(){
   const{data:{session}}=await sb.auth.getSession();
   if(session) S.user=session.user;
   sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='INITIAL_SESSION')return; // handled by getSession above
     S.user=session?.user||null;
     S.stats=null;S.history=null;
     if(typeof RR==='function'){
@@ -487,7 +488,7 @@ function dismissSplash(){
 function appNav(activePage){
   let pl=S.lang!=='en';
   let links=[
-    {id:'home',href:'home.html',icon:'globe',label:pl?'Zestawy':'Sets'},
+    {id:'home',href:'home.html',icon:'globe',label:pl?'Fizyczne':'Physical'},
     {id:'streetvox',href:'streetvox.html',icon:'streetview',label:'StreetVox'},
     {id:'political',href:'political.html',icon:'flag',label:pl?'Polityczne':'Political'},
     {id:'profile',href:'profile.html',icon:'chart',label:pl?'Profil':'Profile'},
@@ -498,7 +499,7 @@ function appNav(activePage){
   if(S.user){
     let av=S.user.user_metadata?.avatar_url||'';
     let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
-    rightSide=`<div class="nav-right-group">${langSw}<div class="g-account"><div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><span class="un">${dispName}</span></div><div class="lumenu" id="umenu"><button onclick="goPage('profile.html')">${icon('chart','16px')} ${t('myStats')}</button><button onclick="goPage('friends.html')">${icon('users','16px')} ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">${icon('gear','16px')} ${t('sett')}</button><button class="lo" onclick="logout()">${icon('logout','16px')} ${t('logout')}</button></div></div></div>`;
+    rightSide=`<div class="nav-right-group">${langSw}<div class="g-account"><div class="lusr lusr-sm" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><span class="un">${dispName}</span></div><div class="lumenu" id="umenu"><button onclick="goPage('profile.html')">${icon('chart','14px')} ${t('myStats')}</button><button onclick="goPage('friends.html')">${icon('users','14px')} ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">${icon('gear','14px')} ${t('sett')}</button><button class="lo" onclick="logout()">${icon('logout','14px')} ${t('logout')}</button></div></div></div>`;
   }else{
     rightSide=`<div class="nav-right-group">${langSw}<button class="llog-styled" onclick="goPage('auth.html')">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div>`;
   }

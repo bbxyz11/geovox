@@ -81,7 +81,13 @@
 .nav-item.nav-active{color:var(--text);background:rgba(255,255,255,.05)}
 .nav-item .gv-icon{color:inherit;opacity:.7}
 .nav-item.nav-active .gv-icon{opacity:1;color:var(--gold)}
-.nav-right-group{display:flex;align-items:center;gap:10px}
+.nav-right-group{display:flex;align-items:center;gap:8px}
+/* Compact user pill for app navbar */
+.lusr-sm{padding:5px 14px 5px 5px!important;gap:8px!important;border-radius:40px!important;border-width:1px!important}
+.lusr-sm img{width:26px!important;height:26px!important}
+.lusr-sm .un{font-size:12px!important}
+.lusr-sm+.lumenu{min-width:170px}
+.lusr-sm+.lumenu button{padding:8px 12px;font-size:12px}
 @media(max-width:700px){.app-nav-links{display:none}.app-nav-sep{display:none}}
 /* Adjust content for fixed app-nav (52px height) */
 .app-nav+.home,.app-nav+.prof,.app-nav+.sett,.app-nav+.fr-scr,
