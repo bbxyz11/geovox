@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ogl@1.0.8/dist/ogl.umd.min.js"></script>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
@@ -47,6 +48,7 @@ if(localStorage.getItem('gvCookies')==='accepted')loadGA();
 <div id="app"></div>
 <script src="../js/data.js"></script>
 <script src="../js/common.js"></script>
+<script src="../js/wave-bg.js"></script>
 <script>
 function rLanding(a){
   let pl=S.lang!=='en';
@@ -61,11 +63,10 @@ function rLanding(a){
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">EN</button></div>`;
   a.innerHTML=`<div class="landing">
 
-<!-- AMBIENT BG -->
-<div class="lbg">
-  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<!-- WAVE BG (WebGL) -->
+<div class="lbg" id="waveBgWrap">
+  <canvas id="waveBgCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
   <div class="lbg-grain"></div>
-  <div class="lbg-lines"></div>
   <div class="vig"></div>
 </div>
 
@@ -305,7 +306,15 @@ function rLanding(a){
 
 function RR(){rLanding(document.getElementById('app'));}
 
-initPage().then(()=>{RR();dismissSplash();});
+initPage().then(()=>{
+  RR();
+  dismissSplash();
+  // Init wave background after render
+  let wc=document.getElementById('waveBgCanvas');
+  if(wc&&typeof initWaveBackground==='function'){
+    initWaveBackground(wc,{resolutionScale:0.5});
+  }
+});
 </script>
 </body>
 </html>
