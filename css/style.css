@@ -114,7 +114,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);overflow:hid
 .d1{animation-delay:.08s}.d2{animation-delay:.15s}.d3{animation-delay:.22s}.d4{animation-delay:.3s}.d5{animation-delay:.38s}.d6{animation-delay:.46s}
 
 /* ═══════════ SPLASH ═══════════ */
-.splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
+.splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .3s ease,visibility .3s ease}
 .splash.out{opacity:0;visibility:hidden}
 .splash-inner{position:relative;width:180px;height:180px;overflow:visible}
 .globe-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(212,168,67,.12)}

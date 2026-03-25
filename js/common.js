@@ -493,7 +493,7 @@ function splashHtml(){
 
 // Dismiss splash
 function dismissSplash(){
-  setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();if(typeof injectWnewBanner==='function')injectWnewBanner();if(typeof injectBugButton==='function')injectBugButton();let landing=document.querySelector('.landing');if(landing)landing.classList.add('land-revealed');},600);},1500);
+  setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.classList.add('out');setTimeout(()=>{if(sp)sp.remove();if(typeof injectWnewBanner==='function')injectWnewBanner();if(typeof injectBugButton==='function')injectBugButton();let landing=document.querySelector('.landing');if(landing)landing.classList.add('land-revealed');},300);},750);
 }
 
 // Common navbar for app pages
