@@ -1,7 +1,6 @@
 /**
  * GEOVOX Isometric Wave Grid Background
- * Vanilla JS adaptation of IsoLevelWarp React component
- * Animated topographic grid with mouse interaction, GEOVOX gold palette
+ * Animated topographic grid, GEOVOX gold palette
  */
 
 function initWaveBackground(canvas, opts) {
@@ -10,12 +9,12 @@ function initWaveBackground(canvas, opts) {
   var ctx = canvas.getContext('2d');
   if (!ctx) return function(){};
 
-  var color = (opts && opts.color) || '201,162,64';  // GEOVOX gold RGB
+  var color = (opts && opts.color) || '201,162,64';
   var speed = (opts && opts.speed) || 1;
   var density = (opts && opts.density) || 45;
   var width = 0, height = 0;
-  var frame = 0, time = 0;
-  var mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000 };
+  var time = 0;
+  var running = true;
 
   function resize() {
     width = parent.clientWidth;
@@ -24,22 +23,9 @@ function initWaveBackground(canvas, opts) {
     canvas.height = height;
   }
 
-  function onMove(e) {
-    var rect = canvas.getBoundingClientRect();
-    mouse.targetX = e.clientX - rect.left;
-    mouse.targetY = e.clientY - rect.top;
-  }
-
-  function onLeave() {
-    mouse.targetX = -1000;
-    mouse.targetY = -1000;
-  }
-
-  function draw() {
+  function drawFrame() {
+    if (!width || !height) return;
     ctx.clearRect(0, 0, width, height);
-
-    mouse.x += (mouse.targetX - mouse.x) * 0.05;
-    mouse.y += (mouse.targetY - mouse.y) * 0.05;
     time += 0.01 * speed;
 
     var rows = Math.ceil(height / density) + 5;
@@ -52,15 +38,9 @@ function initWaveBackground(canvas, opts) {
       for (var x = 0; x <= cols; x++) {
         var baseX = x * density - density * 2;
         var baseY = y * density - density * 2;
-
-        // Ambient wave
         var wave = Math.sin(x * 0.15 + time) * Math.cos(y * 0.15 + time) * 10;
-
-        // Mouse repulsion disabled
-        var interactionY = 0;
-
         var finalX = baseX;
-        var finalY = baseY + wave + interactionY;
+        var finalY = baseY + wave;
 
         if (isFirst) {
           ctx.moveTo(finalX, finalY);
@@ -71,7 +51,6 @@ function initWaveBackground(canvas, opts) {
       }
     }
 
-    // Gradient stroke in GEOVOX gold
     var gradient = ctx.createLinearGradient(0, 0, width, height);
     gradient.addColorStop(0, 'rgba(' + color + ', 0)');
     gradient.addColorStop(0.3, 'rgba(' + color + ', 0.35)');
@@ -82,26 +61,32 @@ function initWaveBackground(canvas, opts) {
     ctx.strokeStyle = gradient;
     ctx.lineWidth = 1;
     ctx.stroke();
+  }
 
-    frame = requestAnimationFrame(draw);
+  function loop() {
+    if (!running) return;
+    drawFrame();
+    requestAnimationFrame(loop);
   }
 
   resize();
-  window.addEventListener('resize', resize);
-  draw();
+  window.addEventListener('resize', function() { resize(); drawFrame(); });
 
-  // Restart animation when tab regains focus
-  function onVisibility() {
+  // Handle tab visibility — redraw immediately on return
+  document.addEventListener('visibilitychange', function() {
     if (!document.hidden) {
-      cancelAnimationFrame(frame);
-      draw();
+      resize();
+      drawFrame();
     }
-  }
-  document.addEventListener('visibilitychange', onVisibility);
+  });
 
-  return function() {
-    cancelAnimationFrame(frame);
-    window.removeEventListener('resize', resize);
-    document.removeEventListener('visibilitychange', onVisibility);
-  };
+  // Also handle window focus (some browsers don't fire visibilitychange)
+  window.addEventListener('focus', function() {
+    resize();
+    drawFrame();
+  });
+
+  loop();
+
+  return function() { running = false; };
 }
