@@ -88,14 +88,20 @@ function initWaveBackground(canvas, opts) {
 
   resize();
   window.addEventListener('resize', resize);
-  parent.addEventListener('mousemove', onMove);
-  parent.addEventListener('mouseleave', onLeave);
   draw();
+
+  // Restart animation when tab regains focus
+  function onVisibility() {
+    if (!document.hidden) {
+      cancelAnimationFrame(frame);
+      draw();
+    }
+  }
+  document.addEventListener('visibilitychange', onVisibility);
 
   return function() {
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', resize);
-    parent.removeEventListener('mousemove', onMove);
-    parent.removeEventListener('mouseleave', onLeave);
+    document.removeEventListener('visibilitychange', onVisibility);
   };
 }
