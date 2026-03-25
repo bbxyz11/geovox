@@ -38,8 +38,8 @@ function initWaveBackground(canvas, opts) {
   function draw() {
     ctx.clearRect(0, 0, width, height);
 
-    mouse.x += (mouse.targetX - mouse.x) * 0.1;
-    mouse.y += (mouse.targetY - mouse.y) * 0.1;
+    mouse.x += (mouse.targetX - mouse.x) * 0.05;
+    mouse.y += (mouse.targetY - mouse.y) * 0.05;
     time += 0.01 * speed;
 
     var rows = Math.ceil(height / density) + 5;
@@ -54,7 +54,7 @@ function initWaveBackground(canvas, opts) {
         var baseY = y * density - density * 2;
 
         // Ambient wave
-        var wave = Math.sin(x * 0.2 + time) * Math.cos(y * 0.2 + time) * 15;
+        var wave = Math.sin(x * 0.15 + time) * Math.cos(y * 0.15 + time) * 10;
 
         // Mouse repulsion
         var dx = baseX - mouse.x;
