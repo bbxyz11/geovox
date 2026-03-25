@@ -32,6 +32,7 @@ if(localStorage.getItem('gvCookies')==='accepted')loadGA();
 <div id="app"></div>
 <script src="../js/data.js"></script>
 <script src="../js/common.js"></script>
+<script src="../js/georoz-data.js"></script>
 <script>
 
 function rProfile(a){
@@ -43,6 +44,7 @@ function rProfile(a){
 <button class="${tab==='maps'?'prof-tab-a':''}" onclick="S.profileTab='maps';RR()">${icon('globe','16px')} ${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</button>
 <button class="${tab==='sv'?'prof-tab-a':''}" onclick="S.profileTab='sv';RR()">${icon('pin','16px')} StreetVox</button>
 <button class="${tab==='pm'?'prof-tab-a':''}" onclick="S.profileTab='pm';RR()">${icon('flag','16px')} ${t('pmTitle')}</button>
+<button class="${tab==='gr'?'prof-tab-a':''}" onclick="S.profileTab='gr';RR()">${icon('book','16px')} Geo Roz.</button>
 </div>`;
 
   let content='';
@@ -55,7 +57,9 @@ ${hist.length?hist.slice(0,30).map(r=>{
   let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short'});
   let isR=r.is_retry;let col=isR?'var(--gold)':r.percentage>=80?'var(--correct)':r.percentage>=50?'var(--gold)':'var(--wrong)';
   let wl=r.wrong_items&&r.wrong_items.length?r.wrong_items:[];
-  return `<div class="hist-row fi${isR?' retry':''}">${isR?'<div class="retry-badge">${S.lang==="en"?"RETRY":"POPRAW SIĘ"}</div>':''}<div class="hist-main"><div><div class="hname">${r.set_name}</div><div class="hcont">${r.continent}${isR?' · '+r.total+' ${S.lang==="en"?"to retry":"do poprawy"}':''}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div>${wl.length&&r.mistakes>0?`<div class="hwrong">${wl.slice(0,8).map(w=>`<span class="wtag">${w}</span>`).join('')}${wl.length>8?`<span class="wtag wmore">+${wl.length-8}</span>`:''}</div>`:''}</div>`;
+  let retryBadge=S.lang==='en'?'RETRY':'POPRAW SIĘ';
+  let retryLabel=S.lang==='en'?'to retry':'do powtórki';
+  return `<div class="hist-row fi${isR?' retry':''}">${isR?'<div class="retry-badge">'+retryBadge+'</div>':''}<div class="hist-main"><div><div class="hname">${r.set_name}</div><div class="hcont">${r.continent}${isR?' · '+r.total+' '+retryLabel:''}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div>${wl.length&&r.mistakes>0?`<div class="hwrong">${wl.slice(0,8).map(w=>`<span class="wtag">${w}</span>`).join('')}${wl.length>8?`<span class="wtag wmore">+${wl.length-8}</span>`:''}</div>`:''}</div>`;
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No results — play your first quiz!':'Brak wyników — zagraj swój pierwszy quiz!'}</div>`}`;
   }else if(tab==='sv'){
     let sv=S.svStats||{games:0,totalPts:0,avgPts:0,bestPts:0,totalRounds:0,wins:0,mpGames:0,soloGames:0};
@@ -86,6 +90,34 @@ ${pmh.length?pmh.slice(0,30).map(r=>{
   let col=r.percentage>=80?'var(--correct)':r.percentage>=50?'var(--gold)':'var(--wrong)';
   return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${r.continent||'Świat'} · ${r.mode==='type'?'✏':'→'} ${r.mode==='type'?(S.lang==='en'?'Typing':'Wpisywanie'):(S.lang==='en'?'Guessing':'Odgadywanie')}</div><div class="hcont">${r.score}/${r.total}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div></div>`;
 }).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play Political Maps!':'Brak gier — zagraj w Mapy polityczne!'}</div>`}`;
+  }else if(tab==='gr'){
+    let gr={};try{let s=localStorage.getItem('gvGeoRoz');if(s)gr=JSON.parse(s);}catch(e){}
+    let xp=gr.xp||0;
+    let lessons=gr.lessons||{};
+    let completed=0,perfect=0,totalLessons=GR_LESSONS?GR_LESSONS.length:36;
+    let sectionStats=[];
+    if(typeof GR_SECTIONS!=='undefined'){
+      GR_SECTIONS.forEach(sec=>{
+        let secDone=0,secPerfect=0;
+        sec.lessons.forEach(id=>{
+          let ld=lessons['lesson_'+id];
+          if(ld&&(ld.status==='completed'||ld.status==='perfect')){completed++;secDone++;}
+          if(ld&&ld.status==='perfect'){perfect++;secPerfect++;}
+        });
+        sectionStats.push({sec,done:secDone,perfect:secPerfect,total:sec.lessons.length});
+      });
+    }
+    let pct=totalLessons?Math.round(completed/totalLessons*100):0;
+    let en=S.lang==='en';
+    content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${completed}/${totalLessons}</div><div class="sl">${en?'Lessons done':'Ukończone lekcje'}</div></div><div class="stat-box"><div class="sv">${perfect}</div><div class="sl">${en?'Perfect':'Bezbłędne'}</div></div><div class="stat-box"><div class="sv">${xp}</div><div class="sl">XP</div></div></div>
+<div class="stat-grid fi d3" style="margin-top:8px"><div class="stat-box"><div class="sv">${pct}%</div><div class="sl">${en?'Progress':'Postęp'}</div></div></div>
+<div class="history-title fi d4">${en?'Sections':'Sekcje'}</div>
+${sectionStats.length?sectionStats.map(s=>{
+  let secName=en?(s.sec.nameEN||s.sec.name):(s.sec.namePL||s.sec.name);
+  let progPct=s.total?Math.round(s.done/s.total*100):0;
+  let col=progPct>=100?'var(--correct)':progPct>0?'var(--gold)':'var(--text3)';
+  return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${secName}</div><div class="hcont">${s.done}/${s.total} ${en?'completed':'ukończonych'}${s.perfect?' · '+s.perfect+' ★':''}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${progPct}%</div></div></div></div>`;
+}).join(''):`<div class="no-data fi d4">${en?'No lessons completed yet — try Geo Rozszerzona!':'Brak ukończonych lekcji — spróbuj Geo Rozszerzona!'}</div>`}`;
   }
 
   a.innerHTML=appNav('profile')+`<div class="prof"><div class="prof-in"><h2 class="fi">${S.lang==='en'?'My statistics':'Moje statystyki'}</h2><div class="prof-header fi d1"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="pname">${nm}</div><div class="pemail">${em}</div></div></div>${tabBtns}${content}</div></div>`;
