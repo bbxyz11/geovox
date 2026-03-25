@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="GEOVOX — Quiz geograficzny. Wskazuj na mapie, ucz się i sprawdzaj swoją wiedzę.">
+<meta property="og:title" content="GEOVOX — Quiz">
+<meta property="og:description" content="Quiz geograficzny — wskazuj na mapie, ucz się lokalizacji.">
+<meta property="og:image" content="https://www.geovox.pl/apple-touch-icon.png">
+<meta property="og:url" content="https://www.geovox.pl">
+<meta property="og:type" content="website">
+<title>GEOVOX — Quiz</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+// ─── HELPER: elPlural ───
+function elPlural(n){if(S.lang==='en')return n===1?t('el1'):t('el5');return n===1?t('el1'):n<5?t('el24'):t('el5');}
+
+// ─── RENDER: Mode selection ───
+function rMode(a){let s=S.sel;
+  a.innerHTML=`<div class="md-scr"><div class="md-in"><button class="bk" onclick="goPage('home.html')">← ${t('back')}</button><div class="lbl fi">${CI[s.continent]||''} ${contN(s.continent||'').toUpperCase()}</div><h2 class="fi d1">${catN(s.category)}</h2><div class="sub fi d2">${s.items.length} ${elPlural(s.items.length)}</div><button class="mcard fi d2" onclick="startQ('click')"><span class="ic">🗺️</span><div><div class="ti">${t('clickM')}</div><div class="ds">${t('clickD')}</div></div></button><button class="mcard fi d3" onclick="startQ('learn')"><span class="ic">📍</span><div><div class="ti">${t('learnM')}</div><div class="ds">${t('learnD')}</div></div></button><div class="lb-sec fi d4" id="lbsec"><div class="lb-title">🏆 ${t('lb')}</div><div class="lb-empty">...</div></div></div></div>`;
+  loadLeaderboard(s.id).then(lb=>{
+    let el=document.getElementById('lbsec');if(!el)return;
+    if(!lb.length){el.innerHTML=`<div class="lb-title">🏆 ${t('lb')}</div><div class="lb-empty">${t('noLb')}</div>`;return;}
+    let rows=lb.map((r,i)=>{let isYou=S.user&&r.uid===S.user.id;return `<div class="lb-row"><div class="lb-pos">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</div><div class="lb-nick">${r.nick}${isYou?' <span class="lb-you">TY</span>':''}</div><div class="lb-time">${fmtTime(r.time)}</div></div>`;}).join('');
+    el.innerHTML=`<div class="lb-title">🏆 ${t('lb')}</div>${rows}`;
+  });
+}
+
+// ─── RENDER: Quiz (click on map) ───
+function rQuiz(a){let s=S.sel,items=S.qi,idx=S.ci,cur=items[idx];let lb=S.retryMode?(S.lang==='en'?"RETRY":"POPRAW SIĘ"):(S.lang==='en'?"POINT ON MAP":"WSKAŻ NA MAPIE");a.innerHTML=`<div class="qw"><div class="qbar"><button class="qbk" onclick="endQ()">✕ ${t('svEnd')}</button><div class="qc"><div class="ql">${lb}</div><div class="qn">${gn(cur.name)}</div></div><div class="qs"><div class="qtimer" id="qtimer">0s</div><div class="qst"><div class="qv" style="color:var(--correct)">${S.sc}</div><div class="qll">${t('ok')}</div></div><div class="qst"><div class="qv" style="color:var(--wrong)">${S.mis.length}</div><div class="qll">${t('bad')}</div></div><div class="qst"><div class="qv">${idx+1}/${items.length}</div><div class="qll">${t('nr')}</div></div></div></div><div class="qpg"><div class="qf" style="width:${(idx/items.length)*100}%"></div></div><div id="map"></div><button class="mbtn hb" onclick="doHint()">💡 ${S.lang==='en'?'Hint':'Podpowiedź'}</button><button class="mbtn sb" onclick="doSkip()">${S.lang==='en'?'Skip →':'Pomiń →'}</button></div>${gearGame()}`;initMap(false);}
+
+// ─── RENDER: Learn mode ───
+function rLearn(a){let s=S.sel;a.innerHTML=`<div class="qw"><div class="qbar"><button class="qbk" onclick="S.v='mode';mCl();RR()">← ${t('back')}</button><div class="qc"><div class="ql">${t('learnT')}</div><div class="qn">${catN(s.category)}</div></div><div class="qs"><div class="qst"><div class="qv">${s.items.length}</div><div class="qll">${t('elem')}</div></div></div></div><div id="map"></div></div>`;initMap(true);}
+
+// ─── RENDER: Results ───
+function rResults(a){
+  let tot=S.qi.length,p=Math.round((S.sc/tot)*100),s=S.sel;let hm=S.mis.length>0;let rl=S.retryMode?t('retryA'):t('retry');
+  let elapsed=stopTimer();let completedFull=!S._aborted&&S.qi.length===S._fullLen;let perfect=completedFull&&S.sc===tot&&!S.retryMode;
+  if(S.user&&!S._resultSaved){S._resultSaved=true;saveResult(s.id,s.category,s.continent,S.sc,tot,S.retryMode,S.mis.map(m=>m.n),elapsed,perfect);}
+  let timeHTML=elapsed!==null?`<div class="fi d2" style="font-family:var(--mono);font-size:14px;color:var(--text2);margin-bottom:6px">⏱ ${fmtTime(elapsed)}${perfect?' — '+t('perf'):''}</div>`:'';
+  a.innerHTML=`<div class="res"><div class="res-in"><div class="emo fi">${p>=90?'🏆':p>=70?'🎯':p>=50?'📖':'💪'}</div><h2 class="fi d1">${p>=90?t('exc'):p>=70?t('good'):p>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${p}%</div>${timeHTML}<div class="rsub fi d2">${S.sc} / ${tot} ${t('corr')}${S._aborted?' '+t('abort'):''}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${S.mis.map(m=>`<div class="er"><div class="d"></div><span>${gn(m.n)}</span><span class="dt">${m.d}</span></div>`).join('')}</div><button class="fix-btn fi d3" onclick="startRetry()">🔄 ${rl} — ${S.mis.length} ${elPlural(S.mis.length)}</button>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="goPage('home.html')">${t('menu')}</button><button class="rb-f" onclick="startQ('click')">${t('again')}</button></div></div></div>`;
+}
+
+// ─── MAP HELPERS ───
+function mCl(){if(S.map){S.map.remove();S.map=null;}}
+function initMap(learn){
+  let s=S.sel,v=CV[s.continent]||{c:[20,0],z:2};mCl();
+  S.map=L.map("map",{center:v.c,zoom:v.z,zoomControl:false,attributionControl:false});
+  L.control.zoom({position:'topright'}).addTo(S.map);
+  L.tileLayer(gpTileUrl(),{maxZoom:12,minZoom:2}).addTo(S.map);
+  if(learn){let pts=[];s.items.forEach(it=>{let c='#d4a843';if(it.shape&&it.shape.length){if(it.type==="polygon")L.polygon(it.shape,{color:c,fillColor:c,fillOpacity:.18,weight:1.5,opacity:.55}).addTo(S.map);else L.polyline(it.shape,{color:c,weight:2.5,opacity:.65}).addTo(S.map);it.shape.forEach(p=>pts.push(p));}L.marker([it.lat,it.lng],{icon:L.divIcon({className:'',html:`<div class="gl ok" style="background:rgba(212,168,67,.82)">${gn(it.name)}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(S.map);L.circleMarker([it.lat,it.lng],{radius:3,color:'#f0c850',fillColor:'#d4a843',fillOpacity:1,weight:1.5}).addTo(S.map);pts.push([it.lat,it.lng]);});if(pts.length>1)S.map.fitBounds(L.latLngBounds(pts),{padding:[50,50]});}
+  else{S.map.on("click",e=>mapClick(e.latlng.lat,e.latlng.lng));}
+}
+
+// ─── SHAPE HIT DETECTION ───
+function pointInPoly(lat,lng,shape){
+  // Ray casting algorithm
+  let inside=false;
+  for(let i=0,j=shape.length-1;i<shape.length;j=i++){
+    let yi=shape[i][0],xi=shape[i][1],yj=shape[j][0],xj=shape[j][1];
+    if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function distToLine(lat,lng,shape){
+  // Min distance from point to any segment of polyline (in km)
+  let mn=Infinity;
+  for(let i=0;i<shape.length-1;i++){
+    let a=shape[i],b=shape[i+1];
+    let dx=b[0]-a[0],dy=b[1]-a[1];
+    let len2=dx*dx+dy*dy;
+    let t=len2?Math.max(0,Math.min(1,((lat-a[0])*dx+(lng-a[1])*dy)/len2)):0;
+    let px=a[0]+t*dx,py=a[1]+t*dy;
+    let d=hav(lat,lng,px,py);
+    if(d<mn)mn=d;
+  }
+  return mn;
+}
+function hitShape(lat,lng,cur){
+  if(!cur.shape||!cur.shape.length)return false;
+  if(cur.type==="polygon") return pointInPoly(lat,lng,cur.shape);
+  if(cur.type==="polyline") return distToLine(lat,lng,cur.shape)<80;
+  return false;
+}
+
+// ─── MAP CLICK HANDLER ───
+function mapClick(lat,lng){
+  if(S.fb)return;let cur=S.qi[S.ci],dist=hav(lat,lng,cur.lat,cur.lng);
+  let inShape=hitShape(lat,lng,cur);
+  let ok=inShape||dist<300,close=!ok&&(dist<600);
+  let ch=ok?'#6ec97a':close?'#d4a843':'#e05c6c';
+  L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div style="width:10px;height:10px;border-radius:50%;background:${ch};border:2px solid rgba(255,255,255,.8);box-shadow:0 0 12px rgba(0,0,0,.4)"></div>`,iconSize:[10,10],iconAnchor:[5,5]})}).addTo(S.map);
+  let sc=ok?'#6ec97a':'#d4a843';
+  if(cur.shape&&cur.shape.length){if(cur.type==="polygon")L.polygon(cur.shape,{color:sc,fillColor:sc,fillOpacity:.15,weight:1.5,opacity:.5}).addTo(S.map);else L.polyline(cur.shape,{color:sc,weight:2.5,opacity:.6}).addTo(S.map);}
+  L.marker([cur.lat,cur.lng],{icon:L.divIcon({className:'',html:`<div class="gl ${ok?'ok':'nok'}">${gn(cur.name)}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(S.map);
+  L.circleMarker([cur.lat,cur.lng],{radius:5,color:sc,fillColor:sc,fillOpacity:.45,weight:1.5}).addTo(S.map);
+  if(!ok)L.polyline([[lat,lng],[cur.lat,cur.lng]],{color:'rgba(224,92,108,.35)',weight:1.5,dashArray:'5,5'}).addTo(S.map);
+  if(ok){S.sc++;sfx('correct');toast("correct",inShape?`✓ ${t('hit')}`:`✓ ${t('hit')} (${Math.round(dist)} km)`);}
+  else if(close){sfx('wrong');toast("close",`${t('close')} — ${Math.round(dist)} km`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
+  else{sfx('wrong');toast("wrong",`${Math.round(dist)} ${t('fromT')}`);S.mis.push({n:cur.name,d:Math.round(dist)+" km",item:cur});}
+  S.fb=true;setTimeout(()=>{S.fb=null;S.hint=false;rmToast();if(S.ci+1>=S.qi.length){S.v="results";RR();}else{S.ci++;updQ();}},ok?500:1000);
+}
+
+// ─── QUIZ UI UPDATES ───
+function updQ(){let cur=S.qi[S.ci];document.querySelector('.qn').textContent=gn(cur.name);document.querySelector('.qf').style.width=`${(S.ci/S.qi.length)*100}%`;let vs=document.querySelectorAll('.qv');vs[0].textContent=S.sc;vs[1].textContent=S.mis.length;vs[2].textContent=`${S.ci+1}/${S.qi.length}`;}
+function toast(t,msg){rmToast();let e=document.createElement('div');e.className=`toast ${t}`;e.textContent=msg;e.id='toast';document.body.appendChild(e);}
+function rmToast(){let e=document.getElementById('toast');if(e)e.remove();}
+
+// ─── HINT & SKIP ───
+function doHint(){if(S.hint||S.fb)return;S.hint=true;let cur=S.qi[S.ci];L.circle([cur.lat,cur.lng],{radius:350000,color:'rgba(212,168,67,.3)',fillColor:'rgba(212,168,67,.05)',weight:1.5,dashArray:'6,6'}).addTo(S.map);S.map.flyTo([cur.lat+(Math.random()-.5)*6,cur.lng+(Math.random()-.5)*6],S.map.getZoom(),{duration:.7});}
+function doSkip(){if(S.fb)return;let cur=S.qi[S.ci];S.mis.push({n:cur.name,d:t('skip'),item:cur});if(cur.shape&&cur.shape.length){if(cur.type==="polygon")L.polygon(cur.shape,{color:'#e05c6c',fillColor:'#e05c6c',fillOpacity:.1,weight:1.5}).addTo(S.map);else L.polyline(cur.shape,{color:'#e05c6c',weight:2.5,opacity:.6}).addTo(S.map);}L.marker([cur.lat,cur.lng],{icon:L.divIcon({className:'',html:`<div class="gl skip">${gn(cur.name)}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(S.map);toast("wrong",`${t('skip')} — ${gn(cur.name)}`);S.fb=true;setTimeout(()=>{S.fb=null;S.hint=false;rmToast();if(S.ci+1>=S.qi.length){S.v="results";RR();}else{S.ci++;updQ();}},1300);}
+
+// ─── QUIZ FLOW CONTROL ───
+function startRetry(){let wi=S.mis.map(m=>m.item).filter(Boolean);if(!wi.length)return;S.retryMode=true;S._resultSaved=false;S._aborted=false;S.qi=shuf(wi);S._fullLen=S.qi.length;S.ci=0;S.sc=0;S.mis=[];S.fb=null;S.hint=false;S.v="quiz";RR();startTimer();}
+function startQ(m){S.retryMode=false;S._resultSaved=false;S._aborted=false;if(m==="learn"){S.v="quiz";rLearn(document.getElementById("app"));return;}S.qi=shuf(S.sel.items);S._fullLen=S.qi.length;S.ci=0;S.sc=0;S.mis=[];S.fb=null;S.hint=false;S.v="quiz";RR();startTimer();}
+function endQ(){stopTimer();if(S.qi.length&&S.ci>0){S._aborted=true;S.qi=S.qi.slice(0,S.ci);S.v="results";RR();}else{goPage('home.html');}}
+
+// ─── MAIN RENDER DISPATCH ───
+function RR(){
+  let a=document.getElementById('app');
+  if(S.v==='mode') rMode(a);
+  else if(S.v==='quiz') rQuiz(a);
+  else if(S.v==='results') rResults(a);
+  else { S.v='mode'; rMode(a); }
+}
+
+// ─── INIT ───
+initPage().then(()=>{
+  if(!S.user){goPage('auth.html?return=quiz.html');return;}
+  // Read selected set from sessionStorage
+  let raw=sessionStorage.getItem('gvSelectedSet');
+  if(!raw){goPage('home.html');return;}
+  try{
+    S.sel=JSON.parse(raw);
+  }catch(e){goPage('home.html');return;}
+  if(!S.sel||!S.sel.items||!S.sel.items.length){goPage('home.html');return;}
+  S.v='mode';
+  RR();
+});
+</script>
+</body>
+</html>

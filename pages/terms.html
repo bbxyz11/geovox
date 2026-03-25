@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEOVOX — Terms of Service</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon_io/favicon-32x32.png">
+<link rel="stylesheet" href="../css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+function rTerms(a){
+  let pl=S.lang!=='en';
+  a.innerHTML=`<div class="legal-page"><div class="legal-in"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button>
+<h2 class="fi">${pl?'Regulamin':'Terms of Service'}</h2>
+<div class="legal-date fi d1">${pl?'Ostatnia aktualizacja: 23 lutego 2026':'Last updated: February 23, 2026'}</div>
+<div class="legal-body fi d2">
+<h3>1. ${pl?'Postanowienia ogólne':'General provisions'}</h3>
+<p>${pl?'Niniejszy regulamin określa zasady korzystania z platformy GEOVOX dostępnej pod adresem <b>geovox.pl</b>.':'These terms govern the use of the GEOVOX platform at <b>geovox.pl</b>.'}</p>
+<h3>2. ${pl?'Opis usługi':'Service description'}</h3>
+<p>${pl?'GEOVOX to bezpłatna platforma edukacyjna do nauki geografii, oferująca quizy z map fizycznych, tryb StreetVox, multiplayer, rankingi i system znajomych.':'GEOVOX is a free educational geography platform offering physical map quizzes, StreetVox mode, multiplayer, rankings, and a friend system.'}</p>
+<h3>3. ${pl?'Konto użytkownika':'User account'}</h3>
+<p>${pl?'Rejestracja odbywa się wyłącznie przez logowanie kontem Google. Użytkownik wybiera unikalny nick widoczny w rankingach.':'Registration is done exclusively through Google account login. The user chooses a unique nickname visible in rankings.'}</p>
+<h3>4. ${pl?'Zasady korzystania':'Rules of use'}</h3>
+<p>${pl?'Użytkownik zobowiązuje się do korzystania z platformy zgodnie z jej przeznaczeniem, nieużywania wulgarnych nicków, niestosowania oszustw ani botów.':'The user agrees to use the platform as intended, not use vulgar nicknames, and not use cheats or bots.'}</p>
+<h3>5. ${pl?'Naruszenie regulaminu':'Violation of terms'}</h3>
+<p>${pl?'Zastrzegamy sobie prawo do zawieszenia lub usunięcia konta w przypadku naruszenia regulaminu.':'We reserve the right to suspend or delete accounts in case of violation.'}</p>
+<h3>6. ${pl?'Własność intelektualna':'Intellectual property'}</h3>
+<p>${pl?'Wszystkie elementy platformy stanowią własność GEOVOX. Mapy i panoramy Street View są własnością Google Inc.':'All platform elements are the property of GEOVOX. Maps and Street View panoramas are the property of Google Inc.'}</p>
+<h3>7. ${pl?'Odpowiedzialność':'Liability'}</h3>
+<p>${pl?'Platforma udostępniana jest w wersji Beta "tak jak jest" (as is).':'The platform is provided in Beta version "as is."'}</p>
+<h3>8. ${pl?'Kontakt':'Contact'}</h3>
+<p>${pl?'Pytania i zgłoszenia: <b>kontakt@geovox.pl</b>':'Questions and reports: <b>kontakt@geovox.pl</b>'}</p>
+</div>
+<div class="legal-footer"><a onclick="goPage('privacy.html')">${pl?'Polityka prywatności':'Privacy Policy'}</a><a onclick="goPage('index.html')">GEOVOX</a></div>
+</div></div>`;
+}
+function RR(){rTerms(document.getElementById('app'));}
+initPage().then(()=>RR());
+</script>
+</body>
+</html>

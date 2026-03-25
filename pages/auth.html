@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Interaktywna platforma do nauki geografii. Wskazuj, ucz się, sprawdzaj swoją wiedzę. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:title" content="GEOVOX — Login">
+<meta property="og:description" content="Interaktywna platforma do nauki geografii. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:image" content="https://www.geovox.pl/apple-touch-icon.png">
+<meta property="og:url" content="https://www.geovox.pl">
+<meta property="og:type" content="website">
+<title>GEOVOX — Login</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+const _params=new URLSearchParams(window.location.search);
+const _returnPage=_params.get('return')||'home.html';
+
+let _authMode='register';
+function rAuth(a){
+  let pl=S.lang!=='en';
+  let isReg=_authMode==='register';
+  a.innerHTML=`<div class="auth-page"><div class="lbg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div><div class="vig"></div></div><div class="auth-card" style="position:relative;z-index:1">
+<div class="auth-logo"><span class="w">GEO</span><span class="g">VOX</span></div>
+<p class="auth-sub">${isReg
+  ?(pl?'Dołącz do GEOVOX — ucz się geografii, rywalizuj z graczami z całego świata i śledź swoje postępy.':'Join GEOVOX — learn geography, compete with players worldwide and track your progress.')
+  :(pl?'Witaj z powrotem! Zaloguj się, aby kontynuować naukę.':'Welcome back! Log in to continue learning.')
+}</p>
+<div class="auth-features">
+<span class="auth-feat">${pl?'Rankingi':'Rankings'}</span>
+<span class="auth-feat">${pl?'Statystyki':'Statistics'}</span>
+<span class="auth-feat">Multiplayer</span>
+<span class="auth-feat">${pl?'Znajomi':'Friends'}</span>
+</div>
+<button class="auth-google" onclick="loginGoogle()">${GSVG}<span>${isReg?(pl?'Zarejestruj się przez Google':'Sign up with Google'):(pl?'Zaloguj się przez Google':'Log in with Google')}</span></button>
+<div class="auth-divider">${isReg?(pl?'lub':'or'):(pl?'lub':'or')}</div>
+<div class="auth-switch">${isReg
+  ?(pl?'Masz już konto? <a onclick="_authMode=\'login\';RR()">Zaloguj się</a>':'Already have an account? <a onclick="_authMode=\'login\';RR()">Log in</a>')
+  :(pl?'Nie masz konta? <a onclick="_authMode=\'register\';RR()">Zarejestruj się</a>':'Don\'t have an account? <a onclick="_authMode=\'register\';RR()">Sign up</a>')
+}</div>
+<div class="auth-back" onclick="goPage('index.html')">← ${pl?'Wróć na stronę główną':'Back to homepage'}</div>
+</div></div>`;
+}
+
+function rNickPick(a){
+  a.innerHTML=`<div class="np-scr"><div class="np-in"><div style="font-size:48px">👤</div><h2 class="fi">${t('npTitle')}</h2><div class="np-sub fi d1">${t('npSub')}</div><div class="np-row fi d2"><input id="npNick" maxlength="20" placeholder="${t('nickP')}" oninput="npCheck()"><button id="npBtn" disabled onclick="npConfirm()">${t('npConfirm')}</button></div><div id="npMsg" class="np-err fi d2"></div></div></div>`;
+}
+let _npTimer=null;
+function npCheck(){
+  let v=(document.getElementById('npNick')?.value||'').trim();
+  let msg=document.getElementById('npMsg');
+  let btn=document.getElementById('npBtn');
+  if(!msg||!btn)return;
+  btn.disabled=true;
+  if(v.length<3){msg.className='np-err';msg.textContent=v.length>0?t('npShort'):'';return;}
+  msg.className='np-ok';msg.textContent='...';
+  clearTimeout(_npTimer);
+  _npTimer=setTimeout(async()=>{
+    let ok=await checkNickUnique(v);
+    let msg2=document.getElementById('npMsg'),btn2=document.getElementById('npBtn');
+    if(!msg2)return;
+    if(ok){msg2.className='np-ok';msg2.textContent='✓';btn2.disabled=false;}
+    else{msg2.className='np-err';msg2.textContent=t('npTaken');btn2.disabled=true;}
+  },400);
+}
+async function npConfirm(){
+  let v=(document.getElementById('npNick')?.value||'').trim();
+  if(v.length<3)return;
+  let res=await saveNickname(v);
+  if(res.ok){goPage(_returnPage);}
+  else{let msg=document.getElementById('npMsg');if(msg){msg.className='np-err';msg.textContent=res.err==='taken'?t('npTaken'):t('npShort');}}
+}
+
+function RR(){
+  let a=document.getElementById('app');
+  if(!a)return;
+  if(S.v==='nickpick')rNickPick(a);
+  else rAuth(a);
+}
+
+initPage().then(()=>{
+  // If user is already logged in and has a nick, redirect immediately
+  if(S.user&&S._hasNick){goPage(_returnPage);return;}
+  // If user is logged in but needs nick
+  if(S.user&&!S._hasNick){S.v='nickpick';}
+  else{S.v='auth';}
+  RR();
+});
+</script>
+</body>
+</html>

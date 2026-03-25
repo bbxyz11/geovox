@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Interaktywna platforma do nauki geografii. Wskazuj, ucz się, sprawdzaj swoją wiedzę. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:title" content="GEOVOX — Multiplayer">
+<meta property="og:description" content="Interaktywna platforma do nauki geografii. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:image" content="https://www.geovox.pl/apple-touch-icon.png">
+<meta property="og:url" content="https://www.geovox.pl">
+<meta property="og:type" content="website">
+<title>GEOVOX — Multiplayer</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+
+// ═══ QUERY PARAMS (for friend invite deep-link) ═══
+const _params=new URLSearchParams(window.location.search);
+const _inviteUid=_params.get('invite');
+const _inviteNick=_params.get('nick');
+
+// ═══ STREETVOX DATA (needed for location generation) ═══
+const SV_LOCS=[
+// ═══ EUROPA — STOLICE ═══
+{lat:48.8566,lng:2.3522,name:"Paryż, Francja",t:"c"},{lat:51.5074,lng:-0.1278,name:"Londyn, UK",t:"c"},{lat:52.52,lng:13.405,name:"Berlin, Niemcy",t:"c"},{lat:40.4168,lng:-3.7038,name:"Madryt, Hiszpania",t:"c"},{lat:41.9028,lng:12.4964,name:"Rzym, Włochy",t:"c"},{lat:52.2297,lng:21.0122,name:"Warszawa, Polska",t:"c"},{lat:50.0755,lng:14.4378,name:"Praga, Czechy",t:"c"},{lat:47.4979,lng:19.0402,name:"Budapeszt, Węgry",t:"c"},{lat:48.2082,lng:16.3738,name:"Wiedeń, Austria",t:"c"},{lat:59.3293,lng:18.0686,name:"Sztokholm, Szwecja",t:"c"},{lat:60.1699,lng:24.9384,name:"Helsinki, Finlandia",t:"c"},{lat:55.6761,lng:12.5683,name:"Kopenhaga, Dania",t:"c"},{lat:38.7223,lng:-9.1393,name:"Lizbona, Portugalia",t:"c"},{lat:53.3498,lng:-6.2603,name:"Dublin, Irlandia",t:"c"},{lat:37.9838,lng:23.7275,name:"Ateny, Grecja",t:"c"},{lat:44.4268,lng:26.1025,name:"Bukareszt, Rumunia",t:"c"},{lat:42.6977,lng:23.3219,name:"Sofia, Bułgaria",t:"c"},{lat:46.0569,lng:14.5058,name:"Lublana, Słowenia",t:"c"},{lat:45.815,lng:15.9819,name:"Zagrzeb, Chorwacja",t:"c"},{lat:59.437,lng:24.7536,name:"Tallinn, Estonia",t:"c"},{lat:56.9496,lng:24.1052,name:"Ryga, Łotwa",t:"c"},{lat:54.6872,lng:25.2797,name:"Wilno, Litwa",t:"c"},{lat:46.948,lng:7.4474,name:"Berno, Szwajcaria",t:"c"},{lat:50.8503,lng:4.3517,name:"Bruksela, Belgia",t:"c"},{lat:52.3676,lng:4.9041,name:"Amsterdam, Holandia",t:"c"},{lat:59.9139,lng:10.7522,name:"Oslo, Norwegia",t:"c"},{lat:64.1466,lng:-21.9426,name:"Reykjavik, Islandia",t:"c"},{lat:55.7558,lng:37.6173,name:"Moskwa, Rosja",t:"c"},{lat:41.3275,lng:19.8187,name:"Tirana, Albania",t:"c"},{lat:43.8563,lng:18.4131,name:"Sarajewo, Bośnia",t:"c"},{lat:44.7866,lng:20.4489,name:"Belgrad, Serbia",t:"c"},{lat:42.4304,lng:19.2594,name:"Podgorica, Czarnogóra",t:"c"},{lat:41.9981,lng:21.4254,name:"Skopje, Macedonia Płn.",t:"c"},{lat:47.0105,lng:28.8638,name:"Kiszyniów, Mołdawia",t:"c"},{lat:50.4501,lng:30.5234,name:"Kijów, Ukraina",t:"c"},{lat:53.9006,lng:27.559,name:"Mińsk, Białoruś",t:"c"},
+// ═══ EUROPA — MIASTA ═══
+{lat:41.3874,lng:2.1686,name:"Barcelona, Hiszpania",t:"m"},{lat:45.4642,lng:9.19,name:"Mediolan, Włochy",t:"m"},{lat:43.2965,lng:5.3698,name:"Marsylia, Francja",t:"m"},{lat:53.4808,lng:-2.2426,name:"Manchester, UK",t:"m"},{lat:48.1351,lng:11.582,name:"Monachium, Niemcy",t:"m"},{lat:50.9375,lng:6.9603,name:"Kolonia, Niemcy",t:"m"},{lat:43.7696,lng:11.2558,name:"Florencja, Włochy",t:"m"},{lat:45.438,lng:12.3267,name:"Wenecja, Włochy",t:"m"},{lat:50.0647,lng:19.945,name:"Kraków, Polska",t:"m"},{lat:51.1079,lng:17.0385,name:"Wrocław, Polska",t:"m"},{lat:40.8518,lng:14.2681,name:"Neapol, Włochy",t:"m"},{lat:55.9533,lng:-3.1883,name:"Edynburg, UK",t:"m"},{lat:47.3769,lng:8.5417,name:"Zurych, Szwajcaria",t:"m"},{lat:43.6108,lng:3.8767,name:"Montpellier, Francja",t:"m"},{lat:51.4416,lng:5.4697,name:"Eindhoven, Holandia",t:"m"},{lat:36.7213,lng:-4.4217,name:"Malaga, Hiszpania",t:"m"},{lat:43.2627,lng:-2.9253,name:"Bilbao, Hiszpania",t:"m"},{lat:39.4699,lng:-0.3763,name:"Walencja, Hiszpania",t:"m"},{lat:37.3891,lng:-5.9845,name:"Sewilla, Hiszpania",t:"m"},{lat:45.0703,lng:7.6869,name:"Turyn, Włochy",t:"m"},{lat:44.4949,lng:11.3426,name:"Bolonia, Włochy",t:"m"},{lat:51.2277,lng:6.7735,name:"Düsseldorf, Niemcy",t:"m"},{lat:53.5511,lng:9.9937,name:"Hamburg, Niemcy",t:"m"},{lat:51.0504,lng:13.7373,name:"Drezno, Niemcy",t:"m"},{lat:49.4521,lng:11.0767,name:"Norymberga, Niemcy",t:"m"},{lat:47.2692,lng:11.4041,name:"Innsbruck, Austria",t:"m"},{lat:47.8095,lng:13.055,name:"Salzburg, Austria",t:"m"},{lat:46.2044,lng:6.1432,name:"Genewa, Szwajcaria",t:"m"},{lat:57.7089,lng:11.9746,name:"Göteborg, Szwecja",t:"m"},{lat:63.4305,lng:10.3951,name:"Trondheim, Norwegia",t:"m"},{lat:60.3913,lng:5.3221,name:"Bergen, Norwegia",t:"m"},{lat:51.7592,lng:19.456,name:"Łódź, Polska",t:"m"},{lat:54.352,lng:18.6466,name:"Gdańsk, Polska",t:"m"},{lat:51.2465,lng:22.5684,name:"Lublin, Polska",t:"m"},{lat:53.1325,lng:23.1688,name:"Białystok, Polska",t:"m"},{lat:40.6401,lng:22.9444,name:"Saloniki, Grecja",t:"m"},{lat:45.4408,lng:28.0508,name:"Gałacz, Rumunia",t:"m"},{lat:46.7712,lng:23.6236,name:"Kluż-Napoka, Rumunia",t:"m"},{lat:42.15,lng:24.75,name:"Płowdiw, Bułgaria",t:"m"},{lat:59.95,lng:30.3167,name:"Sankt Petersburg, Rosja",t:"m"},{lat:55.0084,lng:82.9357,name:"Nowosybirsk, Rosja",t:"m"},{lat:49.8383,lng:24.0232,name:"Lwów, Ukraina",t:"m"},{lat:46.4825,lng:30.7233,name:"Odessa, Ukraina",t:"m"},{lat:51.5,lng:-3.18,name:"Cardiff, UK",t:"m"},{lat:54.5973,lng:-5.9301,name:"Belfast, UK",t:"m"},{lat:43.7102,lng:7.262,name:"Nicea, Francja",t:"m"},{lat:44.8378,lng:-0.5792,name:"Bordeaux, Francja",t:"m"},{lat:45.764,lng:4.8357,name:"Lyon, Francja",t:"m"},
+// ═══ AZJA — STOLICE ═══
+{lat:35.6762,lng:139.6503,name:"Tokio, Japonia",t:"c"},{lat:37.5665,lng:126.978,name:"Seul, Korea Płd.",t:"c"},{lat:39.9042,lng:116.4074,name:"Pekin, Chiny",t:"c"},{lat:28.6139,lng:77.209,name:"Delhi, Indie",t:"c"},{lat:13.7563,lng:100.5018,name:"Bangkok, Tajlandia",t:"c"},{lat:1.3521,lng:103.8198,name:"Singapur",t:"c"},{lat:14.5995,lng:120.9842,name:"Manila, Filipiny",t:"c"},{lat:41.0082,lng:28.9784,name:"Stambuł, Turcja",t:"c"},{lat:33.8938,lng:35.5018,name:"Bejrut, Liban",t:"c"},{lat:31.7683,lng:35.2137,name:"Jerozolima, Izrael",t:"c"},{lat:25.2048,lng:55.2708,name:"Dubaj, ZEA",t:"c"},{lat:3.139,lng:101.6869,name:"Kuala Lumpur, Malezja",t:"c"},{lat:21.0285,lng:105.8542,name:"Hanoi, Wietnam",t:"c"},{lat:35.6892,lng:51.389,name:"Teheran, Iran",t:"c"},{lat:39.9334,lng:32.8597,name:"Ankara, Turcja",t:"c"},{lat:33.3152,lng:44.3661,name:"Bagdad, Irak",t:"c"},{lat:31.9454,lng:35.9284,name:"Amman, Jordania",t:"c"},{lat:24.7136,lng:46.6753,name:"Rijad, Arabia Saud.",t:"c"},{lat:23.8103,lng:90.4125,name:"Dhaka, Bangladesz",t:"c"},{lat:27.7172,lng:85.324,name:"Katmandu, Nepal",t:"c"},{lat:6.9271,lng:79.8612,name:"Kolombo, Sri Lanka",t:"c"},{lat:47.9184,lng:106.9177,name:"Ułan Bator, Mongolia",t:"c"},{lat:11.5564,lng:104.9282,name:"Phnom Penh, Kambodża",t:"c"},{lat:17.9757,lng:102.6331,name:"Wientian, Laos",t:"c"},{lat:16.8661,lng:96.1951,name:"Rangun, Myanmar",t:"c"},{lat:41.2995,lng:69.2401,name:"Taszkent, Uzbekistan",t:"c"},{lat:38.5598,lng:68.774,name:"Duszanbe, Tadżykistan",t:"c"},{lat:42.8746,lng:74.5698,name:"Biszkek, Kirgistan",t:"c"},{lat:43.238,lng:76.9458,name:"Ałmaty, Kazachstan",t:"m"},{lat:51.1694,lng:71.4491,name:"Astana, Kazachstan",t:"c"},{lat:40.4093,lng:49.8671,name:"Baku, Azerbejdżan",t:"c"},{lat:41.7151,lng:44.8271,name:"Tbilisi, Gruzja",t:"c"},{lat:40.1792,lng:44.4991,name:"Erywań, Armenia",t:"c"},
+// ═══ AZJA — MIASTA ═══
+{lat:22.3193,lng:114.1694,name:"Hongkong, Chiny",t:"m"},{lat:31.2304,lng:121.4737,name:"Szanghaj, Chiny",t:"m"},{lat:34.6937,lng:135.5023,name:"Osaka, Japonia",t:"m"},{lat:19.076,lng:72.8777,name:"Bombaj, Indie",t:"m"},{lat:22.5726,lng:88.3639,name:"Kalkuta, Indie",t:"m"},{lat:35.1796,lng:136.9066,name:"Nagoja, Japonia",t:"m"},{lat:12.9716,lng:77.5946,name:"Bengaluru, Indie",t:"m"},{lat:13.0827,lng:80.2707,name:"Ćennaj, Indie",t:"m"},{lat:23.0225,lng:72.5714,name:"Ahmadabad, Indie",t:"m"},{lat:26.9124,lng:75.7873,name:"Jaipur, Indie",t:"m"},{lat:23.1291,lng:113.2644,name:"Kanton, Chiny",t:"m"},{lat:22.543,lng:114.058,name:"Shenzhen, Chiny",t:"m"},{lat:30.5728,lng:104.0668,name:"Chengdu, Chiny",t:"m"},{lat:29.5631,lng:106.5516,name:"Chongqing, Chiny",t:"m"},{lat:34.2647,lng:108.9422,name:"Xi'an, Chiny",t:"m"},{lat:35.011,lng:135.768,name:"Kioto, Japonia",t:"m"},{lat:43.0618,lng:141.3545,name:"Sapporo, Japonia",t:"m"},{lat:33.5904,lng:130.4017,name:"Fukuoka, Japonia",t:"m"},{lat:34.3853,lng:132.4553,name:"Hiroszima, Japonia",t:"m"},{lat:35.3606,lng:136.6222,name:"Gifu, Japonia",t:"m"},{lat:35.4437,lng:139.638,name:"Jokohama, Japonia",t:"m"},{lat:10.8231,lng:106.6297,name:"Ho Chi Minh, Wietnam",t:"m"},{lat:16.0544,lng:108.2022,name:"Da Nang, Wietnam",t:"m"},{lat:7.8804,lng:98.3923,name:"Phuket, Tajlandia",t:"m"},{lat:18.7883,lng:98.9853,name:"Chiang Mai, Tajlandia",t:"m"},{lat:36.204,lng:138.2529,name:"Karuizawa, Japonia",t:"m"},{lat:38.0431,lng:46.2981,name:"Tabriz, Iran",t:"m"},{lat:32.6546,lng:51.6679,name:"Isfahan, Iran",t:"m"},{lat:36.3219,lng:59.577,name:"Meszhed, Iran",t:"m"},{lat:37.0625,lng:37.3765,name:"Gaziantep, Turcja",t:"m"},{lat:38.4237,lng:27.1428,name:"Izmir, Turcja",t:"m"},{lat:36.8969,lng:30.7133,name:"Antalya, Turcja",t:"m"},{lat:32.0853,lng:34.7818,name:"Tel Awiw, Izrael",t:"m"},{lat:25.2854,lng:51.531,name:"Doha, Katar",t:"c"},{lat:23.4241,lng:53.8478,name:"Abu Dhabi, ZEA",t:"c"},{lat:26.0667,lng:50.5577,name:"Manama, Bahrajn",t:"c"},{lat:23.5859,lng:58.4059,name:"Maskat, Oman",t:"c"},
+// ═══ AMERYKA PÓŁNOCNA — STOLICE ═══
+{lat:38.9072,lng:-77.0369,name:"Waszyngton, USA",t:"c"},{lat:45.4215,lng:-75.6972,name:"Ottawa, Kanada",t:"c"},{lat:19.4326,lng:-99.1332,name:"Meksyk, Meksyk",t:"c"},{lat:14.0583,lng:-87.2042,name:"Tegucigalpa, Honduras",t:"c"},{lat:12.1148,lng:-86.2362,name:"Managua, Nikaragua",t:"c"},{lat:9.9281,lng:-84.0907,name:"San José, Kostaryka",t:"c"},{lat:18.4861,lng:-69.9312,name:"Santo Domingo, Dominikana",t:"c"},{lat:14.6349,lng:-90.5069,name:"Gwatemala, Gwatemala",t:"c"},{lat:8.9824,lng:-79.5199,name:"Panama, Panama",t:"c"},{lat:18.1096,lng:-77.2975,name:"Kingston, Jamajka",t:"c"},{lat:23.1136,lng:-82.3666,name:"Hawana, Kuba",t:"c"},
+// ═══ AMERYKA PÓŁNOCNA — MIASTA ═══
+{lat:40.7128,lng:-74.006,name:"Nowy Jork, USA",t:"m"},{lat:34.0522,lng:-118.2437,name:"Los Angeles, USA",t:"m"},{lat:41.8781,lng:-87.6298,name:"Chicago, USA",t:"m"},{lat:25.7617,lng:-80.1918,name:"Miami, USA",t:"m"},{lat:49.2827,lng:-123.1207,name:"Vancouver, Kanada",t:"m"},{lat:45.5017,lng:-73.5673,name:"Montreal, Kanada",t:"m"},{lat:37.7749,lng:-122.4194,name:"San Francisco, USA",t:"m"},{lat:29.7604,lng:-95.3698,name:"Houston, USA",t:"m"},{lat:43.6532,lng:-79.3832,name:"Toronto, Kanada",t:"m"},{lat:36.1627,lng:-86.7816,name:"Nashville, USA",t:"m"},{lat:42.3601,lng:-71.0589,name:"Boston, USA",t:"m"},{lat:47.6062,lng:-122.3321,name:"Seattle, USA",t:"m"},{lat:33.749,lng:-84.388,name:"Atlanta, USA",t:"m"},{lat:32.7157,lng:-117.1611,name:"San Diego, USA",t:"m"},{lat:39.7392,lng:-104.9903,name:"Denver, USA",t:"m"},{lat:36.1699,lng:-115.1398,name:"Las Vegas, USA",t:"m"},{lat:30.2672,lng:-97.7431,name:"Austin, USA",t:"m"},{lat:35.2271,lng:-80.8431,name:"Charlotte, USA",t:"m"},{lat:39.9526,lng:-75.1652,name:"Filadelfia, USA",t:"m"},{lat:38.2527,lng:-85.7585,name:"Louisville, USA",t:"m"},{lat:44.9778,lng:-93.265,name:"Minneapolis, USA",t:"m"},{lat:45.5152,lng:-122.6784,name:"Portland, USA",t:"m"},{lat:29.9511,lng:-90.0715,name:"Nowy Orlean, USA",t:"m"},{lat:33.4484,lng:-112.074,name:"Phoenix, USA",t:"m"},{lat:32.7767,lng:-96.797,name:"Dallas, USA",t:"m"},{lat:51.0447,lng:-114.0719,name:"Calgary, Kanada",t:"m"},{lat:53.5461,lng:-113.4938,name:"Edmonton, Kanada",t:"m"},{lat:20.6597,lng:-103.3496,name:"Guadalajara, Meksyk",t:"m"},{lat:25.6866,lng:-100.3161,name:"Monterrey, Meksyk",t:"m"},{lat:21.1619,lng:-86.8515,name:"Cancún, Meksyk",t:"m"},{lat:20.9674,lng:-89.5926,name:"Mérida, Meksyk",t:"m"},
+// ═══ AMERYKA POŁUDNIOWA — STOLICE ═══
+{lat:-34.6037,lng:-58.3816,name:"Buenos Aires, Argentyna",t:"c"},{lat:-15.7975,lng:-47.8919,name:"Brasília, Brazylia",t:"c"},{lat:-33.4489,lng:-70.6693,name:"Santiago, Chile",t:"c"},{lat:-12.0464,lng:-77.0428,name:"Lima, Peru",t:"c"},{lat:4.711,lng:-74.0721,name:"Bogota, Kolumbia",t:"c"},{lat:-0.1807,lng:-78.4678,name:"Quito, Ekwador",t:"c"},{lat:-34.9011,lng:-56.1645,name:"Montevideo, Urugwaj",t:"c"},{lat:-25.2637,lng:-57.5759,name:"Asunción, Paragwaj",t:"c"},{lat:-16.4897,lng:-68.1193,name:"La Paz, Boliwia",t:"c"},{lat:10.4806,lng:-66.9036,name:"Caracas, Wenezuela",t:"c"},{lat:5.824,lng:-55.1681,name:"Paramaribo, Surinam",t:"c"},
+// ═══ AMERYKA POŁUDNIOWA — MIASTA ═══
+{lat:-22.9068,lng:-43.1729,name:"Rio de Janeiro, Brazylia",t:"m"},{lat:-23.5505,lng:-46.6333,name:"São Paulo, Brazylia",t:"m"},{lat:6.2476,lng:-75.5658,name:"Medellín, Kolumbia",t:"m"},{lat:-12.9714,lng:-38.5124,name:"Salvador, Brazylia",t:"m"},{lat:-3.119,lng:-60.0217,name:"Manaus, Brazylia",t:"m"},{lat:-30.0346,lng:-51.2177,name:"Porto Alegre, Brazylia",t:"m"},{lat:-25.4284,lng:-49.2733,name:"Kurytyba, Brazylia",t:"m"},{lat:-8.0476,lng:-34.877,name:"Recife, Brazylia",t:"m"},{lat:-19.9167,lng:-43.9345,name:"Belo Horizonte, Brazylia",t:"m"},{lat:-27.5954,lng:-48.548,name:"Florianópolis, Brazylia",t:"m"},{lat:-31.4201,lng:-64.1888,name:"Córdoba, Argentyna",t:"m"},{lat:-32.9468,lng:-60.6393,name:"Rosario, Argentyna",t:"m"},{lat:-41.1335,lng:-71.3103,name:"Bariloche, Argentyna",t:"m"},{lat:-54.8019,lng:-68.303,name:"Ushuaia, Argentyna",t:"m"},{lat:-33.0472,lng:-71.6127,name:"Valparaíso, Chile",t:"m"},{lat:3.4516,lng:-76.532,name:"Cali, Kolumbia",t:"m"},{lat:10.3910,lng:-75.5144,name:"Cartagena, Kolumbia",t:"m"},{lat:-13.5319,lng:-71.9675,name:"Cusco, Peru",t:"m"},{lat:-2.1894,lng:-79.8891,name:"Guayaquil, Ekwador",t:"m"},
+// ═══ AFRYKA — STOLICE ═══
+{lat:30.0444,lng:31.2357,name:"Kair, Egipt",t:"c"},{lat:-1.2921,lng:36.8219,name:"Nairobi, Kenia",t:"c"},{lat:6.5244,lng:3.3792,name:"Lagos, Nigeria",t:"c"},{lat:14.7167,lng:-17.4677,name:"Dakar, Senegal",t:"c"},{lat:-6.1659,lng:39.2026,name:"Dar es Salaam, Tanzania",t:"c"},{lat:33.5731,lng:-7.5898,name:"Casablanca, Maroko",t:"c"},{lat:36.8065,lng:10.1815,name:"Tunis, Tunezja",t:"c"},{lat:9.0192,lng:38.7525,name:"Addis Abeba, Etiopia",t:"c"},{lat:5.6037,lng:-0.187,name:"Akra, Ghana",t:"c"},{lat:12.6392,lng:-8.0029,name:"Bamako, Mali",t:"c"},{lat:-4.4419,lng:15.2663,name:"Kinszasa, Kongo",t:"c"},{lat:-15.3875,lng:28.3228,name:"Lusaka, Zambia",t:"c"},{lat:-17.8252,lng:31.0335,name:"Harare, Zimbabwe",t:"c"},{lat:0.3476,lng:32.5825,name:"Kampala, Uganda",t:"c"},{lat:-1.9536,lng:30.0606,name:"Kigali, Rwanda",t:"c"},{lat:-25.9692,lng:32.5732,name:"Maputo, Mozambik",t:"c"},{lat:36.737,lng:3.0867,name:"Algier, Algieria",t:"c"},{lat:34.0132,lng:-6.8326,name:"Rabat, Maroko",t:"c"},{lat:6.3703,lng:2.3912,name:"Cotonou, Benin",t:"c"},{lat:-18.8792,lng:47.5079,name:"Antananarywa, Madagaskar",t:"c"},
+// ═══ AFRYKA — MIASTA ═══
+{lat:-33.9249,lng:18.4241,name:"Kapsztad, RPA",t:"m"},{lat:-26.2041,lng:28.0473,name:"Johannesburg, RPA",t:"m"},{lat:31.6295,lng:-7.9811,name:"Marrakesz, Maroko",t:"m"},{lat:24.0889,lng:32.8998,name:"Luksor, Egipt",t:"m"},{lat:31.2001,lng:29.9187,name:"Aleksandria, Egipt",t:"m"},{lat:-29.8587,lng:31.0218,name:"Durban, RPA",t:"m"},{lat:-33.9608,lng:25.6022,name:"Port Elizabeth, RPA",t:"m"},{lat:35.764,lng:-5.834,name:"Tanger, Maroko",t:"m"},{lat:31.0409,lng:-5.149,name:"Fez, Maroko",t:"m"},{lat:-3.3869,lng:36.6828,name:"Arusha, Tanzania",t:"m"},{lat:-6.7924,lng:39.2083,name:"Zanzibar, Tanzania",t:"m"},{lat:-15.7861,lng:35.0058,name:"Blantyre, Malawi",t:"m"},
+// ═══ OCEANIA ═══
+{lat:-33.8688,lng:151.2093,name:"Sydney, Australia",t:"m"},{lat:-37.8136,lng:144.9631,name:"Melbourne, Australia",t:"m"},{lat:-41.2865,lng:174.7762,name:"Wellington, Nowa Zelandia",t:"c"},{lat:-35.2809,lng:149.13,name:"Canberra, Australia",t:"c"},{lat:-36.8485,lng:174.7633,name:"Auckland, Nowa Zelandia",t:"m"},{lat:-27.4698,lng:153.0251,name:"Brisbane, Australia",t:"m"},{lat:-31.9505,lng:115.8605,name:"Perth, Australia",t:"m"},{lat:-34.9285,lng:138.6007,name:"Adelaide, Australia",t:"m"},{lat:-42.8821,lng:147.3272,name:"Hobart, Australia",t:"m"},{lat:-12.4634,lng:130.8456,name:"Darwin, Australia",t:"m"},{lat:-43.532,lng:172.6306,name:"Christchurch, N. Zelandia",t:"m"},{lat:-45.0312,lng:168.6626,name:"Queenstown, N. Zelandia",t:"m"},{lat:-17.7765,lng:177.9647,name:"Suva, Fidżi",t:"c"},{lat:-13.8333,lng:-171.75,name:"Apia, Samoa",t:"c"},{lat:21.3069,lng:-157.8583,name:"Honolulu, USA",t:"m"},{lat:-16.5004,lng:-151.7415,name:"Bora Bora, Polinezja",t:"m"},
+// ═══ DODATKOWE — EUROPA ═══
+{lat:35.8989,lng:14.5146,name:"Valletta, Malta",t:"c"},{lat:43.7384,lng:7.4246,name:"Monako",t:"c"},{lat:49.6117,lng:6.1319,name:"Luksemburg",t:"c"},{lat:43.9424,lng:12.4578,name:"San Marino",t:"c"},{lat:61.498,lng:23.761,name:"Tampere, Finlandia",t:"m"},{lat:57.0488,lng:9.9217,name:"Aalborg, Dania",t:"m"},{lat:55.4038,lng:10.4024,name:"Odense, Dania",t:"m"},{lat:56.1629,lng:10.2039,name:"Aarhus, Dania",t:"m"},{lat:51.9244,lng:4.4777,name:"Rotterdam, Holandia",t:"m"},{lat:53.2194,lng:6.5665,name:"Groningen, Holandia",t:"m"},{lat:50.3378,lng:6.948,name:"Koblencja, Niemcy",t:"m"},{lat:54.0887,lng:12.1407,name:"Rostock, Niemcy",t:"m"},{lat:50.1109,lng:8.6821,name:"Frankfurt, Niemcy",t:"m"},{lat:48.7758,lng:9.1829,name:"Stuttgart, Niemcy",t:"m"},{lat:50.9533,lng:11.3275,name:"Weimar, Niemcy",t:"m"},{lat:51.3397,lng:12.3731,name:"Lipsk, Niemcy",t:"m"},{lat:41.6488,lng:-0.8891,name:"Saragossa, Hiszpania",t:"m"},{lat:43.3623,lng:-8.4115,name:"A Coruña, Hiszpania",t:"m"},{lat:28.1235,lng:-15.4363,name:"Las Palmas, Hiszpania",t:"m"},{lat:38.3452,lng:-0.481,name:"Alicante, Hiszpania",t:"m"},{lat:37.1773,lng:-3.5986,name:"Granada, Hiszpania",t:"m"},{lat:40.8359,lng:14.2488,name:"Pompeje, Włochy",t:"m"},{lat:39.2238,lng:9.1217,name:"Cagliari, Włochy",t:"m"},{lat:37.5023,lng:15.087,name:"Katania, Włochy",t:"m"},{lat:38.1157,lng:13.3615,name:"Palermo, Włochy",t:"m"},
+// ═══ DODATKOWE — AZJA I RESZTA ═══
+{lat:35.6586,lng:139.7454,name:"Tokio Tower, Japonia",t:"m"},{lat:36.5551,lng:136.6562,name:"Kanazawa, Japonia",t:"m"},{lat:26.2028,lng:127.6809,name:"Okinawa, Japonia",t:"m"},{lat:37.3861,lng:127.115,name:"Suwon, Korea Płd.",t:"m"},{lat:35.1796,lng:129.0756,name:"Busan, Korea Płd.",t:"m"},{lat:35.8714,lng:128.6014,name:"Daegu, Korea Płd.",t:"m"},{lat:10.3157,lng:123.8854,name:"Cebu, Filipiny",t:"m"},{lat:-6.2088,lng:106.8456,name:"Dżakarta, Indonezja",t:"c"},{lat:-8.3405,lng:115.092,name:"Bali, Indonezja",t:"m"},{lat:-7.7956,lng:110.3695,name:"Jogjakarta, Indonezja",t:"m"},{lat:4.175,lng:73.5093,name:"Malé, Malediwy",t:"c"},{lat:-4.2634,lng:55.4541,name:"Victoria, Seszele",t:"c"},{lat:-20.1609,lng:57.5012,name:"Port Louis, Mauritius",t:"c"}
+];
+
+const SV_MODES=[
+  {id:"all",name:"Wszystkie lokalizacje",icon:"🌍",desc:"Losowe lokalizacje z całego świata"},
+  {id:"capitals",name:"Tylko stolice",icon:"🏛️",desc:"Stolice państw z całego świata"},
+  {id:"cities",name:"Znane miasta",icon:"🏙️",desc:"Najbardziej rozpoznawalne miasta świata"}
+];
+
+function svShuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function svCalcScore(dist){
+  if(dist<=0.02)return 5000;
+  if(dist>15000)return 0;
+  return Math.round(5000*Math.exp(-dist/2000));
+}
+
+function svGetLocs(mode){
+  if(mode==="capitals")return SV_LOCS.filter(l=>l.t==="c");
+  if(mode==="cities")return SV_LOCS.filter(l=>l.t==="m");
+  return [...SV_LOCS];
+}
+
+// ═══ ACCOUNT PILL (inline version for sub-pages) ═══
+function accountPill(){
+  if(!S.user)return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}</div>`;
+  let av=S.user.user_metadata?.avatar_url||'';
+  let nm=S.nickname||(S.user.user_metadata?.full_name||'').split(' ')[0]||'';
+  return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div></div>`;
+}
+let _gmOpen=false;
+function toggleGMenu(){_gmOpen=!_gmOpen;let m=document.getElementById('gmenu');if(m)m.classList.toggle('show',_gmOpen);}
+function closeGMenu(){_gmOpen=false;let m=document.getElementById('gmenu');if(m)m.classList.remove('show');}
+
+// ═══ FRIENDS SYSTEM (needed for invitations) ═══
+let friendsData={incoming:[],outgoing:[],accepted:[]};
+async function loadFriends(){
+  if(!S.user)return;
+  const{data}=await sb.from('friends').select('*').or(`user_id.eq.${S.user.id},friend_id.eq.${S.user.id}`);
+  if(!data){friendsData={incoming:[],outgoing:[],accepted:[]};return;}
+  let uids=new Set();
+  data.forEach(f=>{uids.add(f.user_id);uids.add(f.friend_id);});
+  uids.delete(S.user.id);
+  let nickMap={};
+  if(uids.size>0){
+    const{data:profiles}=await sb.from('user_profiles').select('user_id,nickname').in('user_id',[...uids]);
+    if(profiles)profiles.forEach(p=>nickMap[p.user_id]=p.nickname);
+  }
+  friendsData={incoming:[],outgoing:[],accepted:[]};
+  data.forEach(f=>{
+    let otherId=f.user_id===S.user.id?f.friend_id:f.user_id;
+    let nick=nickMap[otherId]||'?';
+    let item={id:f.id,uid:otherId,nick,status:f.status};
+    if(f.status==='accepted')friendsData.accepted.push(item);
+    else if(f.user_id===S.user.id)friendsData.outgoing.push(item);
+    else friendsData.incoming.push(item);
+  });
+}
+
+// ═══ MULTIPLAYER SYSTEM v3 ═══
+let MP={lobby:null,players:[],channel:null,isHost:false,locs:[],round:0,score:0,
+  roundResults:[],guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,
+  timerStart:null,roundTimerInterval:null,timeLimit:30,rounds:5,mode:'all',maxPlayers:4,
+  _searching:false,_searchInterval:null,_guessed:false,_15sTimer:null,_15sStart:null,
+  rushMode:false,upsideDown:false,_revealSent:false,_revealShown:false,_autoStarting:false,_startLat:null,_startLng:null};
+let mmState='idle';
+let mmTime=0;
+let _nextVotes=new Set();
+
+function mpShortCode(id){return id?id.substring(0,8).toUpperCase():'';}
+
+// ══════════════════════════════════════════
+// NOTIFICATIONS (popup toasts)
+// ══════════════════════════════════════════
+function mpShowNotif(msg,actions){
+  let id='notif-'+Date.now();
+  let el=document.createElement('div');el.id=id;el.className='mp-notif fi';
+  el.innerHTML=`<div class="mp-notif-msg">${msg}</div><div class="mp-notif-acts">${actions.map(a=>`<button class="${a.cls||''}" onclick="${a.onclick};document.getElementById('${id}')?.remove()">${a.label}</button>`).join('')}</div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.classList.add('show'),50);
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},15000);
+}
+
+// ══════════════════════════════════════════
+// INVITE SYSTEM (real-time broadcasts)
+// ══════════════════════════════════════════
+let _inviteChannel=null;
+function initInviteListener(){
+  if(_inviteChannel||!S.user)return;
+  _inviteChannel=sb.channel('invites-'+S.user.id);
+  _inviteChannel.on('broadcast',{event:'game-invite'},(payload)=>{
+    let d=payload.payload;
+    mpShowNotif(
+      `🎮 <b>${d.fromNick}</b> ${S.lang==='en'?'invites you to play!':'zaprasza Cię do gry!'}`,
+      [{label:S.lang==='en'?'Join':'Dołącz',cls:'acc',onclick:`mpJoinLobby('${d.lobbyId}')`},
+       {label:S.lang==='en'?'Decline':'Odrzuć',cls:'rej',onclick:''}]
+    );
+  });
+  _inviteChannel.subscribe();
+}
+
+async function mpSendInvite(targetUserId,targetNick){
+  if(!MP.lobby)return;
+  let ch=sb.channel('invites-'+targetUserId);
+  await ch.subscribe();
+  await ch.send({type:'broadcast',event:'game-invite',payload:{fromNick:S.nickname,lobbyId:MP.lobby.id}});
+  setTimeout(()=>ch.unsubscribe(),1000);
+}
+
+// ══════════════════════════════════════════
+// LOBBY CRUD
+// ══════════════════════════════════════════
+async function mpCreateLobby(opts){
+  if(!S.user)return null;
+  opts=opts||{};
+  const{data,error}=await sb.from('sv_lobbies').insert({
+    host_id:S.user.id,
+    mode:opts.mode||MP.mode,
+    rounds:opts.rounds||MP.rounds,
+    time_limit:opts.timeLimit!=null?opts.timeLimit:MP.timeLimit,
+    status:'waiting'
+  }).select().single();
+  if(error||!data){console.error('lobby err',error);return null;}
+  MP.lobby=data;MP.isHost=true;
+  MP.mode=data.mode;MP.rounds=data.rounds;MP.timeLimit=data.time_limit;
+  await sb.from('sv_players').insert({lobby_id:data.id,user_id:S.user.id,nickname:S.nickname});
+  mpSubscribe(data.id);
+  return data;
+}
+
+async function mpJoinLobby(lobbyId){
+  if(!S.user)return;
+  let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',lobbyId).eq('status','waiting').maybeSingle();
+  if(!lobby){alert(S.lang==='en'?'Room not found or full':'Pokój nie znaleziony lub pełny');return;}
+  MP.lobby=lobby;MP.isHost=(lobby.host_id===S.user.id);
+  MP.mode=lobby.mode;MP.rounds=lobby.rounds;MP.timeLimit=lobby.time_limit;
+  const{data:existing}=await sb.from('sv_players').select('id').eq('lobby_id',lobby.id).eq('user_id',S.user.id).maybeSingle();
+  if(!existing)await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
+  mpSubscribe(lobby.id);
+  S.v='mpwait';RR();
+}
+
+async function mpLeaveLobby(){
+  if(!MP.lobby)return;
+  if(MP.channel){
+    try{await MP.channel.send({type:'broadcast',event:'player-left',payload:{uid:S.user?.id,nick:S.nickname||'?'}});}catch(e){}
+    await new Promise(r=>setTimeout(r,200));
+    MP.channel.unsubscribe();MP.channel=null;
+  }
+  mpStopMatchmaking();
+  await sb.from('sv_players').delete().eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
+  MP.lobby=null;MP.players=[];MP._searching=false;
+  S.v='mplobby';RR();
+}
+
+// ══════════════════════════════════════════
+// REALTIME SUBSCRIBE
+// ══════════════════════════════════════════
+function mpSubscribe(lobbyId){
+  mpSubscribeAsync(lobbyId);
+  mpRefreshPlayers();
+}
+
+function mpToast(msg){
+  let t=document.createElement('div');
+  t.style.cssText='position:fixed;top:20px;right:20px;z-index:999;padding:12px 20px;background:rgba(10,10,14,.92);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-weight:600;font-family:var(--body);backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideInR .3s ease;max-width:300px';
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3500);
+}
+
+async function mpRefreshPlayers(){
+  if(!MP.lobby)return;
+  const{data}=await sb.from('sv_players').select('*').eq('lobby_id',MP.lobby.id);
+  MP.players=data||[];
+  if(S.v==='mpwait')RR();
+  if(S.v==='mpsearch')mpCheckAutoStart();
+  if(S.v==='mpgame'){
+    mpUpdateScoreboard();
+    if(MP.isHost&&MP.players.length>=2&&!MP._revealSent){
+      let allDone=MP.players.every(p=>(p.current_round||0)>MP.round);
+      if(allDone){
+        MP._revealSent=true;
+        let guesses=MP.players.map(p=>{
+          let rr=p.round_results?p.round_results[MP.round]:null;
+          return{nick:p.nickname||'?',uid:p.user_id,lat:rr?rr.guessLat:null,lng:rr?rr.guessLng:null,dist:rr?rr.dist:99999,pts:rr?rr.pts:0};
+        });
+        MP.channel.send({type:'broadcast',event:'round-reveal',payload:{guesses,round:MP.round}});
+        mpShowRoundReveal(guesses,MP.round);
+      }
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// START GAME (host only)
+// ══════════════════════════════════════════
+async function mpStartGame(){
+  if(!MP.isHost||!MP.lobby)return;
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'game-settings',payload:{upsideDown:MP.upsideDown,rushMode:MP.rushMode}});
+  let locMode=MP.mode==='mm'?'all':MP.mode;
+  let locs;
+  if(locMode==='all'){
+    locs=svShuf([...SV_LOCS]).slice(0,MP.rounds).map(l=>({lat:l.lat,lng:l.lng,name:l.name||t('svUnk')}));
+  }else{
+    let pool=svGetLocs(locMode);
+    locs=svShuf(pool).slice(0,MP.rounds).map(l=>({lat:l.lat,lng:l.lng,name:l.name||t('svUnk')}));
+  }
+  await sb.from('sv_lobbies').update({status:'playing',locs,started_at:new Date().toISOString()}).eq('id',MP.lobby.id);
+}
+
+// ══════════════════════════════════════════
+// MATCHMAKING (1v1) — with reliability fixes
+// ══════════════════════════════════════════
+function mpStartMatchmaking(){
+  if(!S.user)return;
+  sb.from('sv_lobbies').delete().eq('host_id',S.user.id).eq('status','waiting').eq('mode','mm').then(()=>{});
+  mmState='searching';mmTime=0;MP._searching=true;MP.rushMode=true;MP._autoStarting=false;MP.lobby=null;
+  S.v='mpsearch';RR();
+  MP._searchInterval=setInterval(()=>{
+    mmTime++;
+    let el=document.getElementById('mmTime');if(el)el.textContent=fmtTime(mmTime);
+  },1000);
+  mpDoMatchmaking();
+}
+
+async function mpDoMatchmaking(){
+  if(mmState!=='searching')return;
+  let cutoff=new Date(Date.now()-5*60*1000).toISOString();
+  const{data:lobbies}=await sb.from('sv_lobbies').select('id,host_id,created_at').eq('status','waiting').eq('mode','mm').gte('created_at',cutoff).order('created_at',{ascending:true}).limit(10);
+  if(lobbies){
+    for(let lb of lobbies){
+      if(lb.host_id===S.user.id)continue;
+      const{data:pls}=await sb.from('sv_players').select('id').eq('lobby_id',lb.id);
+      if(pls&&pls.length===1){
+        clearInterval(MP._searchInterval);
+        let{data:lobby}=await sb.from('sv_lobbies').select('*').eq('id',lb.id).eq('status','waiting').maybeSingle();
+        if(!lobby)continue;
+        MP.lobby=lobby;MP.isHost=false;MP.rushMode=true;
+        MP.mode='mm';MP.rounds=5;MP.timeLimit=0;
+        await mpSubscribeAsync(lobby.id);
+        await sb.from('sv_players').insert({lobby_id:lobby.id,user_id:S.user.id,nickname:S.nickname});
+        mmState='found';
+        setTimeout(async()=>{await mpRefreshPlayers();RR();},600);
+        return;
+      }
+    }
+  }
+  if(!MP.lobby){
+    await mpCreateLobby({mode:'mm',rounds:5,timeLimit:0});
+    MP.rushMode=true;
+    mpStartHostPolling();
+  }
+  if(mmState==='searching')setTimeout(mpDoMatchmaking,2500);
+}
+
+let _hostPollInterval=null;
+function mpStartHostPolling(){
+  if(_hostPollInterval)clearInterval(_hostPollInterval);
+  _hostPollInterval=setInterval(async()=>{
+    if(!MP.lobby||!MP.isHost||mmState!=='searching'){clearInterval(_hostPollInterval);_hostPollInterval=null;return;}
+    const{data}=await sb.from('sv_players').select('id').eq('lobby_id',MP.lobby.id);
+    if(data&&data.length>=2){
+      clearInterval(_hostPollInterval);_hostPollInterval=null;
+      await mpRefreshPlayers();
+      if(MP.players.length>=2)mpCheckAutoStart();
+    }
+  },3000);
+}
+
+function mpStopMatchmaking(){
+  mmState='idle';mmTime=0;
+  clearInterval(MP._searchInterval);
+  if(_hostPollInterval){clearInterval(_hostPollInterval);_hostPollInterval=null;}
+  MP._searching=false;
+}
+
+// Subscribe and wait for SUBSCRIBED status before continuing
+function mpSubscribeAsync(lobbyId){
+  return new Promise((resolve)=>{
+    if(MP.channel)MP.channel.unsubscribe();
+    MP.channel=sb.channel('lobby-'+lobbyId,{config:{broadcast:{self:true}}});
+
+    MP.channel.on('postgres_changes',{event:'*',schema:'public',table:'sv_players',filter:`lobby_id=eq.${lobbyId}`},()=>{mpRefreshPlayers();});
+
+    MP.channel.on('broadcast',{event:'player-left'},(payload)=>{
+      let d=payload.payload;
+      if(!d||d.uid===S.user?.id)return;
+      mpToast(S.lang==='en'?`${d.nick} left the game`:`${d.nick} opuścił grę`);
+      MP.players=MP.players.filter(p=>p.user_id!==d.uid);
+      let activePlayers=MP.players.filter(p=>p.user_id!==d.uid);
+      if(['mpgame','mpcountdown','mpsearch'].includes(S.v)&&activePlayers.length<=1){
+        clearInterval(MP.roundTimerInterval);
+        if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+        let el15=document.getElementById('mp15s');if(el15)el15.remove();
+        mpToast(S.lang==='en'?'You win! All opponents left.':'Wygrywasz! Wszyscy przeciwnicy wyszli.');
+        setTimeout(()=>{S.v='mpresults';RR();},2500);
+        return;
+      }
+      if(S.v==='mpwait')RR();
+    });
+
+    MP.channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'sv_lobbies',filter:`id=eq.${lobbyId}`},async(payload)=>{
+      MP.lobby=payload.new;
+      if(payload.new.status==='playing'&&(S.v==='mpwait'||S.v==='mpsearch')){
+        MP.locs=payload.new.locs||[];
+        MP.round=0;MP.score=0;MP.roundResults=[];MP._guessed=false;
+        MP._revealSent=false;MP._revealShown=false;
+        if(payload.new.mode==='mm')MP.rushMode=true;
+        mpStopMatchmaking();
+        S.v='mpcountdown';RR();
+      }
+      if(payload.new.status==='finished'&&S.v==='mpgame'){
+        await mpRefreshPlayers();S.v='mpresults';RR();
+      }
+    });
+
+    MP.channel.on('broadcast',{event:'player-guessed'},(payload)=>{
+      if(payload.payload&&payload.payload.uid===S.user?.id)return;
+      let isRush=MP.rushMode||(MP.lobby&&MP.lobby.mode==='mm');
+      if(isRush&&!MP._15sTimer)mp15sCountdown();
+    });
+
+    MP.channel.on('broadcast',{event:'round-reveal'},(payload)=>{
+      let d=payload.payload;
+      if(d&&d.guesses)mpShowRoundReveal(d.guesses,d.round);
+    });
+
+    MP.channel.on('broadcast',{event:'next-round'},(payload)=>{
+      if(!MP.isHost){MP.round=payload.payload.round-1;_nextVotes.clear();mpAdvanceRound();}
+    });
+
+    MP.channel.on('broadcast',{event:'vote-next'},(payload)=>{
+      _nextVotes.add(payload.payload.uid);
+      let needed=Math.ceil(MP.players.length/2);
+      if(MP.isHost&&_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
+    });
+
+    MP.channel.on('broadcast',{event:'game-settings'},(payload)=>{
+      if(payload.payload){
+        MP.upsideDown=!!payload.payload.upsideDown;
+        MP.rushMode=!!payload.payload.rushMode;
+      }
+    });
+
+    MP.channel.on('broadcast',{event:'rematch'},()=>{
+      if(MP.isHost)return;
+      MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
+      MP._guessed=false;MP._autoStarting=false;
+      MP._revealSent=false;MP._revealShown=false;
+      clearInterval(MP.roundTimerInterval);
+      if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+      if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+      MP.svPano=null;MP.guessMarker=null;_nextVotes.clear();
+      if(MP.lobby)MP.lobby.status='waiting';
+      mpRefreshPlayers().then(()=>{S.v='mpwait';RR();});
+    });
+
+    MP.channel.subscribe((status)=>{
+      if(status==='SUBSCRIBED')resolve();
+    });
+    setTimeout(resolve,3000);
+  });
+}
+
+// Host: auto-start when 2nd player joins mm lobby
+async function mpCheckAutoStart(){
+  if(!MP.lobby||!MP.isHost)return;
+  if(MP.lobby.mode!=='mm'||MP.players.length<2||MP.lobby.status!=='waiting')return;
+  if(MP._autoStarting)return;
+  MP._autoStarting=true;
+  clearInterval(MP._searchInterval);
+  if(_hostPollInterval){clearInterval(_hostPollInterval);_hostPollInterval=null;}
+  mmState='found';
+  if(S.v==='mpsearch')RR();
+  setTimeout(()=>{
+    mmState='loading';
+    if(S.v==='mpsearch')RR();
+    setTimeout(()=>{mpStartGame();},1200);
+  },2500);
+}
+
+// ══════════════════════════════════════════
+// 15-SECOND COUNTDOWN (rush mode)
+// ══════════════════════════════════════════
+function mp15sCountdown(){
+  if(MP._15sTimer)return;
+
+  MP._15sStart=Date.now();
+  let wrap=document.querySelector('.svg-wrap');
+  if(wrap){
+    let cd=document.createElement('div');cd.id='mp15s';cd.className='mp-countdown';
+    cd.innerHTML='15';
+    wrap.appendChild(cd);
+    setTimeout(()=>cd.classList.add('show'),50);
+  }
+  MP._15sTimer=setInterval(()=>{
+    if(MP._revealShown){clearInterval(MP._15sTimer);MP._15sTimer=null;return;}
+    let left=15-Math.floor((Date.now()-MP._15sStart)/1000);
+    let el=document.getElementById('mp15s');
+    if(el)el.innerHTML=left<=0?'0':left;
+    let te=document.getElementById('svtimer');
+    if(te&&!MP._revealShown){te.textContent=left+'s';te.style.color='#e05c6c';}
+    if(left<=0){
+      clearInterval(MP._15sTimer);MP._15sTimer=null;
+      if(!MP._guessed)mpTimeUp();
+    }
+  },200);
+}
+
+// ══════════════════════════════════════════
+// FRIEND INVITE FROM WAITING ROOM
+// ══════════════════════════════════════════
+async function mpInviteFriendFromLobby(uid,nick){
+  if(!MP.lobby)return;
+  await mpSendInvite(uid,nick);
+  let el=document.getElementById('inv-'+uid);
+  if(el){el.textContent='✓';el.disabled=true;}
+}
+// Quick invite: create room + invite friend in one click
+async function mpQuickInvite(uid,nick){
+  if(!S.user)return;
+  if(!MP.lobby){
+    MP.mode='all';MP.rounds=5;MP.timeLimit=0;MP.rushMode=false;
+    let lobby=await mpCreateLobby({mode:'all',rounds:5,timeLimit:0});
+    if(!lobby)return;
+  }
+  await mpSendInvite(uid,nick);
+  S.v='mpwait';RR();
+}
+
+// ══════════════════════════════════════════
+// RENDER: MP LOBBY (main hub)
+// ══════════════════════════════════════════
+function rMpLobby(a){
+  if(!S.user){goPage('auth.html',{return:'multiplayer.html'});return;}
+
+  a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('streetvox.html')">← StreetVox</button>${accountPill()}</div>
+<div class="sv-hub-hero fi" style="padding-bottom:16px">
+<div class="sv-hub-icon">👥</div>
+<div class="sv-hub-logo"><span style="color:var(--text)">Multi</span><span style="color:var(--gold)">player</span></div>
+<p class="sv-hub-sub">${S.lang==='en'?'Compete with other players in real time':'Rywalizuj z innymi graczami w czasie rzeczywistym'}</p>
+</div>
+<div class="sv-hub-cards">
+<button class="sv-hub-card mp-quick fi d2" onclick="mpStartMatchmaking()">
+<div class="sv-hc-icon">⚡</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">${S.lang==='en'?'Quick match · 1v1':'Szybki mecz · 1v1'}</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Instant matchmaking — 5 rounds, rush mode enabled. First to guess triggers 15s for opponent':'Automatyczne dopasowanie — 5 rund, tryb rush. Kto zgadnie pierwszy, uruchamia 15s'}</div>
+<div class="sv-hc-tags"><span class="sv-hc-tag">5 ${S.lang==='en'?'rounds':'rund'}</span><span class="sv-hc-tag">${S.lang==='en'?'Rush 15s':'Rush 15s'}</span><span class="sv-hc-tag">${S.lang==='en'?'Random':'Losowy'}</span></div>
+</div>
+<div class="sv-hc-arrow">⚔️</div>
+</button>
+<button class="sv-hub-card fi d3" onclick="S.v='mpcreate';RR()">
+<div class="sv-hc-icon">🏠</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">${S.lang==='en'?'Private room':'Prywatny pokój'}</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Create a custom room — choose mode, rounds, time, and invite friends':'Stwórz pokój — wybierz tryb, rundy, czas i zaproś znajomych'}</div>
+<div class="sv-hc-tags"><span class="sv-hc-tag">${S.lang==='en'?'Custom settings':'Własne ustawienia'}</span><span class="sv-hc-tag">${S.lang==='en'?'2-8 players':'2-8 graczy'}</span></div>
+</div>
+<div class="sv-hc-arrow">→</div>
+</button>
+</div>
+<button class="bk fi d5" onclick="goPage('friends.html')" style="margin-top:8px">👥 ${S.lang==='en'?'Manage friends':'Zarządzaj znajomymi'}</button>
+</div></div>`;
+}
+
+// ══════════════════════════════════════════
+// RENDER: MATCHMAKING SEARCH
+// ══════════════════════════════════════════
+function rMpSearch(a){
+  let icon,status,sub='';
+  if(mmState==='loading'){
+    let names=MP.players.map(p=>`<b style="color:${p.user_id===S.user?.id?'var(--gold)':'var(--text)'}">${p.nickname||'?'}</b>`).join(' <span style="color:var(--text2);font-size:11px">VS</span> ');
+    icon='<div style="font-size:48px">⚔️</div>';
+    status=names||'...';
+    sub=`<div style="font-size:13px;color:var(--text2);margin-top:8px">${S.lang==='en'?'Starting game...':'Uruchamianie gry...'}</div>`;
+  }else if(mmState==='found'){
+    let names=MP.players.map(p=>`<b style="color:${p.user_id===S.user?.id?'var(--gold)':'var(--text)'}">${p.nickname||'?'}</b>`).join(' <span style="color:var(--text2);font-size:11px">VS</span> ');
+    icon='<div style="font-size:48px">🎯</div>';
+    status=S.lang==='en'?'Opponent found!':'Znaleziono przeciwnika!';
+    sub=`<div style="font-size:18px;margin-top:12px">${names}</div>`;
+  }else{
+    icon=`<div style="position:relative;width:100px;height:100px;margin:0 auto;overflow:visible"><div class="globe-ring"></div><div class="globe"><div class="globe-line gl1"></div><div class="globe-line gl2"></div><div class="globe-line gl3"></div></div><div class="orbit-text"><svg viewBox="0 0 220 220"><defs><path id="lcp2" d="M110,110 m-98,0 a98,98 0 1,1 196,0 a98,98 0 1,1 -196,0"/></defs><text><textPath href="#lcp2">GEOVOX · GEOVOX · GEOVOX · </textPath></text></svg></div></div>`;
+    status=S.lang==='en'?'Searching for opponent...':'Wyszukiwanie przeciwnika...';
+    sub=`<div style="font-size:12px;color:var(--text2);margin-top:4px">${S.lang==='en'?'Players online':'Graczy online'}: ${onlineCount||1}</div>`;
+  }
+  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div class="mpw-search">
+<div id="mmIcon">${icon}</div>
+<div style="font-size:15px;color:var(--text);font-weight:600;margin-top:8px">${status}</div>
+<div style="font-family:var(--mono);font-size:24px;color:var(--gold);margin:12px 0" id="mmTime">${fmtTime(mmTime)}</div>
+${sub}
+${mmState==='searching'?`<button class="leave" onclick="mpStopMatchmaking();mpLeaveLobby()" style="margin-top:24px;padding:10px 28px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);font-weight:600;cursor:pointer">${t('mpCancel')}</button>`:''}
+</div></div></div>`;
+}
+
+// ══════════════════════════════════════════
+// RENDER: CREATE PRIVATE ROOM
+// ══════════════════════════════════════════
+function rMpCreate(a){
+  let modeCards=SV_MODES.map(m=>{
+    let svMN={all:{n:t('svAll'),d:t('svAllD')},capitals:{n:t('svCap'),d:t('svCapD')},cities:{n:t('svCity'),d:t('svCityD')}};
+    return `<button class="mcard fi d3 ${MP.mode===m.id?'sv-active':''}" onclick="MP.mode='${m.id}';RR()" style="text-align:left${MP.mode===m.id?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${m.icon}</span><div><div class="ti">${svMN[m.id].n}</div><div class="ds">${svMN[m.id].d}</div></div></button>`;
+  }).join('');
+  let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${MP.timeLimit===v?' sv-sel':''}" onclick="MP.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
+  let plOpts=[2,3,4,5,6,7,8].map(v=>`<button class="sv-opt${MP.maxPlayers===v?' sv-sel':''}" onclick="MP.maxPlayers=${v};RR()">${v}</button>`).join('');
+  let pl=S.lang!=='en';
+  let modCards=`<button class="mcard fi d3 ${MP.rushMode?'sv-active':''}" onclick="MP.rushMode=!MP.rushMode;RR()" style="text-align:left${MP.rushMode?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">⚡</span><div><div class="ti">${pl?'Tryb rush':'Rush mode'}</div><div class="ds">${pl?'15 sekund na zgadnięcie po pierwszym graczu':'15 seconds to guess after first player'}</div></div></button><button class="mcard fi d3 ${MP.upsideDown?'sv-active':''}" onclick="MP.upsideDown=!MP.upsideDown;RR()" style="text-align:left${MP.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">🙃</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
+
+  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><button class="bk" onclick="S.v='mplobby';RR()">← ${t('back')}</button>
+<div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🏠 ${t('mpCreate')}</div>
+<h2 class="fi d1">${S.lang==='en'?'Room settings':'Ustawienia pokoju'}</h2>
+<div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" min="1" max="20" value="${MP.rounds}" oninput="MP.rounds=+this.value;document.getElementById('mpRval').textContent=this.value"><span class="sv-rval" id="mpRval">${MP.rounds}</span></div></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${S.lang==='en'?'Max players':'Maks. graczy'}</label><div class="sv-opts">${plOpts}</div></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${pl?'Modyfikatory':'Modifiers'}</label>${modCards}</div>
+<button class="sv-start fi d4" onclick="mpDoCreateRoom()">${S.lang==='en'?'🏠 Create room':'🏠 Stwórz pokój'}</button>
+</div></div>`;
+}
+
+async function mpDoCreateRoom(){
+  let lobby=await mpCreateLobby({mode:MP.mode,rounds:MP.rounds,timeLimit:MP.timeLimit});
+  if(lobby){S.v='mpwait';RR();}
+}
+
+// ══════════════════════════════════════════
+// RENDER: WAITING ROOM (invite-only)
+// ══════════════════════════════════════════
+function rMpWait(a){
+  if(!MP.lobby){S.v='mplobby';RR();return;}
+  let playerList=MP.players.map(p=>{
+    let isHost=p.user_id===MP.lobby.host_id;
+    let isMe=p.user_id===S.user?.id;
+    return `<div class="mpw-player"><div class="dot"></div><div class="nick">${p.nickname||'?'}${isMe?' ('+t('mpYou')+')':''}</div>${isHost?'<span class="host-tag">HOST</span>':''}</div>`;
+  }).join('');
+
+  let frInvite=friendsData.accepted.map(f=>{
+    let alreadyIn=MP.players.some(p=>p.user_id===f.uid);
+    return `<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts">${alreadyIn?`<span style="font-size:11px;color:var(--correct)">✓</span>`:`<button class="inv" id="inv-${f.uid}" onclick="mpInviteFriendFromLobby('${f.uid}','${f.nick}')">${S.lang==='en'?'Invite':'Zaproś'}</button>`}</div></div>`;
+  }).join('');
+
+  a.innerHTML=`<div class="mpw-scr"><div class="mpw-in"><div style="font-size:48px;margin-bottom:8px">🏠</div>
+<h2 class="fi d1" style="margin:0 0 4px">${S.lang==='en'?'Private room':'Prywatny pokój'}</h2>
+<div style="font-size:12px;color:var(--text2);margin-bottom:16px">${S.lang==='en'?'Invite friends to join':'Zaproś znajomych do gry'}</div>
+<div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:8px">${t('mpPlayers')} (${MP.players.length})</div>
+<div class="mpw-players">${playerList}</div>
+${friendsData.accepted.length?`<div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin:16px 0 8px">${S.lang==='en'?'Invite friends':'Zaproś znajomych'}</div>${frInvite}`:''}
+<div class="mpw-btns" style="margin-top:20px">${MP.isHost?`<button class="start" onclick="mpStartGame()" ${MP.players.length<2?'disabled':''}>${t('mpStart')}</button>`:`<div style="font-size:12px;color:var(--text2)">${t('mpStartWhen')}</div>`}<button class="leave" onclick="mpLeaveLobby()">${t('mpLeave')}</button></div>
+</div></div>`;
+}
+
+// ══════════════════════════════════════════
+// COUNTDOWN SCREEN (3-2-1-START)
+// ══════════════════════════════════════════
+function rMpCountdown(a){
+  let playerCards=MP.players.map(p=>{
+    let isMe=p.user_id===S.user?.id;
+    return `<div class="mpc-card${isMe?' mpc-me':''}" id="mpc-${p.user_id}">
+<div class="mpc-nick">${p.nickname||'?'}</div>
+<div class="mpc-stats-row" id="mpcStats-${p.user_id}"><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'games':'gier'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'avg':'średnia'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'best':'najlepszy'}</span></div><div class="mpc-stat"><span class="mpc-sv">—</span><span class="mpc-sl">${S.lang==='en'?'wins':'wygrane'}</span></div></div>
+</div>`;
+  });
+  let sep=MP.players.length===2?'<div class="mpc-vs-big">VS</div>':'<div class="mpc-vs-big">⚔️</div>';
+  let cards=playerCards.join(sep);
+
+  a.innerHTML=`<div class="mpc-scr"><div class="mpc-cards fi">${cards}</div><div class="mpc-num" id="mpcNum">5</div></div>`;
+
+  MP.players.forEach(async(p)=>{
+    try{
+      const{data}=await sb.from('sv_results').select('score,max_score,is_win,game_type').eq('user_id',p.user_id);
+      let el=document.getElementById('mpcStats-'+p.user_id);
+      if(!el||!data)return;
+      let games=data.length;
+      let avg=games?Math.round(data.reduce((a,r)=>a+(r.score||0),0)/games):0;
+      let best=games?Math.max(...data.map(r=>r.score||0)):0;
+      let wins=data.filter(r=>r.is_win).length;
+      el.innerHTML=`<div class="mpc-stat"><span class="mpc-sv">${games}</span><span class="mpc-sl">${S.lang==='en'?'games':'gier'}</span></div><div class="mpc-stat"><span class="mpc-sv">${avg}</span><span class="mpc-sl">${S.lang==='en'?'avg':'średnia'}</span></div><div class="mpc-stat"><span class="mpc-sv">${best}</span><span class="mpc-sl">${S.lang==='en'?'best':'najlepszy'}</span></div><div class="mpc-stat"><span class="mpc-sv">${wins}</span><span class="mpc-sl">${S.lang==='en'?'wins':'wygrane'}</span></div>`;
+    }catch(e){}
+  });
+
+  let nums=['4','3','2','1','START!'];
+  let i=0;
+  let iv=setInterval(()=>{
+    let el=document.getElementById('mpcNum');
+    if(!el){clearInterval(iv);return;}
+    if(i<nums.length){
+      el.classList.remove('pop');void el.offsetWidth;
+      el.textContent=nums[i];
+      el.classList.add('pop');
+      i++;
+    }else{
+      clearInterval(iv);
+      setTimeout(()=>{S.v='mpgame';RR();},500);
+    }
+  },900);
+  setTimeout(()=>{let el=document.getElementById('mpcNum');if(el)el.classList.add('pop');},100);
+}
+
+// ══════════════════════════════════════════
+// MP GAME
+// ══════════════════════════════════════════
+function rMpGame(a){
+  if(!MP.lobby||!MP.locs.length){S.v='mplobby';RR();return;}
+  MP._revealSent=false;MP._revealShown=false;
+  let loc=MP.locs[MP.round];
+  let isRush=MP.rushMode||(MP.lobby.mode==='mm');
+  let timeTxt;
+  if(isRush||!MP.timeLimit){
+    timeTxt=`<div class="svg-timer" id="svtimer" style="color:var(--text2)">0s</div>`;
+  }else{
+    timeTxt=`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${MP.timeLimit}s</div>`;
+  }
+
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="mpEndGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${MP.round+1} / ${MP.locs.length}</div><div class="svg-pts">⭐ ${MP.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="mp-scoreboard" id="mpScoreboard"></div><div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="mpGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="mpDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
+
+  MP._startLat=loc.lat;MP._startLng=loc.lng;MP._guessed=false;
+  MP._15sTimer=null;MP._15sStart=null;
+
+  let svService2=new google.maps.StreetViewService();
+  svService2.getPanorama({location:{lat:loc.lat,lng:loc.lng},radius:5000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR},
+  (data,status)=>{
+    let pos=status===google.maps.StreetViewStatus.OK?data.location.latLng:{lat:loc.lat,lng:loc.lng};
+    MP.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),{
+      position:pos,pov:{heading:Math.random()*360,pitch:0},zoom:0,
+      disableDefaultUI:true,showRoadLabels:false,linksControl:true,panControl:true,zoomControl:true,addressControl:false,fullscreenControl:false
+    });
+    MP.svPano.addListener('pov_changed',()=>{updateCompassHeading(MP.svPano.getPov().heading);});
+    if(MP.upsideDown){let pe=document.getElementById('svpano');if(pe)pe.style.transform='scaleY(-1)';}
+  });
+  let miniEl=document.getElementById('svmini');
+  MP.miniMap=L.map(miniEl,{attributionControl:false,zoomControl:false}).setView([20,0],1);
+  L.tileLayer(gpTileUrl(),{maxZoom:18}).addTo(MP.miniMap);
+  miniEl?.addEventListener('mouseenter',()=>{setTimeout(()=>{if(MP.miniMap)MP.miniMap.invalidateSize();},50);});
+  miniEl?.addEventListener('mouseleave',()=>{setTimeout(()=>{if(MP.miniMap)MP.miniMap.invalidateSize();},50);});
+  MP.guessMarker=null;MP.guessLat=null;MP.guessLng=null;
+  MP.miniMap.on('click',e=>{
+    if(MP._guessed)return;
+    MP.guessLat=e.latlng.lat;MP.guessLng=e.latlng.lng;
+    if(MP.guessMarker)MP.miniMap.removeLayer(MP.guessMarker);
+    MP.guessMarker=L.circleMarker([MP.guessLat,MP.guessLng],{radius:6,color:'#d4a843',fillColor:'#f0c850',fillOpacity:1,weight:2}).addTo(MP.miniMap);
+    let btn=document.getElementById('svguess');if(btn)btn.disabled=false;
+  });
+
+  MP.timerStart=Date.now();
+  clearInterval(MP.roundTimerInterval);
+  if(MP.timeLimit){
+    MP.roundTimerInterval=setInterval(()=>{
+      let el=document.getElementById('svtimer');
+      let left=MP.timeLimit-Math.floor((Date.now()-MP.timerStart)/1000);
+      if(left<=0){clearInterval(MP.roundTimerInterval);mpTimeUp();return;}
+      if(el&&!MP._15sTimer)el.textContent=left+'s';
+    },500);
+  }else{
+    MP.roundTimerInterval=setInterval(()=>{
+      let el=document.getElementById('svtimer');
+      if(el&&!MP._15sTimer)el.textContent=Math.floor((Date.now()-MP.timerStart)/1000)+'s';
+    },500);
+  }
+  mpUpdateScoreboard();
+  gpApplyCompass();_gearOpen=false;
+}
+
+function mpGoBack(){
+  if(MP.svPano&&MP._startLat!=null)MP.svPano.setPosition({lat:MP._startLat,lng:MP._startLng});
+}
+
+function mpUpdateScoreboard(){
+  let el=document.getElementById('mpScoreboard');if(!el)return;
+  let sorted=[...MP.players].sort((a,b)=>(b.score||0)-(a.score||0));
+  el.innerHTML=sorted.map(p=>{
+    let isMe=p.user_id===S.user?.id;
+    let roundDone=(p.current_round||0)>MP.round;
+    return `<div class="mp-sb-row"><span class="mp-sb-nick${isMe?' you':''}">${p.nickname||'?'}</span><span class="mp-sb-pts"><span class="mp-sb-status ${roundDone?'done':'guessing'}"></span></span></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// GUESS + ROUND FLOW
+// ══════════════════════════════════════════
+async function mpDoGuess(){
+  if(MP._guessed)return;
+  MP._guessed=true;
+
+  clearInterval(MP.roundTimerInterval);
+
+  let loc=MP.locs[MP.round];
+  let dist=MP.guessLat!=null?hav(MP.guessLat,MP.guessLng,loc.lat,loc.lng):99999;
+  let pts=svCalcScore(dist);
+  MP.score+=pts;
+  MP.roundResults.push({name:loc.name,dist,pts,guessLat:MP.guessLat,guessLng:MP.guessLng});
+
+  await sb.from('sv_players').update({score:MP.score,current_round:MP.round+1,round_results:MP.roundResults}).eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
+
+  let isRush=MP.rushMode||(MP.lobby.mode==='mm');
+  if(isRush&&MP.channel){
+    MP.channel.send({type:'broadcast',event:'player-guessed',payload:{uid:S.user.id,nick:S.nickname}});
+    if(!MP._15sTimer)mp15sCountdown();
+  }
+
+  let guessBtn=document.getElementById('svguess');if(guessBtn)guessBtn.style.display='none';
+  let wrap=document.querySelector('.svg-wrap');
+  if(wrap){
+    let wb=document.createElement('div');wb.id='mpWaitBadge';wb.className='mp-wait-badge fi';
+    wb.innerHTML=`<div class="mpw-spinner" style="width:20px;height:20px;border-width:2px"></div><span>${S.lang==='en'?'Waiting for other players...':'Czekam na innych graczy...'}</span>`;
+    wrap.appendChild(wb);
+    setTimeout(()=>wb.classList.add('show'),50);
+  }
+}
+
+function mpTimeUp(){
+  if(MP._guessed)return;
+  if(MP.guessLat!=null){mpDoGuess();return;}
+  MP._guessed=true;
+  MP.roundResults.push({name:MP.locs[MP.round].name,dist:99999,pts:0,guessLat:null,guessLng:null});
+  sb.from('sv_players').update({score:MP.score,current_round:MP.round+1,round_results:MP.roundResults}).eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id);
+  let guessBtn=document.getElementById('svguess');if(guessBtn)guessBtn.style.display='none';
+  let wrap=document.querySelector('.svg-wrap');
+  if(wrap){
+    let wb=document.createElement('div');wb.id='mpWaitBadge';wb.className='mp-wait-badge fi show';
+    wb.innerHTML=`<span>⏰ ${t('svTimeUp')} — ${S.lang==='en'?'Waiting...':'Czekam...'}</span>`;
+    wrap.appendChild(wb);
+  }
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  if(MP.isHost&&!MP._revealSent){
+    let _pollCount=0;
+    let _pollIv=setInterval(async()=>{
+      _pollCount++;
+      await mpRefreshPlayers();
+      let allDone=MP.players.every(p=>(p.current_round||0)>MP.round);
+      if(allDone||_pollCount>=4){
+        clearInterval(_pollIv);
+        if(MP._revealSent)return;
+        MP._revealSent=true;
+        let guesses=MP.players.map(p=>{
+          let rr=p.round_results?p.round_results[MP.round]:null;
+          return{nick:p.nickname||'?',uid:p.user_id,lat:rr?rr.guessLat:null,lng:rr?rr.guessLng:null,dist:rr?rr.dist:99999,pts:rr?rr.pts:0};
+        });
+        MP.channel.send({type:'broadcast',event:'round-reveal',payload:{guesses,round:MP.round}});
+        mpShowRoundReveal(guesses,MP.round);
+      }
+    },1000);
+  }
+}
+
+// ══════════════════════════════════════════
+// ROUND REVEAL (all players' guesses on map)
+// ══════════════════════════════════════════
+function mpShowRoundReveal(guesses,roundIdx){
+  if(MP._revealShown)return;
+  MP._revealShown=true;
+  clearInterval(MP.roundTimerInterval);MP.roundTimerInterval=null;
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  MP._15sStart=null;
+  let el15=document.getElementById('mp15s');if(el15)el15.remove();
+  let svTimerEl=document.getElementById('svtimer');if(svTimerEl)svTimerEl.style.display='none';
+  let wb=document.getElementById('mpWaitBadge');if(wb)wb.remove();
+  let loc=MP.locs[roundIdx];
+  let myResult=MP.roundResults[roundIdx];
+
+  let myPts=myResult?myResult.pts:0;
+  let bestPts=Math.max(...guesses.map(g=>g.pts));
+  let iWon=myPts>=bestPts&&myPts>0;
+  sfx(iWon?'correct':'wrong');
+
+  let miniEl=document.getElementById('svmini');
+  if(miniEl)miniEl.classList.add('sv-expanded');
+  let topbar=document.querySelector('.svg-topbar');if(topbar)topbar.style.display='none';
+  let sb2=document.getElementById('mpScoreboard');if(sb2)sb2.style.display='none';
+
+  setTimeout(()=>{
+    if(!MP.miniMap)return;
+    MP.miniMap.invalidateSize();
+    let allPts=[[loc.lat,loc.lng]];
+
+    L.circleMarker([loc.lat,loc.lng],{radius:10,color:'#6ec97a',fillColor:'#6ec97a',fillOpacity:.8,weight:2}).addTo(MP.miniMap);
+    L.marker([loc.lat,loc.lng],{icon:L.divIcon({className:'',html:`<div class="gl ok" style="background:rgba(110,201,122,.82);white-space:nowrap;font-size:12px;padding:3px 8px">${loc.name}</div>`,iconSize:null,iconAnchor:[0,0]})}).addTo(MP.miniMap);
+
+    let colors=['#d4a843','#5b9bd5','#e05c6c','#8fce00','#ff6b9d','#00c9a7','#c084fc','#fb923c'];
+    guesses.forEach((g,i)=>{
+      if(g.lat==null||g.lng==null)return;
+      let col=colors[i%colors.length];
+      let isMe=g.uid===S.user?.id;
+      allPts.push([g.lat,g.lng]);
+      L.circleMarker([g.lat,g.lng],{radius:isMe?7:6,color:col,fillColor:col,fillOpacity:isMe?1:.7,weight:isMe?3:2}).addTo(MP.miniMap);
+      L.marker([g.lat,g.lng],{icon:L.divIcon({className:'',html:`<div style="background:${col};color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;white-space:nowrap;font-weight:${isMe?'800':'600'};font-family:var(--body)">${g.nick}${isMe?' ('+t('mpYou')+')':''}</div>`,iconSize:null,iconAnchor:[0,-12]})}).addTo(MP.miniMap);
+      L.polyline([[g.lat,g.lng],[loc.lat,loc.lng]],{color:col,weight:isMe?2:1,dashArray:'6,8',opacity:.5}).addTo(MP.miniMap);
+    });
+
+    if(allPts.length>1)MP.miniMap.flyToBounds(L.latLngBounds(allPts),{padding:[60,60],duration:.6});
+    else MP.miniMap.flyTo([loc.lat,loc.lng],4,{duration:.6});
+  },300);
+
+  setTimeout(()=>{
+    let distTxt=myResult?((myResult.dist<1?`${Math.round(myResult.dist*1000)}m`:myResult.dist<100?`${myResult.dist.toFixed(1)}km`:`${Math.round(myResult.dist)}km`)):'—';
+    let pts=myResult?myResult.pts:0;
+    let emoji=pts>=4500?'🎯':pts>=3000?'👍':pts>=1000?'🤔':'😅';
+    let sorted=[...guesses].sort((a,b)=>b.pts-a.pts);
+    let scRows=sorted.map(g=>{
+      let isMe=g.uid===S.user?.id;
+      let gd=g.dist<1?`${Math.round(g.dist*1000)}m`:g.dist<100?`${g.dist.toFixed(1)}km`:`${Math.round(g.dist)}km`;
+      return `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px"><span style="color:${isMe?'var(--gold)':'var(--text2)'};font-weight:${isMe?'700':'400'}">${g.nick}</span><span style="font-family:var(--mono);color:var(--text2)">${gd} · +${g.pts}</span></div>`;
+    }).join('');
+    let nextBtn=`<button id="mpNextBtn" onclick="mpVoteNext()" style="padding:10px 28px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px">${S.lang==='en'?'Next round →':'Następna runda →'}</button>`;
+    let ov=document.createElement('div');ov.className='svg-result-over-map';
+    ov.innerHTML=`<div class="svg-result-card" style="max-width:320px"><div style="font-size:28px">${emoji}</div><div style="font-size:13px;color:var(--text2)">${loc.name}</div><div class="svg-dist">${distTxt}</div><div class="svg-score">+${pts} ${t('svPo')}</div><div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);width:100%">${scRows}</div>${nextBtn}</div>`;
+    let wrap=document.querySelector('.svg-wrap');if(wrap)wrap.appendChild(ov);
+    setTimeout(()=>ov.classList.add('show'),50);
+  },600);
+}
+
+// ══════════════════════════════════════════
+// NEXT ROUND (vote-based)
+// ══════════════════════════════════════════
+function mpVoteNext(){
+  let btn=document.getElementById('mpNextBtn');
+  if(btn){btn.textContent='✓';btn.disabled=true;}
+  if(MP.isHost){
+    _nextVotes.clear();
+    mpNextRound();
+    return;
+  }
+  _nextVotes.add(S.user?.id);
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'vote-next',payload:{uid:S.user.id}});
+  let needed=Math.ceil(MP.players.length/2);
+  if(_nextVotes.size>=needed){_nextVotes.clear();mpNextRound();}
+}
+
+function mpNextRound(){
+  if(!MP.isHost)return;
+  MP._revealSent=false;MP._revealShown=false;_nextVotes.clear();
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'next-round',payload:{round:MP.round+1}});
+  mpAdvanceRound();
+}
+
+function mpAdvanceRound(){
+  MP.round++;
+  MP._guessed=false;MP._revealSent=false;MP._revealShown=false;
+  if(MP.round>=MP.locs.length){
+    if(MP.isHost)sb.from('sv_lobbies').update({status:'finished'}).eq('id',MP.lobby.id);
+    mpRefreshPlayers().then(()=>{S.v='mpresults';RR();});
+    return;
+  }
+  if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+  MP.svPano=null;MP.guessMarker=null;
+  clearInterval(MP.roundTimerInterval);
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  RR();
+}
+
+async function mpEndGame(){
+  clearInterval(MP.roundTimerInterval);
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+  MP.svPano=null;
+  if(MP.channel&&MP.lobby){
+    try{await MP.channel.send({type:'broadcast',event:'player-left',payload:{uid:S.user?.id,nick:S.nickname||'?'}});}catch(e){}
+    await new Promise(r=>setTimeout(r,200));
+  }
+  if(MP.lobby)await sb.from('sv_players').delete().eq('lobby_id',MP.lobby.id).eq('user_id',S.user.id).catch(()=>{});
+  if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
+  if(MP.roundResults.length>0){S.v='mpresults';}else{S.v='mplobby';}
+  RR();
+}
+
+// ══════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════
+function rMpResults(a){
+  let sorted=[...MP.players].sort((a,b)=>(b.score||0)-(a.score||0));
+  let myPlayer=sorted.find(p=>p.user_id===S.user?.id);
+  let isWin=sorted[0]?.user_id===S.user?.id;
+  let opp=sorted.filter(p=>p.user_id!==S.user?.id).map(p=>p.nickname).join(', ');
+  if(!MP._resultSaved){
+    MP._resultSaved=true;
+    saveSvResult({type:'mp',mode:MP.lobby?.mode||'all',rounds:MP.locs.length,score:MP.score,maxScore:MP.locs.length*5000,details:MP.roundResults,isWin:isWin,opponent:opp||null});
+  }
+  let podium=sorted.slice(0,3).map((p,i)=>{
+    let medal=i===0?'🥇':i===1?'🥈':'🥉';
+    let isMe=p.user_id===S.user?.id;
+    return `<div class="mpr-place"><div class="mpr-medal">${medal}</div><div class="mpr-pnick" ${isMe?'style="color:var(--gold)"':''}>${p.nickname||'?'}${isMe?' ('+t('mpYou')+')':''}</div><div class="mpr-pscore">${p.score||0} ${t('svPts')}</div>${i===0?`<div class="mpr-winner">${t('mpWinner')}</div>`:''}</div>`;
+  }).join('');
+  let roundRows='';
+  for(let r=0;r<MP.locs.length;r++){
+    let loc=MP.locs[r];
+    let rows=sorted.map(p=>{
+      let rr=p.round_results?p.round_results[r]:null;
+      if(!rr)return `<div class="mpr-rnd-row"><span class="mpr-rnd-nick">${p.nickname}</span><span class="mpr-rnd-data">—</span></div>`;
+      let distTxt=rr.dist<1?`${Math.round(rr.dist*1000)}m`:rr.dist<100?`${rr.dist.toFixed(1)}km`:`${Math.round(rr.dist)}km`;
+      return `<div class="mpr-rnd-row"><span class="mpr-rnd-nick">${p.nickname}</span><span class="mpr-rnd-data">${distTxt} · +${rr.pts}</span></div>`;
+    }).join('');
+    roundRows+=`<div class="mpr-rnd"><div class="mpr-rnd-title">${t('mpRound')} ${r+1} — ${loc.name}</div>${rows}</div>`;
+  }
+  let isPrivate=MP.lobby&&MP.lobby.mode!=='mm';
+  let againBtn=isPrivate
+    ?(MP.isHost
+      ?`<button class="rb-f" onclick="mpRematch()">${S.lang==='en'?'🔄 Rematch':'🔄 Zagraj ponownie'}</button>`
+      :`<button class="rb-f" id="rematchWait" disabled style="opacity:.6">${S.lang==='en'?'Waiting for host...':'Czekam na hosta...'}</button>`)
+    :'';
+  a.innerHTML=`<div class="mpr-scr"><div class="mpr-in"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 class="fi d1">${t('mpResults')}</h2><div class="mpr-podium fi d2">${podium}</div><div class="mpr-rounds fi d3">${roundRows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="mpCleanup();goPage('streetvox.html')">${t('svBk')}</button>${isPrivate?'':'<button class="rb-f" onclick="mpCleanup();mpStartMatchmaking()">'+( S.lang==='en'?'⚡ New match':'⚡ Nowy mecz')+'</button>'}${againBtn}</div></div></div>`;
+}
+
+function mpCleanup(){
+  if(MP.channel){MP.channel.unsubscribe();MP.channel=null;}
+  MP.lobby=null;MP.players=[];MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
+  clearInterval(MP.roundTimerInterval);
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+  MP.svPano=null;MP._guessed=false;MP._searching=false;MP._autoStarting=false;
+  mmState='idle';_nextVotes.clear();
+}
+
+async function mpRematch(){
+  if(!MP.isHost||!MP.lobby)return;
+  await sb.from('sv_lobbies').update({status:'waiting',locs:null,started_at:null}).eq('id',MP.lobby.id);
+  await sb.from('sv_players').update({score:0,current_round:0,round_results:[]}).eq('lobby_id',MP.lobby.id);
+  MP.locs=[];MP.round=0;MP.score=0;MP.roundResults=[];MP._resultSaved=false;
+  MP._guessed=false;MP._autoStarting=false;
+  MP._revealSent=false;MP._revealShown=false;
+  clearInterval(MP.roundTimerInterval);
+  if(MP._15sTimer){clearInterval(MP._15sTimer);MP._15sTimer=null;}
+  if(MP.miniMap){MP.miniMap.remove();MP.miniMap=null;}
+  MP.svPano=null;MP.guessMarker=null;_nextVotes.clear();
+  if(MP.channel)MP.channel.send({type:'broadcast',event:'rematch',payload:{}});
+  await mpRefreshPlayers();
+  MP.lobby.status='waiting';
+  S.v='mpwait';RR();
+}
+
+// ══════════════════════════════════════════
+// VISIBILITY CHANGE (tab switch timer catchup)
+// ══════════════════════════════════════════
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    if(S.v==='mpgame'&&MP.timerStart){
+      let isRush=MP.rushMode||(MP.lobby&&MP.lobby.mode==='mm');
+      if(!isRush&&MP.timeLimit){
+        let left=MP.timeLimit-Math.floor((Date.now()-MP.timerStart)/1000);
+        if(left<=0&&!MP._guessed){clearInterval(MP.roundTimerInterval);mpTimeUp();}
+      }
+      if(MP._15sStart&&!MP._guessed){
+        let left=15-Math.floor((Date.now()-MP._15sStart)/1000);
+        if(left<=0){clearInterval(MP._15sTimer);MP._15sTimer=null;mpTimeUp();}
+      }
+    }
+  }
+});
+
+// ══════════════════════════════════════════
+// ROUTER
+// ══════════════════════════════════════════
+function RR(){
+  let a=document.getElementById('app');
+  switch(S.v){
+    case 'mplobby':rMpLobby(a);break;
+    case 'mpsearch':rMpSearch(a);break;
+    case 'mpcreate':rMpCreate(a);break;
+    case 'mpwait':rMpWait(a);break;
+    case 'mpcountdown':rMpCountdown(a);break;
+    case 'mpgame':rMpGame(a);break;
+    case 'mpresults':rMpResults(a);break;
+    default:S.v='mplobby';rMpLobby(a);break;
+  }
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+initPage().then(async()=>{
+  if(!S.user){goPage('auth.html',{return:'multiplayer.html'});return;}
+
+  // Init invite listener for incoming game invites
+  initInviteListener();
+
+  // Load friends for invite UI
+  await loadFriends();
+
+  // Handle deep-link invite from friends page
+  if(_inviteUid){
+    await mpQuickInvite(_inviteUid,_inviteNick||'?');
+    return;
+  }
+
+  S.v='mplobby';
+  RR();
+});
+
+</script>
+</body>
+</html>

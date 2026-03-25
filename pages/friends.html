@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GEOVOX — Friends</title>
+<link rel="apple-touch-icon" sizes="180x180" href="../favicon_io/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon_io/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon_io/favicon-16x16.png">
+<link rel="stylesheet" href="../css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+let friendsData={incoming:[],outgoing:[],accepted:[]};
+
+async function loadFriends(){
+  if(!S.user)return;
+  const{data}=await sb.from('friends').select('*').or(`user_id.eq.${S.user.id},friend_id.eq.${S.user.id}`);
+  if(!data){friendsData={incoming:[],outgoing:[],accepted:[]};return;}
+  let uids=new Set();
+  data.forEach(f=>{uids.add(f.user_id);uids.add(f.friend_id);});
+  uids.delete(S.user.id);
+  let nickMap={};
+  if(uids.size>0){
+    const{data:profiles}=await sb.from('user_profiles').select('user_id,nickname').in('user_id',[...uids]);
+    if(profiles)profiles.forEach(p=>nickMap[p.user_id]=p.nickname);
+  }
+  friendsData={incoming:[],outgoing:[],accepted:[]};
+  data.forEach(f=>{
+    let otherId=f.user_id===S.user.id?f.friend_id:f.user_id;
+    let nick=nickMap[otherId]||'?';
+    let item={id:f.id,uid:otherId,nick,status:f.status};
+    if(f.status==='accepted')friendsData.accepted.push(item);
+    else if(f.user_id===S.user.id)friendsData.outgoing.push(item);
+    else friendsData.incoming.push(item);
+  });
+}
+
+async function addFriend(){
+  let inp=document.getElementById('frNick');
+  let msg=document.getElementById('frMsg');
+  if(!inp||!msg)return;
+  let nick=inp.value.trim();
+  if(!nick)return;
+  if(nick===S.nickname){msg.className='fr-msg err';msg.textContent=t('frSelf');return;}
+  const{data}=await sb.from('user_profiles').select('user_id,nickname').eq('nickname',nick).limit(1);
+  if(!data||data.length===0){msg.className='fr-msg err';msg.textContent=t('frNotFound');return;}
+  let fid=data[0].user_id;
+  const{data:existing}=await sb.from('friends').select('id').or(`and(user_id.eq.${S.user.id},friend_id.eq.${fid}),and(user_id.eq.${fid},friend_id.eq.${S.user.id})`).limit(1);
+  if(existing&&existing.length>0){msg.className='fr-msg err';msg.textContent=t('frAlready');return;}
+  await sb.from('friends').insert({user_id:S.user.id,friend_id:fid,status:'pending'});
+  msg.className='fr-msg ok';msg.textContent=t('frSent');
+  inp.value='';
+  await loadFriends();RR();
+}
+
+async function acceptFriend(id){
+  await sb.from('friends').update({status:'accepted'}).eq('id',id);
+  await loadFriends();RR();
+}
+async function rejectFriend(id){
+  await sb.from('friends').delete().eq('id',id);
+  await loadFriends();RR();
+}
+async function removeFriend(id){
+  await sb.from('friends').delete().eq('id',id);
+  await loadFriends();RR();
+}
+
+function mpInviteFriend(uid,nick){
+  // In multi-page, redirect to multiplayer with invite param
+  goPage('multiplayer.html',{invite:uid,nick:nick});
+}
+
+function rFriends(a){
+  let inc=friendsData.incoming.map(f=>`<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts"><button class="acc" onclick="acceptFriend('${f.id}')">${t('frAccept')}</button><button class="rej" onclick="rejectFriend('${f.id}')">${t('frReject')}</button></div></div>`).join('');
+  let out=friendsData.outgoing.map(f=>`<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts"><span style="font-size:11px;color:var(--text2)">⏳ ${t('frPending')}</span></div></div>`).join('');
+  let acc=friendsData.accepted.map(f=>`<div class="fr-item"><span class="fr-nick">${f.nick}</span><div class="fr-acts"><button class="inv" onclick="mpInviteFriend('${f.uid}','${f.nick}')">🎮</button><button class="rej" onclick="removeFriend('${f.id}')">${t('frRemove')}</button></div></div>`).join('');
+  a.innerHTML=`<div class="fr-scr"><div class="fr-in"><button class="bk" onclick="history.back()">← ${t('back')}</button><h2 class="fi">${t('frTitle')}</h2><div class="fr-add fi d1"><input id="frNick" placeholder="${t('frAddP')}" onkeydown="if(event.key==='Enter')addFriend()"><button onclick="addFriend()">${t('frSend')}</button></div><div id="frMsg" class="fr-msg fi d1"></div>
+${friendsData.incoming.length?`<div class="fr-sec"><div class="fr-sec-title">📩 ${t('frIncoming')}</div>${inc}</div>`:''}
+${friendsData.outgoing.length?`<div class="fr-sec"><div class="fr-sec-title">📤 ${t('frOutgoing')}</div>${out}</div>`:''}
+<div class="fr-sec"><div class="fr-sec-title">👥 ${t('frAccepted')} (${friendsData.accepted.length})</div>${acc||`<div class="fr-empty">${t('frNone')}</div>`}</div>
+</div></div>`;
+}
+
+function RR(){rFriends(document.getElementById('app'));}
+
+initPage().then(()=>{
+  if(!S.user){goPage('auth.html',{return:'friends.html'});return;}
+  loadFriends().then(()=>RR());
+});
+</script>
+</body>
+</html>

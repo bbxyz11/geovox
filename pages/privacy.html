@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEOVOX — Privacy Policy</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon_io/favicon-32x32.png">
+<link rel="stylesheet" href="../css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+function rPrivacy(a){
+  let pl=S.lang!=='en';
+  a.innerHTML=`<div class="legal-page"><div class="legal-in"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button>
+<h2 class="fi">${pl?'Polityka prywatności':'Privacy Policy'}</h2>
+<div class="legal-date fi d1">${pl?'Ostatnia aktualizacja: 23 lutego 2026':'Last updated: February 23, 2026'}</div>
+<div class="legal-body fi d2">
+<h3>1. ${pl?'Administrator danych':'Data Controller'}</h3>
+<p>${pl?'Administratorem danych osobowych jest <b>Bartosz Budziszewski</b>, prowadzący serwis GEOVOX (geovox.pl). Kontakt: <b>kontakt@geovox.pl</b>.':'The data controller is <b>Bartosz Budziszewski</b>, operating the GEOVOX service (geovox.pl). Contact: <b>kontakt@geovox.pl</b>.'}</p>
+<h3>2. ${pl?'Jakie dane zbieramy':'What data we collect'}</h3>
+<p>${pl?'Przetwarzamy następujące dane:':'We process the following data:'}</p>
+<p>• ${pl?'<b>Dane z konta Google</b> — imię, adres e-mail, zdjęcie profilowe':'<b>Google account data</b> — name, email address, profile picture'}</p>
+<p>• ${pl?'<b>Nick użytkownika</b> — wybierany samodzielnie, widoczny publicznie w rankingach':'<b>Username</b> — chosen by the user, publicly visible in rankings'}</p>
+<p>• ${pl?'<b>Wyniki gier</b> — punkty, rundy, tryb gry, data rozgrywki':'<b>Game results</b> — scores, rounds, game mode, date of play'}</p>
+<p>• ${pl?'<b>Dane techniczne</b> — preferencje gry zapisywane lokalnie w przeglądarce (localStorage)':'<b>Technical data</b> — game preferences stored locally in the browser (localStorage)'}</p>
+<h3>3. ${pl?'Cel przetwarzania':'Purpose of processing'}</h3>
+<p>${pl?'Dane przetwarzamy w celu:':'We process data for the following purposes:'}</p>
+<p>• ${pl?'Zapewnienia funkcjonalności platformy (konto, rankingi, multiplayer, statystyki)':'Providing platform functionality (account, rankings, multiplayer, statistics)'}</p>
+<p>• ${pl?'Umożliwienia systemu znajomych i zaproszeń':'Enabling the friend system and invitations'}</p>
+<p>• ${pl?'Poprawy jakości usługi':'Improving service quality'}</p>
+<p>${pl?'Podstawa prawna: art. 6 ust. 1 lit. a) i b) RODO.':'Legal basis: Art. 6(1)(a) and (b) GDPR.'}</p>
+<h3>4. ${pl?'Przechowywanie danych':'Data storage'}</h3>
+<p>${pl?'Dane przechowywane są na serwerach <b>Supabase</b> (infrastruktura AWS, region EU). Dane są przechowywane przez czas posiadania konta. Usunięcie konta skutkuje usunięciem wszystkich powiązanych danych.':'Data is stored on <b>Supabase</b> servers (AWS infrastructure, EU region). Data is retained for the duration of the account. Deleting the account results in deletion of all associated data.'}</p>
+<h3>5. ${pl?'Usługi zewnętrzne':'Third-party services'}</h3>
+<p>• <b>Google OAuth</b> — ${pl?'uwierzytelnianie użytkowników':'user authentication'}</p>
+<p>• <b>Google Maps / Street View</b> — ${pl?'wyświetlanie map i panoram':'displaying maps and panoramas'}</p>
+<p>• <b>Supabase</b> — ${pl?'baza danych i uwierzytelnianie':'database and authentication'}</p>
+<p>• <b>Vercel</b> — ${pl?'hosting strony':'website hosting'}</p>
+<p>• <b>Google Analytics</b> — ${pl?'analityka ruchu na stronie (po wyrażeniu zgody)':'traffic analytics (after consent)'}</p>
+<h3>6. ${pl?'Twoje prawa':'Your rights'}</h3>
+<p>${pl?'Zgodnie z RODO masz prawo do: dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych, cofnięcia zgody.':'Under the GDPR, you have the right to: access, rectification, erasure, restriction, portability, withdrawal of consent.'}</p>
+<p>${pl?'Kontakt: <b>kontakt@geovox.pl</b>':'Contact: <b>kontakt@geovox.pl</b>'}</p>
+<h3>7. ${pl?'Pliki cookies i localStorage':'Cookies and localStorage'}</h3>
+<p>${pl?'GEOVOX wykorzystuje cookies sesyjne (Supabase auth), localStorage (preferencje gry) i cookies analityczne (Google Analytics, po zgodzie).':'GEOVOX uses session cookies (Supabase auth), localStorage (game preferences), and analytical cookies (Google Analytics, after consent).'}</p>
+<h3>8. ${pl?'Osoby niepełnoletnie':'Minors'}</h3>
+<p>${pl?'Platforma jest przeznaczona dla osób, które ukończyły 16 lat.':'The platform is intended for persons aged 16 and above.'}</p>
+</div>
+<div class="legal-footer"><a onclick="goPage('terms.html')">${pl?'Regulamin':'Terms'}</a><a onclick="goPage('index.html')">GEOVOX</a></div>
+</div></div>`;
+}
+function RR(){rPrivacy(document.getElementById('app'));}
+initPage().then(()=>RR());
+</script>
+</body>
+</html>

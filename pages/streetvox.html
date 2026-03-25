@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Interaktywna platforma do nauki geografii. Wskazuj, ucz się, sprawdzaj swoją wiedzę. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:title" content="GEOVOX — StreetVox">
+<meta property="og:description" content="Interaktywna platforma do nauki geografii. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:image" content="https://www.geovox.pl/apple-touch-icon.png">
+<meta property="og:url" content="https://www.geovox.pl">
+<meta property="og:type" content="website">
+<title>GEOVOX — StreetVox</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+// ═══ STREETVOX LOCATION DATA ═══
+const SV_LOCS=[
+// ═══ EUROPA — STOLICE ═══
+{lat:48.8566,lng:2.3522,name:"Paryż, Francja",t:"c"},{lat:51.5074,lng:-0.1278,name:"Londyn, UK",t:"c"},{lat:52.52,lng:13.405,name:"Berlin, Niemcy",t:"c"},{lat:40.4168,lng:-3.7038,name:"Madryt, Hiszpania",t:"c"},{lat:41.9028,lng:12.4964,name:"Rzym, Włochy",t:"c"},{lat:52.2297,lng:21.0122,name:"Warszawa, Polska",t:"c"},{lat:50.0755,lng:14.4378,name:"Praga, Czechy",t:"c"},{lat:47.4979,lng:19.0402,name:"Budapeszt, Węgry",t:"c"},{lat:48.2082,lng:16.3738,name:"Wiedeń, Austria",t:"c"},{lat:59.3293,lng:18.0686,name:"Sztokholm, Szwecja",t:"c"},{lat:60.1699,lng:24.9384,name:"Helsinki, Finlandia",t:"c"},{lat:55.6761,lng:12.5683,name:"Kopenhaga, Dania",t:"c"},{lat:38.7223,lng:-9.1393,name:"Lizbona, Portugalia",t:"c"},{lat:53.3498,lng:-6.2603,name:"Dublin, Irlandia",t:"c"},{lat:37.9838,lng:23.7275,name:"Ateny, Grecja",t:"c"},{lat:44.4268,lng:26.1025,name:"Bukareszt, Rumunia",t:"c"},{lat:42.6977,lng:23.3219,name:"Sofia, Bułgaria",t:"c"},{lat:46.0569,lng:14.5058,name:"Lublana, Słowenia",t:"c"},{lat:45.815,lng:15.9819,name:"Zagrzeb, Chorwacja",t:"c"},{lat:59.437,lng:24.7536,name:"Tallinn, Estonia",t:"c"},{lat:56.9496,lng:24.1052,name:"Ryga, Łotwa",t:"c"},{lat:54.6872,lng:25.2797,name:"Wilno, Litwa",t:"c"},{lat:46.948,lng:7.4474,name:"Berno, Szwajcaria",t:"c"},{lat:50.8503,lng:4.3517,name:"Bruksela, Belgia",t:"c"},{lat:52.3676,lng:4.9041,name:"Amsterdam, Holandia",t:"c"},{lat:59.9139,lng:10.7522,name:"Oslo, Norwegia",t:"c"},{lat:64.1466,lng:-21.9426,name:"Reykjavik, Islandia",t:"c"},{lat:55.7558,lng:37.6173,name:"Moskwa, Rosja",t:"c"},{lat:41.3275,lng:19.8187,name:"Tirana, Albania",t:"c"},{lat:43.8563,lng:18.4131,name:"Sarajewo, Bośnia",t:"c"},{lat:44.7866,lng:20.4489,name:"Belgrad, Serbia",t:"c"},{lat:42.4304,lng:19.2594,name:"Podgorica, Czarnogóra",t:"c"},{lat:41.9981,lng:21.4254,name:"Skopje, Macedonia Płn.",t:"c"},{lat:47.0105,lng:28.8638,name:"Kiszyniów, Mołdawia",t:"c"},{lat:50.4501,lng:30.5234,name:"Kijów, Ukraina",t:"c"},{lat:53.9006,lng:27.559,name:"Mińsk, Białoruś",t:"c"},
+// ═══ EUROPA — MIASTA ═══
+{lat:41.3874,lng:2.1686,name:"Barcelona, Hiszpania",t:"m"},{lat:45.4642,lng:9.19,name:"Mediolan, Włochy",t:"m"},{lat:43.2965,lng:5.3698,name:"Marsylia, Francja",t:"m"},{lat:53.4808,lng:-2.2426,name:"Manchester, UK",t:"m"},{lat:48.1351,lng:11.582,name:"Monachium, Niemcy",t:"m"},{lat:50.9375,lng:6.9603,name:"Kolonia, Niemcy",t:"m"},{lat:43.7696,lng:11.2558,name:"Florencja, Włochy",t:"m"},{lat:45.438,lng:12.3267,name:"Wenecja, Włochy",t:"m"},{lat:50.0647,lng:19.945,name:"Kraków, Polska",t:"m"},{lat:51.1079,lng:17.0385,name:"Wrocław, Polska",t:"m"},{lat:40.8518,lng:14.2681,name:"Neapol, Włochy",t:"m"},{lat:55.9533,lng:-3.1883,name:"Edynburg, UK",t:"m"},{lat:47.3769,lng:8.5417,name:"Zurych, Szwajcaria",t:"m"},{lat:43.6108,lng:3.8767,name:"Montpellier, Francja",t:"m"},{lat:51.4416,lng:5.4697,name:"Eindhoven, Holandia",t:"m"},{lat:36.7213,lng:-4.4217,name:"Malaga, Hiszpania",t:"m"},{lat:43.2627,lng:-2.9253,name:"Bilbao, Hiszpania",t:"m"},{lat:39.4699,lng:-0.3763,name:"Walencja, Hiszpania",t:"m"},{lat:37.3891,lng:-5.9845,name:"Sewilla, Hiszpania",t:"m"},{lat:45.0703,lng:7.6869,name:"Turyn, Włochy",t:"m"},{lat:44.4949,lng:11.3426,name:"Bolonia, Włochy",t:"m"},{lat:51.2277,lng:6.7735,name:"Düsseldorf, Niemcy",t:"m"},{lat:53.5511,lng:9.9937,name:"Hamburg, Niemcy",t:"m"},{lat:51.0504,lng:13.7373,name:"Drezno, Niemcy",t:"m"},{lat:49.4521,lng:11.0767,name:"Norymberga, Niemcy",t:"m"},{lat:47.2692,lng:11.4041,name:"Innsbruck, Austria",t:"m"},{lat:47.8095,lng:13.055,name:"Salzburg, Austria",t:"m"},{lat:46.2044,lng:6.1432,name:"Genewa, Szwajcaria",t:"m"},{lat:57.7089,lng:11.9746,name:"Göteborg, Szwecja",t:"m"},{lat:63.4305,lng:10.3951,name:"Trondheim, Norwegia",t:"m"},{lat:60.3913,lng:5.3221,name:"Bergen, Norwegia",t:"m"},{lat:51.7592,lng:19.456,name:"Łódź, Polska",t:"m"},{lat:54.352,lng:18.6466,name:"Gdańsk, Polska",t:"m"},{lat:51.2465,lng:22.5684,name:"Lublin, Polska",t:"m"},{lat:53.1325,lng:23.1688,name:"Białystok, Polska",t:"m"},{lat:40.6401,lng:22.9444,name:"Saloniki, Grecja",t:"m"},{lat:45.4408,lng:28.0508,name:"Gałacz, Rumunia",t:"m"},{lat:46.7712,lng:23.6236,name:"Kluż-Napoka, Rumunia",t:"m"},{lat:42.15,lng:24.75,name:"Płowdiw, Bułgaria",t:"m"},{lat:59.95,lng:30.3167,name:"Sankt Petersburg, Rosja",t:"m"},{lat:55.0084,lng:82.9357,name:"Nowosybirsk, Rosja",t:"m"},{lat:49.8383,lng:24.0232,name:"Lwów, Ukraina",t:"m"},{lat:46.4825,lng:30.7233,name:"Odessa, Ukraina",t:"m"},{lat:51.5,lng:-3.18,name:"Cardiff, UK",t:"m"},{lat:54.5973,lng:-5.9301,name:"Belfast, UK",t:"m"},{lat:43.7102,lng:7.262,name:"Nicea, Francja",t:"m"},{lat:44.8378,lng:-0.5792,name:"Bordeaux, Francja",t:"m"},{lat:45.764,lng:4.8357,name:"Lyon, Francja",t:"m"},
+// ═══ AZJA — STOLICE ═══
+{lat:35.6762,lng:139.6503,name:"Tokio, Japonia",t:"c"},{lat:37.5665,lng:126.978,name:"Seul, Korea Płd.",t:"c"},{lat:39.9042,lng:116.4074,name:"Pekin, Chiny",t:"c"},{lat:28.6139,lng:77.209,name:"Delhi, Indie",t:"c"},{lat:13.7563,lng:100.5018,name:"Bangkok, Tajlandia",t:"c"},{lat:1.3521,lng:103.8198,name:"Singapur",t:"c"},{lat:14.5995,lng:120.9842,name:"Manila, Filipiny",t:"c"},{lat:41.0082,lng:28.9784,name:"Stambuł, Turcja",t:"c"},{lat:33.8938,lng:35.5018,name:"Bejrut, Liban",t:"c"},{lat:31.7683,lng:35.2137,name:"Jerozolima, Izrael",t:"c"},{lat:25.2048,lng:55.2708,name:"Dubaj, ZEA",t:"c"},{lat:3.139,lng:101.6869,name:"Kuala Lumpur, Malezja",t:"c"},{lat:21.0285,lng:105.8542,name:"Hanoi, Wietnam",t:"c"},{lat:35.6892,lng:51.389,name:"Teheran, Iran",t:"c"},{lat:39.9334,lng:32.8597,name:"Ankara, Turcja",t:"c"},{lat:33.3152,lng:44.3661,name:"Bagdad, Irak",t:"c"},{lat:31.9454,lng:35.9284,name:"Amman, Jordania",t:"c"},{lat:24.7136,lng:46.6753,name:"Rijad, Arabia Saud.",t:"c"},{lat:23.8103,lng:90.4125,name:"Dhaka, Bangladesz",t:"c"},{lat:27.7172,lng:85.324,name:"Katmandu, Nepal",t:"c"},{lat:6.9271,lng:79.8612,name:"Kolombo, Sri Lanka",t:"c"},{lat:47.9184,lng:106.9177,name:"Ułan Bator, Mongolia",t:"c"},{lat:11.5564,lng:104.9282,name:"Phnom Penh, Kambodża",t:"c"},{lat:17.9757,lng:102.6331,name:"Wientian, Laos",t:"c"},{lat:16.8661,lng:96.1951,name:"Rangun, Myanmar",t:"c"},{lat:41.2995,lng:69.2401,name:"Taszkent, Uzbekistan",t:"c"},{lat:38.5598,lng:68.774,name:"Duszanbe, Tadżykistan",t:"c"},{lat:42.8746,lng:74.5698,name:"Biszkek, Kirgistan",t:"c"},{lat:43.238,lng:76.9458,name:"Ałmaty, Kazachstan",t:"m"},{lat:51.1694,lng:71.4491,name:"Astana, Kazachstan",t:"c"},{lat:40.4093,lng:49.8671,name:"Baku, Azerbejdżan",t:"c"},{lat:41.7151,lng:44.8271,name:"Tbilisi, Gruzja",t:"c"},{lat:40.1792,lng:44.4991,name:"Erywań, Armenia",t:"c"},
+// ═══ AZJA — MIASTA ═══
+{lat:22.3193,lng:114.1694,name:"Hongkong, Chiny",t:"m"},{lat:31.2304,lng:121.4737,name:"Szanghaj, Chiny",t:"m"},{lat:34.6937,lng:135.5023,name:"Osaka, Japonia",t:"m"},{lat:19.076,lng:72.8777,name:"Bombaj, Indie",t:"m"},{lat:22.5726,lng:88.3639,name:"Kalkuta, Indie",t:"m"},{lat:35.1796,lng:136.9066,name:"Nagoja, Japonia",t:"m"},{lat:12.9716,lng:77.5946,name:"Bengaluru, Indie",t:"m"},{lat:13.0827,lng:80.2707,name:"Ćennaj, Indie",t:"m"},{lat:23.0225,lng:72.5714,name:"Ahmadabad, Indie",t:"m"},{lat:26.9124,lng:75.7873,name:"Jaipur, Indie",t:"m"},{lat:23.1291,lng:113.2644,name:"Kanton, Chiny",t:"m"},{lat:22.543,lng:114.058,name:"Shenzhen, Chiny",t:"m"},{lat:30.5728,lng:104.0668,name:"Chengdu, Chiny",t:"m"},{lat:29.5631,lng:106.5516,name:"Chongqing, Chiny",t:"m"},{lat:34.2647,lng:108.9422,name:"Xi'an, Chiny",t:"m"},{lat:35.011,lng:135.768,name:"Kioto, Japonia",t:"m"},{lat:43.0618,lng:141.3545,name:"Sapporo, Japonia",t:"m"},{lat:33.5904,lng:130.4017,name:"Fukuoka, Japonia",t:"m"},{lat:34.3853,lng:132.4553,name:"Hiroszima, Japonia",t:"m"},{lat:35.3606,lng:136.6222,name:"Gifu, Japonia",t:"m"},{lat:35.4437,lng:139.638,name:"Jokohama, Japonia",t:"m"},{lat:10.8231,lng:106.6297,name:"Ho Chi Minh, Wietnam",t:"m"},{lat:16.0544,lng:108.2022,name:"Da Nang, Wietnam",t:"m"},{lat:7.8804,lng:98.3923,name:"Phuket, Tajlandia",t:"m"},{lat:18.7883,lng:98.9853,name:"Chiang Mai, Tajlandia",t:"m"},{lat:36.204,lng:138.2529,name:"Karuizawa, Japonia",t:"m"},{lat:38.0431,lng:46.2981,name:"Tabriz, Iran",t:"m"},{lat:32.6546,lng:51.6679,name:"Isfahan, Iran",t:"m"},{lat:36.3219,lng:59.577,name:"Meszhed, Iran",t:"m"},{lat:37.0625,lng:37.3765,name:"Gaziantep, Turcja",t:"m"},{lat:38.4237,lng:27.1428,name:"Izmir, Turcja",t:"m"},{lat:36.8969,lng:30.7133,name:"Antalya, Turcja",t:"m"},{lat:32.0853,lng:34.7818,name:"Tel Awiw, Izrael",t:"m"},{lat:25.2854,lng:51.531,name:"Doha, Katar",t:"c"},{lat:23.4241,lng:53.8478,name:"Abu Dhabi, ZEA",t:"c"},{lat:26.0667,lng:50.5577,name:"Manama, Bahrajn",t:"c"},{lat:23.5859,lng:58.4059,name:"Maskat, Oman",t:"c"},
+// ═══ AMERYKA PÓŁNOCNA — STOLICE ═══
+{lat:38.9072,lng:-77.0369,name:"Waszyngton, USA",t:"c"},{lat:45.4215,lng:-75.6972,name:"Ottawa, Kanada",t:"c"},{lat:19.4326,lng:-99.1332,name:"Meksyk, Meksyk",t:"c"},{lat:14.0583,lng:-87.2042,name:"Tegucigalpa, Honduras",t:"c"},{lat:12.1148,lng:-86.2362,name:"Managua, Nikaragua",t:"c"},{lat:9.9281,lng:-84.0907,name:"San José, Kostaryka",t:"c"},{lat:18.4861,lng:-69.9312,name:"Santo Domingo, Dominikana",t:"c"},{lat:14.6349,lng:-90.5069,name:"Gwatemala, Gwatemala",t:"c"},{lat:8.9824,lng:-79.5199,name:"Panama, Panama",t:"c"},{lat:18.1096,lng:-77.2975,name:"Kingston, Jamajka",t:"c"},{lat:23.1136,lng:-82.3666,name:"Hawana, Kuba",t:"c"},
+// ═══ AMERYKA PÓŁNOCNA — MIASTA ═══
+{lat:40.7128,lng:-74.006,name:"Nowy Jork, USA",t:"m"},{lat:34.0522,lng:-118.2437,name:"Los Angeles, USA",t:"m"},{lat:41.8781,lng:-87.6298,name:"Chicago, USA",t:"m"},{lat:25.7617,lng:-80.1918,name:"Miami, USA",t:"m"},{lat:49.2827,lng:-123.1207,name:"Vancouver, Kanada",t:"m"},{lat:45.5017,lng:-73.5673,name:"Montreal, Kanada",t:"m"},{lat:37.7749,lng:-122.4194,name:"San Francisco, USA",t:"m"},{lat:29.7604,lng:-95.3698,name:"Houston, USA",t:"m"},{lat:43.6532,lng:-79.3832,name:"Toronto, Kanada",t:"m"},{lat:36.1627,lng:-86.7816,name:"Nashville, USA",t:"m"},{lat:42.3601,lng:-71.0589,name:"Boston, USA",t:"m"},{lat:47.6062,lng:-122.3321,name:"Seattle, USA",t:"m"},{lat:33.749,lng:-84.388,name:"Atlanta, USA",t:"m"},{lat:32.7157,lng:-117.1611,name:"San Diego, USA",t:"m"},{lat:39.7392,lng:-104.9903,name:"Denver, USA",t:"m"},{lat:36.1699,lng:-115.1398,name:"Las Vegas, USA",t:"m"},{lat:30.2672,lng:-97.7431,name:"Austin, USA",t:"m"},{lat:35.2271,lng:-80.8431,name:"Charlotte, USA",t:"m"},{lat:39.9526,lng:-75.1652,name:"Filadelfia, USA",t:"m"},{lat:38.2527,lng:-85.7585,name:"Louisville, USA",t:"m"},{lat:44.9778,lng:-93.265,name:"Minneapolis, USA",t:"m"},{lat:45.5152,lng:-122.6784,name:"Portland, USA",t:"m"},{lat:29.9511,lng:-90.0715,name:"Nowy Orlean, USA",t:"m"},{lat:33.4484,lng:-112.074,name:"Phoenix, USA",t:"m"},{lat:32.7767,lng:-96.797,name:"Dallas, USA",t:"m"},{lat:51.0447,lng:-114.0719,name:"Calgary, Kanada",t:"m"},{lat:53.5461,lng:-113.4938,name:"Edmonton, Kanada",t:"m"},{lat:20.6597,lng:-103.3496,name:"Guadalajara, Meksyk",t:"m"},{lat:25.6866,lng:-100.3161,name:"Monterrey, Meksyk",t:"m"},{lat:21.1619,lng:-86.8515,name:"Cancún, Meksyk",t:"m"},{lat:20.9674,lng:-89.5926,name:"Mérida, Meksyk",t:"m"},
+// ═══ AMERYKA POŁUDNIOWA — STOLICE ═══
+{lat:-34.6037,lng:-58.3816,name:"Buenos Aires, Argentyna",t:"c"},{lat:-15.7975,lng:-47.8919,name:"Brasília, Brazylia",t:"c"},{lat:-33.4489,lng:-70.6693,name:"Santiago, Chile",t:"c"},{lat:-12.0464,lng:-77.0428,name:"Lima, Peru",t:"c"},{lat:4.711,lng:-74.0721,name:"Bogota, Kolumbia",t:"c"},{lat:-0.1807,lng:-78.4678,name:"Quito, Ekwador",t:"c"},{lat:-34.9011,lng:-56.1645,name:"Montevideo, Urugwaj",t:"c"},{lat:-25.2637,lng:-57.5759,name:"Asunción, Paragwaj",t:"c"},{lat:-16.4897,lng:-68.1193,name:"La Paz, Boliwia",t:"c"},{lat:10.4806,lng:-66.9036,name:"Caracas, Wenezuela",t:"c"},{lat:5.824,lng:-55.1681,name:"Paramaribo, Surinam",t:"c"},
+// ═══ AMERYKA POŁUDNIOWA — MIASTA ═══
+{lat:-22.9068,lng:-43.1729,name:"Rio de Janeiro, Brazylia",t:"m"},{lat:-23.5505,lng:-46.6333,name:"São Paulo, Brazylia",t:"m"},{lat:6.2476,lng:-75.5658,name:"Medellín, Kolumbia",t:"m"},{lat:-12.9714,lng:-38.5124,name:"Salvador, Brazylia",t:"m"},{lat:-3.119,lng:-60.0217,name:"Manaus, Brazylia",t:"m"},{lat:-30.0346,lng:-51.2177,name:"Porto Alegre, Brazylia",t:"m"},{lat:-25.4284,lng:-49.2733,name:"Kurytyba, Brazylia",t:"m"},{lat:-8.0476,lng:-34.877,name:"Recife, Brazylia",t:"m"},{lat:-19.9167,lng:-43.9345,name:"Belo Horizonte, Brazylia",t:"m"},{lat:-27.5954,lng:-48.548,name:"Florianópolis, Brazylia",t:"m"},{lat:-31.4201,lng:-64.1888,name:"Córdoba, Argentyna",t:"m"},{lat:-32.9468,lng:-60.6393,name:"Rosario, Argentyna",t:"m"},{lat:-41.1335,lng:-71.3103,name:"Bariloche, Argentyna",t:"m"},{lat:-54.8019,lng:-68.303,name:"Ushuaia, Argentyna",t:"m"},{lat:-33.0472,lng:-71.6127,name:"Valparaíso, Chile",t:"m"},{lat:3.4516,lng:-76.532,name:"Cali, Kolumbia",t:"m"},{lat:10.3910,lng:-75.5144,name:"Cartagena, Kolumbia",t:"m"},{lat:-13.5319,lng:-71.9675,name:"Cusco, Peru",t:"m"},{lat:-2.1894,lng:-79.8891,name:"Guayaquil, Ekwador",t:"m"},
+// ═══ AFRYKA — STOLICE ═══
+{lat:30.0444,lng:31.2357,name:"Kair, Egipt",t:"c"},{lat:-1.2921,lng:36.8219,name:"Nairobi, Kenia",t:"c"},{lat:6.5244,lng:3.3792,name:"Lagos, Nigeria",t:"c"},{lat:14.7167,lng:-17.4677,name:"Dakar, Senegal",t:"c"},{lat:-6.1659,lng:39.2026,name:"Dar es Salaam, Tanzania",t:"c"},{lat:33.5731,lng:-7.5898,name:"Casablanca, Maroko",t:"c"},{lat:36.8065,lng:10.1815,name:"Tunis, Tunezja",t:"c"},{lat:9.0192,lng:38.7525,name:"Addis Abeba, Etiopia",t:"c"},{lat:5.6037,lng:-0.187,name:"Akra, Ghana",t:"c"},{lat:12.6392,lng:-8.0029,name:"Bamako, Mali",t:"c"},{lat:-4.4419,lng:15.2663,name:"Kinszasa, Kongo",t:"c"},{lat:-15.3875,lng:28.3228,name:"Lusaka, Zambia",t:"c"},{lat:-17.8252,lng:31.0335,name:"Harare, Zimbabwe",t:"c"},{lat:0.3476,lng:32.5825,name:"Kampala, Uganda",t:"c"},{lat:-1.9536,lng:30.0606,name:"Kigali, Rwanda",t:"c"},{lat:-25.9692,lng:32.5732,name:"Maputo, Mozambik",t:"c"},{lat:36.737,lng:3.0867,name:"Algier, Algieria",t:"c"},{lat:34.0132,lng:-6.8326,name:"Rabat, Maroko",t:"c"},{lat:6.3703,lng:2.3912,name:"Cotonou, Benin",t:"c"},{lat:-18.8792,lng:47.5079,name:"Antananarywa, Madagaskar",t:"c"},
+// ═══ AFRYKA — MIASTA ═══
+{lat:-33.9249,lng:18.4241,name:"Kapsztad, RPA",t:"m"},{lat:-26.2041,lng:28.0473,name:"Johannesburg, RPA",t:"m"},{lat:31.6295,lng:-7.9811,name:"Marrakesz, Maroko",t:"m"},{lat:24.0889,lng:32.8998,name:"Luksor, Egipt",t:"m"},{lat:31.2001,lng:29.9187,name:"Aleksandria, Egipt",t:"m"},{lat:-29.8587,lng:31.0218,name:"Durban, RPA",t:"m"},{lat:-33.9608,lng:25.6022,name:"Port Elizabeth, RPA",t:"m"},{lat:35.764,lng:-5.834,name:"Tanger, Maroko",t:"m"},{lat:31.0409,lng:-5.149,name:"Fez, Maroko",t:"m"},{lat:-3.3869,lng:36.6828,name:"Arusha, Tanzania",t:"m"},{lat:-6.7924,lng:39.2083,name:"Zanzibar, Tanzania",t:"m"},{lat:-15.7861,lng:35.0058,name:"Blantyre, Malawi",t:"m"},
+// ═══ OCEANIA ═══
+{lat:-33.8688,lng:151.2093,name:"Sydney, Australia",t:"m"},{lat:-37.8136,lng:144.9631,name:"Melbourne, Australia",t:"m"},{lat:-41.2865,lng:174.7762,name:"Wellington, Nowa Zelandia",t:"c"},{lat:-35.2809,lng:149.13,name:"Canberra, Australia",t:"c"},{lat:-36.8485,lng:174.7633,name:"Auckland, Nowa Zelandia",t:"m"},{lat:-27.4698,lng:153.0251,name:"Brisbane, Australia",t:"m"},{lat:-31.9505,lng:115.8605,name:"Perth, Australia",t:"m"},{lat:-34.9285,lng:138.6007,name:"Adelaide, Australia",t:"m"},{lat:-42.8821,lng:147.3272,name:"Hobart, Australia",t:"m"},{lat:-12.4634,lng:130.8456,name:"Darwin, Australia",t:"m"},{lat:-43.532,lng:172.6306,name:"Christchurch, N. Zelandia",t:"m"},{lat:-45.0312,lng:168.6626,name:"Queenstown, N. Zelandia",t:"m"},{lat:-17.7765,lng:177.9647,name:"Suva, Fidżi",t:"c"},{lat:-13.8333,lng:-171.75,name:"Apia, Samoa",t:"c"},{lat:21.3069,lng:-157.8583,name:"Honolulu, USA",t:"m"},{lat:-16.5004,lng:-151.7415,name:"Bora Bora, Polinezja",t:"m"},
+// ═══ DODATKOWE — EUROPA ═══
+{lat:35.8989,lng:14.5146,name:"Valletta, Malta",t:"c"},{lat:43.7384,lng:7.4246,name:"Monako",t:"c"},{lat:49.6117,lng:6.1319,name:"Luksemburg",t:"c"},{lat:43.9424,lng:12.4578,name:"San Marino",t:"c"},{lat:61.498,lng:23.761,name:"Tampere, Finlandia",t:"m"},{lat:57.0488,lng:9.9217,name:"Aalborg, Dania",t:"m"},{lat:55.4038,lng:10.4024,name:"Odense, Dania",t:"m"},{lat:56.1629,lng:10.2039,name:"Aarhus, Dania",t:"m"},{lat:51.9244,lng:4.4777,name:"Rotterdam, Holandia",t:"m"},{lat:53.2194,lng:6.5665,name:"Groningen, Holandia",t:"m"},{lat:50.3378,lng:6.948,name:"Koblencja, Niemcy",t:"m"},{lat:54.0887,lng:12.1407,name:"Rostock, Niemcy",t:"m"},{lat:50.1109,lng:8.6821,name:"Frankfurt, Niemcy",t:"m"},{lat:48.7758,lng:9.1829,name:"Stuttgart, Niemcy",t:"m"},{lat:50.9533,lng:11.3275,name:"Weimar, Niemcy",t:"m"},{lat:51.3397,lng:12.3731,name:"Lipsk, Niemcy",t:"m"},{lat:41.6488,lng:-0.8891,name:"Saragossa, Hiszpania",t:"m"},{lat:43.3623,lng:-8.4115,name:"A Coruña, Hiszpania",t:"m"},{lat:28.1235,lng:-15.4363,name:"Las Palmas, Hiszpania",t:"m"},{lat:38.3452,lng:-0.481,name:"Alicante, Hiszpania",t:"m"},{lat:37.1773,lng:-3.5986,name:"Granada, Hiszpania",t:"m"},{lat:40.8359,lng:14.2488,name:"Pompeje, Włochy",t:"m"},{lat:39.2238,lng:9.1217,name:"Cagliari, Włochy",t:"m"},{lat:37.5023,lng:15.087,name:"Katania, Włochy",t:"m"},{lat:38.1157,lng:13.3615,name:"Palermo, Włochy",t:"m"},
+// ═══ DODATKOWE — AZJA I RESZTA ═══
+{lat:35.6586,lng:139.7454,name:"Tokio Tower, Japonia",t:"m"},{lat:36.5551,lng:136.6562,name:"Kanazawa, Japonia",t:"m"},{lat:26.2028,lng:127.6809,name:"Okinawa, Japonia",t:"m"},{lat:37.3861,lng:127.115,name:"Suwon, Korea Płd.",t:"m"},{lat:35.1796,lng:129.0756,name:"Busan, Korea Płd.",t:"m"},{lat:35.8714,lng:128.6014,name:"Daegu, Korea Płd.",t:"m"},{lat:10.3157,lng:123.8854,name:"Cebu, Filipiny",t:"m"},{lat:-6.2088,lng:106.8456,name:"Dżakarta, Indonezja",t:"c"},{lat:-8.3405,lng:115.092,name:"Bali, Indonezja",t:"m"},{lat:-7.7956,lng:110.3695,name:"Jogjakarta, Indonezja",t:"m"},{lat:4.175,lng:73.5093,name:"Malé, Malediwy",t:"c"},{lat:-4.2634,lng:55.4541,name:"Victoria, Seszele",t:"c"},{lat:-20.1609,lng:57.5012,name:"Port Louis, Mauritius",t:"c"}
+];
+
+// ═══ STREETVOX MODE DEFINITIONS ═══
+const SV_MODES=[
+  {id:"all",name:"Wszystkie lokalizacje",icon:"🌍",desc:"Losowe lokalizacje z całego świata"},
+  {id:"capitals",name:"Tylko stolice",icon:"🏛️",desc:"Stolice państw z całego świata"},
+  {id:"cities",name:"Znane miasta",icon:"🏙️",desc:"Najbardziej rozpoznawalne miasta świata"}
+];
+
+// ═══ STREETVOX STATE ═══
+let SV={round:0,rounds:5,score:0,guessMarker:null,guessLat:null,guessLng:null,svPano:null,miniMap:null,locs:[],roundResults:[],timerStart:null,timerInterval:null,timeLimit:0,mode:"all",roundTimerInterval:null,roundTimeLeft:0,_guessed:false,upsideDown:false};
+
+// ═══ STREETVOX HELPER FUNCTIONS ═══
+function svShuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function svCalcScore(dist){
+  if(dist<=0.02)return 5000;
+  if(dist>15000)return 0;
+  return Math.round(5000*Math.exp(-dist/2000));
+}
+
+function svGetLocs(mode){
+  if(mode==="capitals")return SV_LOCS.filter(l=>l.t==="c");
+  if(mode==="cities")return SV_LOCS.filter(l=>l.t==="m");
+  return [...SV_LOCS];
+}
+
+// Random worldwide location finder using Google Street View Service
+function svRandomLatLng(){
+  // Weighted random — bias toward populated areas
+  let regions=[
+    {lat:[35,60],lng:[-10,40],w:25},    // Europa
+    {lat:[10,55],lng:[25,145],w:20},     // Azja
+    {lat:[-35,15],lng:[-80,-35],w:12},   // Ameryka Płd.
+    {lat:[15,55],lng:[-130,-60],w:18},   // Ameryka Płn.
+    {lat:[-10,35],lng:[-20,50],w:8},     // Afryka
+    {lat:[-45,-10],lng:[110,180],w:7},   // Oceania
+    {lat:[55,70],lng:[10,180],w:3},      // Północna Azja/Skandynawia
+    {lat:[-55,-35],lng:[-75,-65],w:2},   // Patagonia
+  ];
+  let total=regions.reduce((a,r)=>a+r.w,0);
+  let rand=Math.random()*total,cum=0,reg=regions[0];
+  for(let r of regions){cum+=r.w;if(rand<=cum){reg=r;break;}}
+  let lat=reg.lat[0]+Math.random()*(reg.lat[1]-reg.lat[0]);
+  let lng=reg.lng[0]+Math.random()*(reg.lng[1]-reg.lng[0]);
+  return{lat,lng};
+}
+
+function svFindPanorama(cb,attempts){
+  attempts=attempts||0;
+  if(attempts>30){
+    // Fallback to a known location
+    let fallback=svShuf(SV_LOCS)[0];
+    cb({lat:fallback.lat,lng:fallback.lng,name:t('svUnk')});
+    return;
+  }
+  let pos=svRandomLatLng();
+  let svService=new google.maps.StreetViewService();
+  svService.getPanorama({location:{lat:pos.lat,lng:pos.lng},radius:50000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR},
+    (data,status)=>{
+      if(status===google.maps.StreetViewStatus.OK){
+        let loc=data.location.latLng;
+        cb({lat:loc.lat(),lng:loc.lng(),name:t('svUnk')});
+      }else{
+        svFindPanorama(cb,attempts+1);
+      }
+    }
+  );
+}
+
+function startSvGame(){
+  SV.round=0;SV.score=0;SV.roundResults=[];SV._resultSaved=false;
+  SV.guessMarker=null;SV.guessLat=null;SV.guessLng=null;
+
+  if(SV.mode==="all"){
+    // Find random panoramas
+    SV.locs=[];
+    let found=0;
+    let app=document.getElementById('app');
+    app.innerHTML=`<div class="sv-scr" style="justify-content:center">${loadingGlobe(t('svSearch')+' 0/'+SV.rounds)}</div>`;
+    function findNext(){
+      if(found>=SV.rounds){S.v='svgame';RR();return;}
+      svFindPanorama((loc)=>{
+        SV.locs.push(loc);
+        found++;
+        let el=document.getElementById('svLoadTxt');
+        if(el)el.textContent=`${t('svSearch')} ${found}/${SV.rounds}`;
+        findNext();
+      });
+    }
+    findNext();
+  }else{
+    let pool=svGetLocs(SV.mode);
+    SV.locs=svShuf(pool).slice(0,SV.rounds);
+    S.v='svgame';RR();
+  }
+}
+
+// ═══ STREETVOX RENDER FUNCTIONS ═══
+
+function rStreetvox(a){
+  a.innerHTML=`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
+<div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button>${accountPill()}</div>
+<div class="sv-hub-hero fi">
+<div class="sv-hub-icon">📍</div>
+<div class="sv-hub-logo"><span style="color:var(--text)">Street</span><span style="color:var(--gold)">Vox</span></div>
+<p class="sv-hub-sub">${S.lang==='en'?'Explore Street View panoramas and guess your location':'Eksploruj panoramy Street View i zgadnij swoją lokalizację'}</p>
+</div>
+<div class="sv-hub-cards">
+<button class="sv-hub-card fi d2" onclick="S.v='svsolo';RR()">
+<div class="sv-hc-icon">🎯</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">${S.lang==='en'?'Singleplayer':'Singleplayer'}</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Play solo — choose mode, rounds, and time limit':'Graj sam — wybierz tryb, rundy i limit czasu'}</div>
+</div>
+<div class="sv-hc-arrow">→</div>
+</button>
+<button class="sv-hub-card fi d3" onclick="if(!S.user){loginGoogle();return;}goPage('multiplayer.html')">
+<div class="sv-hc-icon">👥</div>
+<div class="sv-hc-body">
+<div class="sv-hc-title">Multiplayer</div>
+<div class="sv-hc-desc">${S.lang==='en'?'Quick 1v1 match or create a private room with friends':'Szybki mecz 1v1 lub prywatny pokój ze znajomymi'}</div>
+</div>
+<div class="sv-hc-arrow">→</div>
+</button>
+</div>
+</div></div>`;
+}
+
+function rSvSolo(a){
+  let svModeNames={all:{n:t('svAll'),d:t('svAllD')},capitals:{n:t('svCap'),d:t('svCapD')},cities:{n:t('svCity'),d:t('svCityD')}};
+  let modeCards=SV_MODES.map(m=>`<button class="mcard fi d3 ${SV.mode===m.id?'sv-active':''}" onclick="SV.mode='${m.id}';RR()" style="text-align:left${SV.mode===m.id?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${m.icon}</span><div><div class="ti">${svModeNames[m.id].n}</div><div class="ds">${svModeNames[m.id].d}</div></div></button>`).join('');
+  let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${SV.timeLimit===v?' sv-sel':''}" onclick="SV.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
+  let pl=S.lang!=='en';
+  let modCards=`<button class="mcard fi d3 ${SV.upsideDown?'sv-active':''}" onclick="SV.upsideDown=!SV.upsideDown;RR()" style="text-align:left${SV.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">🙃</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
+  a.innerHTML=`<div class="sv-scr"><div class="sv-in"><div style="display:flex;justify-content:space-between;align-items:center"><button class="bk" onclick="S.v='streetvox';RR()">← StreetVox</button>${accountPill()}</div><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">🎯 ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
+<div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" id="svRounds" min="1" max="20" value="${SV.rounds}" oninput="SV.rounds=+this.value;document.getElementById('svRval').textContent=this.value"><span class="sv-rval" id="svRval">${SV.rounds}</span></div></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
+<div class="sv-cfg fi d3"><label class="sv-lbl">${pl?'Modyfikatory':'Modifiers'}</label>${modCards}</div>
+<button class="sv-start fi d4" onclick="startSvGame()">${t('svStart')}</button>
+</div></div>`;
+}
+
+function rSvGame(a){
+  let loc=SV.locs[SV.round];
+  let timeTxt=SV.timeLimit?`<div class="svg-timer" id="svtimer" style="color:#e05c6c">${SV.timeLimit}s</div>`:`<div class="svg-timer" id="svtimer">0s</div>`;
+  a.innerHTML=`<div class="svg-wrap"><div id="svpano" style="width:100%;height:100%"></div><div class="svg-topbar"><button class="qbk" onclick="endSvGame()" style="pointer-events:auto">✕</button><div class="svg-round">${t('svRound')} ${SV.round+1} / ${SV.rounds}</div><div class="svg-pts">⭐ ${SV.score} ${t('svPts')}</div>${timeTxt}</div>${compassHtml()}<div class="svg-minimap" id="svmini"></div><button class="svg-flag-btn" onclick="svGoBack()">🚩</button><button class="svg-guess-btn" id="svguess" disabled onclick="svDoGuess()">${t('svGuess')}</button></div>${gearGame()}`;
+
+  SV._startLat=loc.lat;SV._startLng=loc.lng;SV._guessed=false;
+
+  // Find nearest actual panorama to avoid black screens
+  let svService=new google.maps.StreetViewService();
+  svService.getPanorama({location:{lat:loc.lat,lng:loc.lng},radius:5000,preference:google.maps.StreetViewPreference.NEAREST,source:google.maps.StreetViewSource.OUTDOOR},
+  (data,status)=>{
+    let panoOpts={
+      pov:{heading:Math.random()*360,pitch:0},
+      zoom:0,
+      disableDefaultUI:true,
+      showRoadLabels:false,
+      linksControl:true,
+      panControl:true,
+      zoomControl:true,
+      addressControl:false,
+      fullscreenControl:false,
+      motionTracking:false,
+      motionTrackingControl:false
+    };
+    if(status===google.maps.StreetViewStatus.OK){
+      panoOpts.position=data.location.latLng;
+    }else{
+      panoOpts.position={lat:loc.lat,lng:loc.lng};
+    }
+    SV.svPano=new google.maps.StreetViewPanorama(document.getElementById('svpano'),panoOpts);
+
+    SV.svPano.addListener('pov_changed',()=>{updateCompassHeading(SV.svPano.getPov().heading);});
+    // Upside down mode
+    if(SV.upsideDown){let pe=document.getElementById('svpano');if(pe)pe.style.transform='scaleY(-1)';}
+  }); // end svService.getPanorama callback
+
+  SV.miniMap=L.map('svmini',{center:[20,0],zoom:1,zoomControl:false,attributionControl:false});
+  L.tileLayer(gpTileUrl(),{maxZoom:18,minZoom:1}).addTo(SV.miniMap);
+  L.control.zoom({position:'topright'}).addTo(SV.miniMap);
+  document.getElementById('svmini')?.addEventListener('mouseenter',()=>{setTimeout(()=>{if(SV.miniMap)SV.miniMap.invalidateSize();},50);});
+  document.getElementById('svmini')?.addEventListener('mouseleave',()=>{setTimeout(()=>{if(SV.miniMap)SV.miniMap.invalidateSize();},50);});
+
+  SV.guessMarker=null;SV.guessLat=null;SV.guessLng=null;
+  SV.miniMap.on('click',e=>{
+    let{lat,lng}=e.latlng;
+    SV.guessLat=lat;SV.guessLng=lng;
+    if(SV.guessMarker)SV.guessMarker.setLatLng([lat,lng]);
+    else SV.guessMarker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div style="width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 0 12px rgba(0,0,0,.5)"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).addTo(SV.miniMap);
+    document.getElementById('svguess').disabled=false;
+  });
+
+  // Round timer
+  SV.timerStart=Date.now();
+  if(SV.roundTimerInterval)clearInterval(SV.roundTimerInterval);
+  if(SV.timeLimit>0){
+    SV.roundTimeLeft=SV.timeLimit;
+    SV.roundTimerInterval=setInterval(()=>{
+      let el=document.getElementById('svtimer');
+      let elapsed=Math.floor((Date.now()-SV.timerStart)/1000);
+      let left=SV.timeLimit-elapsed;
+      if(el){el.textContent=left>0?left+'s':'0s';if(left<=5){el.style.color='#e05c6c';el.style.fontSize='22px';el.style.fontWeight='900';el.classList.toggle('timer-flash');}}
+      if(left<=0){clearInterval(SV.roundTimerInterval);svTimeUp();}
+    },500);
+  }else{
+    SV.roundTimerInterval=setInterval(()=>{let el=document.getElementById('svtimer');if(el){let s=Math.floor((Date.now()-SV.timerStart)/1000);el.textContent=fmtTime(s);}},1000);
+  }
+  // Apply game preferences
+  gpApplyCompass();_gearOpen=false;
+}
+
+function svTimeUp(){
+  if(SV._guessed)return;
+  // Auto-submit with 0 points if no guess, or submit current guess
+  if(SV.guessLat!==null){svDoGuess();}
+  else{
+    let loc=SV.locs[SV.round];
+    SV.roundResults.push({name:loc.name,dist:99999,pts:0});
+    let wrap=document.querySelector('.svg-wrap');
+    let ov=document.createElement('div');ov.className='svg-result-overlay';
+    ov.innerHTML=`<div class="svg-result-card"><div style="font-size:48px">⏰</div><div style="font-size:14px;color:var(--text2);margin-top:8px">${loc.name}</div><div class="svg-dist">${t('svTimeUp')}</div><div class="svg-score">+0 ${t('svPo')}</div><button onclick="svNextRound()">${t('svNext')}</button></div>`;
+    wrap.appendChild(ov);
+  }
+}
+
+function svGoBack(){
+  if(SV.svPano&&SV._startLat!=null){
+    SV.svPano.setPosition({lat:SV._startLat,lng:SV._startLng});
+  }
+}
+
+function svDoGuess(){
+  if(SV.guessLat===null||SV._guessed)return;
+  SV._guessed=true;
+
+  clearInterval(SV.roundTimerInterval);
+  document.getElementById('svguess').disabled=true;
+  let loc=SV.locs[SV.round];
+  let dist=hav(SV.guessLat,SV.guessLng,loc.lat,loc.lng);
+  let pts=svCalcScore(dist);
+  SV.score+=pts;
+  SV.roundResults.push({name:loc.name,dist:dist,pts:pts});
+
+  // 1. Expand minimap to fullscreen
+  let mini=document.getElementById('svmini');
+  mini.classList.add('sv-expanded');
+  // Hide topbar & guess button during animation
+  document.querySelector('.svg-topbar').style.display='none';
+
+  // 2. After expand animation, fit bounds & draw animated line
+  setTimeout(()=>{
+    SV.miniMap.invalidateSize();
+    let bounds=L.latLngBounds([[SV.guessLat,SV.guessLng],[loc.lat,loc.lng]]);
+    SV.miniMap.flyToBounds(bounds,{padding:[80,80],duration:0.8});
+
+    // 3. After flyTo, draw animated line + markers
+    setTimeout(()=>{
+      // Real location marker
+      L.marker([loc.lat,loc.lng],{icon:L.divIcon({className:'',html:'<div style="width:16px;height:16px;border-radius:50%;background:#6ec97a;border:3px solid #fff;box-shadow:0 0 16px rgba(110,201,122,.5);animation:svPulse 1s ease infinite"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(SV.miniMap);
+      // Label on real location
+      L.marker([loc.lat,loc.lng],{icon:L.divIcon({className:'',html:`<div style="background:rgba(10,10,12,.85);color:#6ec97a;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;font-family:var(--mono);white-space:nowrap;margin-top:-32px;margin-left:-40px;border:1px solid rgba(110,201,122,.3)">${loc.name}</div>`,iconSize:null})}).addTo(SV.miniMap);
+
+      // Animate the line segment by segment
+      let gLat=SV.guessLat,gLng=SV.guessLng,rLat=loc.lat,rLng=loc.lng;
+      let steps=20,step=0;
+      let lineCoords=[[gLat,gLng]];
+      let line=L.polyline(lineCoords,{color:'rgba(212,168,67,.8)',weight:3,dashArray:'8,6'}).addTo(SV.miniMap);
+      let anim=setInterval(()=>{
+        step++;
+        let t=step/steps;
+        let lat=gLat+(rLat-gLat)*t;
+        let lng=gLng+(rLng-gLng)*t;
+        lineCoords.push([lat,lng]);
+        line.setLatLngs(lineCoords);
+        if(step>=steps){
+          clearInterval(anim);
+          // 4. Show result card over map
+          setTimeout(()=>{svShowResultCard(dist,pts,loc);},300);
+        }
+      },40);
+    },900);
+  },650);
+}
+
+function svShowResultCard(dist,pts,loc){
+  sfx(pts>=4500?'correct':'wrong');
+  let wrap=document.querySelector('.svg-wrap');
+  let distTxt=dist<1?`${Math.round(dist*1000)} m`:dist<100?`${dist.toFixed(1)} km`:`${Math.round(dist)} km`;
+  let emoji=pts>=4000?'🎯':pts>=2000?'👍':pts>=500?'🤔':'😅';
+  let card=document.createElement('div');
+  card.className='svg-result-over-map';
+  card.innerHTML=`<div style="font-size:36px;margin-bottom:4px">${emoji}</div><div style="font-size:13px;color:var(--text2)">${loc.name}</div><div class="svg-dist">${distTxt}</div><div class="svg-score">+${pts} ${t('svPo')}</div><button onclick="svNextRound()" style="padding:10px 28px;border-radius:var(--radius-sm);border:none;background:var(--gold);color:var(--bg);font-family:var(--body);font-size:14px;font-weight:700;cursor:pointer">${t('svNext')}</button>`;
+  wrap.appendChild(card);
+  requestAnimationFrame(()=>card.classList.add('show'));
+}
+
+function svNextRound(){
+  SV.round++;
+  if(SV.round>=SV.rounds){S.v='svresults';RR();return;}
+  if(SV.miniMap){SV.miniMap.remove();SV.miniMap=null;}
+  SV.svPano=null;SV.guessMarker=null;
+  RR();
+}
+
+function rSvResults(a){
+  let maxPts=SV.rounds*5000;
+  let pct=Math.round((SV.score/maxPts)*100);
+  let emoji=pct>=80?'🏆':pct>=60?'🎯':pct>=40?'📖':'💪';
+  // Save result once
+  if(!SV._resultSaved){
+    SV._resultSaved=true;
+    saveSvResult({type:'solo',mode:SV.mode,rounds:SV.rounds,score:SV.score,maxScore:maxPts,details:SV.roundResults,isWin:false,opponent:null});
+  }
+  let rows=SV.roundResults.map((r,i)=>{
+    let distTxt=r.dist<1?`${Math.round(r.dist*1000)}m`:r.dist<100?`${r.dist.toFixed(1)}km`:`${Math.round(r.dist)}km`;
+    return `<div class="svg-rrow"><span class="svg-rname">${i+1}. ${r.name}</span><span class="svg-rdist">${distTxt}</span><span class="svg-rpts">+${r.pts}</span></div>`;
+  }).join('');
+  a.innerHTML=`<div class="svg-final"><div class="emo fi" style="font-size:64px">${emoji}</div><h2 class="fi d1">${pct>=80?t('exc'):pct>=60?t('good'):pct>=40?t('notBad'):t('keep')}</h2><div class="svg-total fi d2">${SV.score}</div><div class="svg-maxp fi d2">${S.lang==='en'?'out of':'z'} ${maxPts} ${t('svMax')}</div><div class="svg-rounds fi d3">${rows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="S.v='streetvox';RR()">${t('svBk')}</button><button class="rb-f" onclick="startSvGame()">${t('again')}</button></div></div>`;
+}
+
+function endSvGame(){
+  clearInterval(SV.roundTimerInterval);
+  if(SV.miniMap){SV.miniMap.remove();SV.miniMap=null;}
+  SV.svPano=null;
+  if(SV.roundResults.length>0){S.v='svresults';RR();}
+  else{S.v='streetvox';RR();}
+}
+
+// ═══ RR DISPATCH ═══
+function RR(){
+  let a=document.getElementById('app');
+  if(S.v==='streetvox')rStreetvox(a);
+  else if(S.v==='svsolo')rSvSolo(a);
+  else if(S.v==='svgame')rSvGame(a);
+  else if(S.v==='svresults')rSvResults(a);
+  else rStreetvox(a);
+}
+
+// ═══ INIT ═══
+initPage().then(()=>{
+  if(!S.user){goPage('auth.html',{return:'streetvox.html'});return;}
+  S.v='streetvox';RR();
+});
+</script>
+</body>
+</html>

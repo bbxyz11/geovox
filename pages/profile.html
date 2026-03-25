@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="GEOVOX — Twój profil i statystyki">
+<title>GEOVOX — Profile</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+
+function rProfile(a){
+  let u=S.user;if(!u){goPage('auth.html',{return:'profile.html'});return;}
+  let av=u.user_metadata?.avatar_url||'',nm=u.user_metadata?.full_name||u.email||'User',em=u.email||'';
+  let tab=S.profileTab||'maps';
+
+  let tabBtns=`<div class="prof-tabs fi d2">
+<button class="${tab==='maps'?'prof-tab-a':''}" onclick="S.profileTab='maps';RR()">🌍 ${S.lang==='en'?'Physical Maps':'Mapy fizyczne'}</button>
+<button class="${tab==='sv'?'prof-tab-a':''}" onclick="S.profileTab='sv';RR()">📍 StreetVox</button>
+<button class="${tab==='pm'?'prof-tab-a':''}" onclick="S.profileTab='pm';RR()">🏳️ ${t('pmTitle')}</button>
+</div>`;
+
+  let content='';
+  if(tab==='maps'){
+    let st=S.stats||{totalTests:0,avgPct:0,bestPct:0,retryCount:0};let hist=S.history||[];
+    content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${st.totalTests}</div><div class="sl">${S.lang==='en'?'Tests completed':'Ukończone testy'}</div></div><div class="stat-box"><div class="sv">${st.avgPct}%</div><div class="sl">${S.lang==='en'?'Average':'Średni wynik'}</div></div><div class="stat-box"><div class="sv">${st.bestPct}%</div><div class="sl">${S.lang==='en'?'Best':'Najlepszy'}</div></div></div>
+${st.retryCount?`<div class="retry-info fi d3">🔄 ${st.retryCount} ${S.lang==='en'?'retry sessions (not in average)':'sesji "Popraw się" (nie w średniej)'}</div>`:''}
+<div class="history-title fi d4">${S.lang==='en'?'History':'Historia'}</div>
+${hist.length?hist.slice(0,30).map(r=>{
+  let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short'});
+  let isR=r.is_retry;let col=isR?'var(--gold)':r.percentage>=80?'var(--correct)':r.percentage>=50?'var(--gold)':'var(--wrong)';
+  let wl=r.wrong_items&&r.wrong_items.length?r.wrong_items:[];
+  return `<div class="hist-row fi${isR?' retry':''}">${isR?'<div class="retry-badge">${S.lang==="en"?"RETRY":"POPRAW SIĘ"}</div>':''}<div class="hist-main"><div><div class="hname">${r.set_name}</div><div class="hcont">${r.continent}${isR?' · '+r.total+' ${S.lang==="en"?"to retry":"do poprawy"}':''}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div>${wl.length&&r.mistakes>0?`<div class="hwrong">${wl.slice(0,8).map(w=>`<span class="wtag">${w}</span>`).join('')}${wl.length>8?`<span class="wtag wmore">+${wl.length-8}</span>`:''}</div>`:''}</div>`;
+}).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No results — play your first quiz!':'Brak wyników — zagraj swój pierwszy quiz!'}</div>`}`;
+  }else if(tab==='sv'){
+    let sv=S.svStats||{games:0,totalPts:0,avgPts:0,bestPts:0,totalRounds:0,wins:0,mpGames:0,soloGames:0};
+    let svh=S.svHistory||[];
+    content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${sv.games}</div><div class="sl">${S.lang==='en'?'Games played':'Rozegrane gry'}</div></div><div class="stat-box"><div class="sv">${sv.avgPts}</div><div class="sl">${S.lang==='en'?'Avg. score':'Śr. wynik'}</div></div><div class="stat-box"><div class="sv">${sv.bestPts}</div><div class="sl">${S.lang==='en'?'Best score':'Najlepszy'}</div></div></div>
+<div class="stat-grid fi d3" style="margin-top:8px"><div class="stat-box"><div class="sv">${sv.soloGames}</div><div class="sl">Solo</div></div><div class="stat-box"><div class="sv">${sv.mpGames}</div><div class="sl">Multiplayer</div></div><div class="stat-box"><div class="sv">${sv.wins}</div><div class="sl">${S.lang==='en'?'MP wins':'Wygrane MP'}</div></div></div>
+<div class="stat-grid fi d3" style="margin-top:8px"><div class="stat-box"><div class="sv">${sv.totalPts}</div><div class="sl">${S.lang==='en'?'Total points':'Suma pkt'}</div></div><div class="stat-box"><div class="sv">${sv.totalRounds}</div><div class="sl">${S.lang==='en'?'Rounds played':'Rund'}</div></div></div>
+<div class="history-title fi d4">${S.lang==='en'?'Match history':'Historia meczy'}</div>
+${svh.length?svh.slice(0,30).map(r=>{
+  let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  let maxS=r.max_score||r.rounds*5000;let pct=maxS?Math.round((r.score/maxS)*100):0;
+  let col=pct>=80?'var(--correct)':pct>=50?'var(--gold)':'var(--wrong)';
+  let typeTag=r.game_type==='mp'?'<span class="sv-type-tag mp">MP</span>':'<span class="sv-type-tag solo">SOLO</span>';
+  let modeTag={all:'🌍',capitals:'🏛️',cities:'🏙️',mm:'⚡'}[r.mode]||'🌍';
+  let winTag=r.is_win?`<span class="sv-win-tag">🏆 ${S.lang==='en'?'WIN':'WYGRANA'}</span>`:'';
+  let oppTxt=r.opponent?`<span class="sv-opp">vs ${r.opponent}</span>`:'';
+  return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${typeTag} ${modeTag} ${r.rounds} ${S.lang==='en'?'rounds':'rund'} ${oppTxt}</div><div class="hcont">${winTag}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.score} ${S.lang==='en'?'pts':'pkt'}</div><div class="hdate">${ds}</div></div></div></div>`;
+}).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play StreetVox!':'Brak gier — zagraj w StreetVox!'}</div>`}`;
+  }else if(tab==='pm'){
+    let pmh=S.pmHistory||[];
+    let pmGames=pmh.length;
+    let pmAvg=pmGames?Math.round(pmh.reduce((a,r)=>a+(r.percentage||0),0)/pmGames):0;
+    let pmBest=pmGames?Math.max(...pmh.map(r=>r.percentage||0)):0;
+    content=`<div class="stat-grid fi d3"><div class="stat-box"><div class="sv">${pmGames}</div><div class="sl">${S.lang==='en'?'Games played':'Rozegrane gry'}</div></div><div class="stat-box"><div class="sv">${pmAvg}%</div><div class="sl">${S.lang==='en'?'Average':'Średni wynik'}</div></div><div class="stat-box"><div class="sv">${pmBest}%</div><div class="sl">${S.lang==='en'?'Best':'Najlepszy'}</div></div></div>
+<div class="history-title fi d4">${S.lang==='en'?'History':'Historia'}</div>
+${pmh.length?pmh.slice(0,30).map(r=>{
+  let d=new Date(r.created_at);let ds=d.toLocaleDateString(S.lang==='en'?'en-US':'pl-PL',{day:'numeric',month:'short'});
+  let col=r.percentage>=80?'var(--correct)':r.percentage>=50?'var(--gold)':'var(--wrong)';
+  return `<div class="hist-row fi"><div class="hist-main"><div><div class="hname">${r.continent||'Świat'} · ${r.mode==='type'?'✏️':'🎯'} ${r.mode==='type'?(S.lang==='en'?'Typing':'Wpisywanie'):(S.lang==='en'?'Guessing':'Odgadywanie')}</div><div class="hcont">${r.score}/${r.total}</div></div><div style="text-align:right"><div class="hpct" style="color:${col}">${r.percentage}%</div><div class="hdate">${ds}</div></div></div></div>`;
+}).join(''):`<div class="no-data fi d4">${S.lang==='en'?'No games yet — play Political Maps!':'Brak gier — zagraj w Mapy polityczne!'}</div>`}`;
+  }
+
+  a.innerHTML=appNav('profile')+`<div class="prof"><div class="prof-in"><button class="bk" onclick="goPage('index.html')">← GEOVOX</button><h2 class="fi">${S.lang==='en'?'My statistics':'Moje statystyki'}</h2><div class="prof-header fi d1"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="pname">${nm}</div><div class="pemail">${em}</div></div></div><div class="prof-actions fi d1" style="display:flex;gap:8px;margin-bottom:12px"><button class="bk" onclick="goPage('friends.html')" style="font-size:13px">👥 ${t('frTitle')}</button><button class="bk" onclick="S.v='settings';RR()" style="font-size:13px">⚙️ ${t('sett')}</button></div>${tabBtns}${content}</div></div>`;
+}
+
+function rSettings(a){
+  if(!S.user){goPage('auth.html',{return:'profile.html?tab=settings'});return;}
+  a.innerHTML=appNav('profile')+`<div class="sett"><div class="sett-in"><button class="bk" onclick="S.v='profile';RR()">← ${S.lang==='en'?'Back to profile':'Wróć do profilu'}</button><h2 class="fi">${t('sett')}</h2><div class="nick-box fi d1"><label>${t('nickL')}</label><div class="nick-row"><input id="nickInput" value="${S.nickname}" maxlength="20" placeholder="${t('nickP')}"><button onclick="doSaveNick()">${t('save')}</button></div><div class="nick-ok" id="nickOk">${t('nickOk')}</div></div></div></div>`;
+}
+
+async function doSaveNick(){
+  let v=document.getElementById('nickInput')?.value;if(!v)return;
+  let res=await saveNickname(v);
+  let el=document.getElementById('nickOk');
+  if(res.ok){
+    if(el){el.textContent=t('nickOk');el.style.color='var(--correct)';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+  }else{
+    if(el){
+      let msg=res.err==='taken'?t('npTaken'):res.err==='cooldown'?(S.lang==='en'?`You can change nick in ${res.days} day(s)`:`Możesz zmienić nick za ${res.days} dni`):res.err==='short'?t('npShort'):'Error';
+      el.textContent=msg;el.style.color='var(--wrong)';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);
+    }
+  }
+}
+
+function RR(){
+  let a=document.getElementById('app');
+  if(S.v==='settings') rSettings(a);
+  else rProfile(a);
+}
+
+// Check URL param for initial tab
+(function(){
+  let params=new URLSearchParams(window.location.search);
+  if(params.get('tab')==='settings') S.v='settings';
+  else S.v='profile';
+})();
+
+initPage().then(()=>{
+  if(!S.user){goPage('auth.html',{return:'profile.html'});return;}
+  loadStats().then(()=>RR());
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Interaktywna platforma do nauki geografii. Wskazuj, ucz się, sprawdzaj swoją wiedzę. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:title" content="GEOVOX — Modern geography learning">
+<meta property="og:description" content="Interaktywna platforma do nauki geografii. Mapy fizyczne, StreetVox, multiplayer.">
+<meta property="og:image" content="https://www.geovox.pl/apple-touch-icon.png">
+<meta property="og:url" content="https://www.geovox.pl">
+<meta property="og:type" content="website">
+<title>GEOVOX — Modern geography learning</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAt5sB0utXvXJJETTqyMGA7PxsS0aWDC0I&v=weekly"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Google Analytics — load only if user consented
+function loadGA(){
+  if(document.getElementById('ga-script'))return;
+  var s=document.createElement('script');s.id='ga-script';s.async=true;
+  s.src='https://www.googletagmanager.com/gtag/js?id=G-Q08PZH49E1';
+  document.head.appendChild(s);
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag=gtag;
+  gtag('js',new Date());
+  gtag('config','G-Q08PZH49E1');
+}
+if(localStorage.getItem('gvCookies')==='accepted')loadGA();
+</script>
+</head>
+<body>
+<div id="splash" class="splash">
+<div class="splash-inner">
+<div class="globe-ring"></div>
+<div class="globe"><div class="globe-line gl1"></div><div class="globe-line gl2"></div><div class="globe-line gl3"></div></div>
+<div class="orbit-text"><svg viewBox="0 0 220 220"><defs><path id="cp" d="M110,110 m-98,0 a98,98 0 1,1 196,0 a98,98 0 1,1 -196,0"/></defs><text><textPath href="#cp">GEOVOX · GEOVOX · GEOVOX · </textPath></text></svg></div>
+</div>
+</div>
+<div id="app"></div>
+<script src="../js/data.js"></script>
+<script src="../js/common.js"></script>
+<script>
+function rLanding(a){
+  let pl=S.lang!=='en';
+  let authBtn='';
+  if(!S.user){
+    authBtn=`<div style="display:flex;align-items:center;gap:8px">${gearInline()}<button class="llog-styled" onclick="_authMode='register';goPage('auth.html')">${GSVG}<span>${pl?'Dołącz':'Join'}</span></button></div>`;
+  }else{
+    let av=S.user.user_metadata?.avatar_url||'';
+    let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
+    authBtn=`<div class="g-account" style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div><div class="lumenu" id="umenu"><button onclick="closeMenu();goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="closeMenu();goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="closeMenu();goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+  }
+  let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">🇵🇱 PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">🇬🇧 EN</button></div>`;
+  a.innerHTML=`<div class="landing">
+
+<!-- AMBIENT BG -->
+<div class="lbg">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="lbg-grain"></div>
+  <div class="lbg-lines"></div>
+  <div class="vig"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="land-nav">
+  <div class="land-nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span class="w">GEO</span><span class="g">VOX</span></div>
+  <div class="land-nav-right">
+    <div class="nav-links">
+      <a class="nav-link" onclick="document.getElementById('secModes').scrollIntoView({behavior:'smooth'})">${pl?'Tryby':'Modes'}</a>
+      <a class="nav-link" onclick="document.getElementById('secMaps').scrollIntoView({behavior:'smooth'})">${pl?'Mapy':'Maps'}</a>
+      <a class="nav-link" onclick="document.getElementById('secAbout').scrollIntoView({behavior:'smooth'})">${pl?'O nas':'About'}</a>
+    </div>
+    ${langSw}
+    ${authBtn}
+  </div>
+</nav>
+
+<!-- HERO — full viewport, centered, dramatic -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge anim-up d1"><span class="hero-badge-dot"></span>Beta 1.7 · <span id="onlineCount">${onlineCount||1}</span> online</div>
+    <h1 class="hero-title anim-up d2"><span class="w">GEO</span><span class="g">VOX</span></h1>
+    <p class="hero-sub anim-up d3">${pl?'Odkrywaj świat. Wskazuj. Rywalizuj.':'Discover the world. Point. Compete.'}</p>
+    <p class="hero-desc anim-up d4">${pl?'Interaktywna platforma do nauki geografii nowej generacji — mapy fizyczne, Street View, multiplayer w czasie rzeczywistym.':'Next-generation interactive geography learning platform — physical maps, Street View, real-time multiplayer.'}</p>
+    <div class="hero-cta anim-up d5">
+      <button class="cta-primary" onclick="if(requireLogin()){goPage('home.html')}">${pl?'Zacznij grać':'Start playing'}</button>
+      <button class="cta-secondary" onclick="document.getElementById('secModes').scrollIntoView({behavior:'smooth'})">${pl?'Odkryj tryby':'Explore modes'}</button>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator anim-up d6">
+    <div class="scroll-line"></div>
+    <span>${pl?'Przewiń':'Scroll'}</span>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<section class="stats-bar anim-up">
+  <div class="stat-item"><div class="stat-num" data-count="312" data-suffix="+">0</div><div class="stat-label">${pl?'Lokalizacji':'Locations'}</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num" data-count="53">0</div><div class="stat-label">${pl?'Zestawów map':'Map sets'}</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num" data-count="6">0</div><div class="stat-label">${pl?'Kontynentów':'Continents'}</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num" data-count="3">0</div><div class="stat-label">${pl?'Tryby gry':'Game modes'}</div></div>
+</section>
+
+<!-- MODE CARDS — large, immersive -->
+<section class="modes-section" id="secModes">
+  <div class="section-label anim-up">${pl?'TRYBY GRY':'GAME MODES'}</div>
+  <h2 class="section-title anim-up">${pl?'Wybierz swój sposób na naukę':'Choose your way to learn'}</h2>
+
+  <div class="mode-grid">
+    <div class="mode-card mode-card-lg anim-up" onclick="if(requireLogin()){goPage('home.html')}">
+      <div class="mode-card-glow"></div>
+      <div class="mode-card-content">
+        <div class="mode-icon-wrap"><span class="mode-icon">🌍</span></div>
+        <div class="mode-info">
+          <h3>${t('physMaps')}</h3>
+          <p>${t('physDesc')}</p>
+          <div class="mode-features">
+            <span>${pl?'Gotowe zestawy':'Ready sets'}</span>
+            <span>${pl?'Własne zestawy':'Custom sets'}</span>
+            <span>${pl?'Ranking globalny':'Global ranking'}</span>
+          </div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </div>
+      <div class="mode-status on">${t('avail')}</div>
+    </div>
+
+    <div class="mode-card mode-card-lg anim-up" onclick="if(requireLogin()){goPage('streetvox.html')}" style="position:relative">
+      <div class="notif-dot"></div>
+      <div class="mode-card-glow"></div>
+      <div class="mode-card-content">
+        <div class="mode-icon-wrap"><span class="mode-icon">📍</span></div>
+        <div class="mode-info">
+          <h3>StreetVox</h3>
+          <p>${t('svDesc')}</p>
+          <div class="mode-features">
+            <span>Solo & Multiplayer</span>
+            <span>Rush 15s</span>
+            <span>${pl?'312 lokalizacji':'312 locations'}</span>
+          </div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </div>
+      <div class="mode-status on">Beta</div>
+    </div>
+
+    <div class="mode-card mode-card-sm anim-up" onclick="if(requireLogin()){goPage('political.html')}" style="position:relative">
+      <div class="notif-dot"></div>
+      <div class="mode-card-content">
+        <span class="mode-icon-sm">🏳️</span>
+        <div class="mode-info-sm">
+          <h4>${pl?'Mapy polityczne':'Political Maps'}</h4>
+          <p>${pl?'Flagi, granice, stolice':'Flags, borders, capitals'}</p>
+        </div>
+        <div class="mode-status on">Beta</div>
+      </div>
+    </div>
+
+    <div class="mode-card mode-card-sm off anim-up">
+      <div class="mode-card-content">
+        <span class="mode-icon-sm">🧩</span>
+        <div class="mode-info-sm">
+          <h4>${t('soonT')}</h4>
+          <p>${pl?'Nowe tryby wkrótce':'New modes coming'}</p>
+        </div>
+        <div class="mode-status so">${t('soon')}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMOS -->
+<section class="demo-section" id="secMaps">
+  <div class="section-label anim-up">${pl?'INTERAKTYWNE DEMO':'INTERACTIVE DEMO'}</div>
+  <h2 class="section-title anim-up">🌍 ${pl?'Mapy fizyczne':'Physical Maps'}</h2>
+  <p class="section-sub anim-up">${pl?'Wskazuj elementy geograficzne na interaktywnej mapie świata. Im bliżej klikniesz, tym więcej punktów.':'Point to geographic features on an interactive world map. The closer you click, the more points.'}</p>
+  <div class="demo-window anim-up">
+    <div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)">geovox.pl</span></div>
+    <div class="demo-window-body" id="demoMap1"></div>
+  </div>
+  <div style="text-align:center;margin-top:20px" class="anim-up"><button class="cta-primary" onclick="if(requireLogin()){goPage('home.html')}">▶ ${pl?'Zagraj teraz':'Play now'}</button></div>
+</section>
+
+<section class="demo-section" id="secSV">
+  <div class="section-label anim-up">STREETVOX</div>
+  <h2 class="section-title anim-up">📍 ${pl?'Rozpoznaj lokalizację':'Identify the location'}</h2>
+  <p class="section-sub anim-up">${pl?'Zostań wrzucony w losowe miejsce na świecie i zgadnij gdzie jesteś. Graj solo lub w multiplayer.':'Get dropped in a random location and guess where you are. Play solo or multiplayer.'}</p>
+  <div class="demo-window anim-up">
+    <div class="demo-window-bar"><div class="demo-window-dot" style="background:#e05c6c"></div><div class="demo-window-dot" style="background:#d4a843"></div><div class="demo-window-dot" style="background:#6ec97a"></div><span style="font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)">geovox.pl — StreetVox</span></div>
+    <div class="demo-window-body" id="demoSV"></div>
+  </div>
+  <div style="text-align:center;margin-top:20px" class="anim-up"><button class="cta-primary" onclick="if(requireLogin()){goPage('streetvox.html')}">▶ ${pl?'Zagraj teraz':'Play now'}</button></div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="secAbout">
+  <div class="section-label anim-up">${pl?'O PROJEKCIE':'ABOUT'}</div>
+  <h2 class="section-title anim-up">${pl?'Zbudowane z pasji':'Built with passion'}</h2>
+
+  <div class="about-grid anim-up">
+    <div class="about-card"><div class="about-icon">🎯</div><h4>${pl?'Misja':'Mission'}</h4><p>${pl?'Uczynić naukę geografii angażującą i dostępną dla każdego. Interaktywne wskazywanie, eksploracja Street View i rywalizacja.':'Make learning geography engaging and accessible. Interactive pointing, Street View exploration, and competition.'}</p></div>
+    <div class="about-card"><div class="about-icon">🛠️</div><h4>${pl?'Technologia':'Technology'}</h4><p>${pl?'Single Page Application w czystym JavaScript. Multiplayer w czasie rzeczywistym, mapy i panoramy — bez frameworków.':'Single Page Application in vanilla JavaScript. Real-time multiplayer, maps and panoramas — no frameworks.'}</p></div>
+    <div class="about-card"><div class="about-icon">📊</div><h4>${pl?'Funkcje':'Features'}</h4><p>${pl?'Rankingi globalne, statystyki, system znajomych, personalizacja mapy, interfejs PL/EN.':'Global rankings, statistics, friend system, map customization, PL/EN interface.'}</p></div>
+    <div class="about-card"><div class="about-icon">🗺️</div><h4>${pl?'Zawartość':'Content'}</h4><p>${pl?'312+ lokalizacji Street View na 6 kontynentach. 53 zestawy map fizycznych. Baza stale rośnie.':'312+ Street View locations on 6 continents. 53 physical map sets. Constantly growing.'}</p></div>
+  </div>
+
+  <div class="creator-card anim-up">
+    <div class="creator-avatar">👨‍💻</div>
+    <div class="creator-info">
+      <h4>Bartosz Budziszewski</h4>
+      <p>${pl?'Twórca i developer GEOVOX. 19 lat, Milanówek. <i>„Wszyscy wiedzieli, że to niemożliwe, aż przyszedł głupiec, który nie wiedział i to zrobił."</i>':'Creator and developer of GEOVOX. 19 years old, Poland. <i>"Everyone knew it was impossible, until a fool who didn\'t know came along and did it."</i>'}</p>
+      <div class="creator-links">
+        <a href="mailto:kontakt@geovox.pl">📧 kontakt@geovox.pl</a>
+        <a href="https://www.instagram.com/geovox.pl/" target="_blank">📸 Instagram</a>
+        <a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank">💼 LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="land-footer">
+  <div class="footer-logo"><span class="w">GEO</span><span class="g">VOX</span></div>
+  <div class="land-footer-ver">Beta 1.6 · © 2026</div>
+  <div class="footer-links">
+    <a onclick="goPage('privacy.html')">${pl?'Polityka prywatności':'Privacy Policy'}</a>
+    <a onclick="goPage('terms.html')">${pl?'Regulamin':'Terms of Service'}</a>
+    <a href="https://www.instagram.com/geovox.pl/" target="_blank">Instagram</a>
+    <a href="https://www.linkedin.com/in/bartosz-budziszewski2006/?locale=pl" target="_blank">LinkedIn</a>
+  </div>
+</footer>
+
+</div>`;
+
+  // Scroll-triggered animations + land-revealed for hero entrance
+  setTimeout(()=>{
+    let landing=document.querySelector('.landing');
+    // If splash already gone (returning to landing), animate immediately
+    if(landing&&!document.getElementById('splash')){
+      landing.classList.add('land-revealed');
+    }
+
+    let obs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');obs.unobserve(e.target);}});
+    },{threshold:0.15,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.anim-up').forEach(el=>obs.observe(el));
+
+    // Stat counter animation — all numbers reach target at the same time
+    let statObs=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting)return;
+        statObs.unobserve(e.target);
+        let counters=e.target.querySelectorAll('[data-count]');
+        let duration=1800;
+        let start=performance.now();
+        function tick(now){
+          let t=Math.min((now-start)/duration,1);
+          let ease=1-Math.pow(1-t,3); // easeOutCubic
+          counters.forEach(el=>{
+            let target=+el.dataset.count;
+            let suffix=el.dataset.suffix||'';
+            el.textContent=Math.round(target*ease)+suffix;
+          });
+          if(t<1)requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    },{threshold:0.3});
+    let sb=document.querySelector('.stats-bar');
+    if(sb)statObs.observe(sb);
+  },100);
+
+  // Initialize demo maps
+  setTimeout(()=>{
+    let dm1=document.getElementById('demoMap1');
+    if(dm1){
+      let m=L.map(dm1,{zoomControl:true,attributionControl:false,scrollWheelZoom:true,dragging:true}).setView([30,10],2);
+      L.tileLayer(gpTileUrl(),{maxZoom:10,minZoom:2}).addTo(m);
+      [{lat:35.5,lng:24,name:pl?'Morze Śródziemne':'Mediterranean Sea'},{lat:27.5,lng:86.9,name:'Mt. Everest'},{lat:-3.4,lng:29.2,name:pl?'Jezioro Tanganika':'Lake Tanganyika'},{lat:71,lng:40,name:pl?'Morze Barentsa':'Barents Sea'},{lat:-22.9,lng:-43.2,name:'Rio de Janeiro'},{lat:46.5,lng:6.6,name:pl?'Alpy':'Alps'}].forEach(p=>{
+        L.circleMarker([p.lat,p.lng],{radius:6,color:'#d4a843',fillColor:'#d4a843',fillOpacity:.7,weight:1}).addTo(m).bindPopup('<b style="font-family:var(--body)">'+p.name+'</b>');
+      });
+    }
+    let dm2=document.getElementById('demoSV');
+    if(dm2&&window.google){
+      new google.maps.StreetViewPanorama(dm2,{
+        position:{lat:48.8584,lng:2.2945},pov:{heading:60,pitch:15},zoom:1,
+        addressControl:false,showRoadLabels:false,fullscreenControl:false,
+        motionTracking:false,motionTrackingControl:false,
+        linksControl:true,panControl:true,zoomControl:true
+      });
+    }
+  },200);
+}
+
+function RR(){rLanding(document.getElementById('app'));}
+
+initPage().then(()=>{RR();dismissSplash();});
+</script>
+</body>
+</html>
