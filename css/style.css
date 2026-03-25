@@ -83,8 +83,12 @@
 .nav-item.nav-active .gv-icon{opacity:1;color:var(--gold)}
 .nav-right-group{display:flex;align-items:center;gap:10px}
 @media(max-width:700px){.app-nav-links{display:none}.app-nav-sep{display:none}}
-/* Adjust body padding for fixed nav */
-.app-page{padding-top:52px}
+/* Adjust content for fixed app-nav (52px height) */
+.app-nav+.home,.app-nav+.prof,.app-nav+.sett,.app-nav+.fr-scr,
+.app-nav+.md-scr,.app-nav+.res,.app-nav+.cr-scr,
+.app-nav+.sv-hub,.app-nav+.sv-scr,.app-nav+.pm-hub,
+.app-nav+.mpw-scr,.app-nav+.mpr-scr,.app-nav+.mp-scr,
+.app-nav+.svg-final,.app-nav+.np-scr{padding-top:52px!important}
 
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}

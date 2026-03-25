@@ -170,7 +170,7 @@ function startSvGame(){
 // ═══ STREETVOX RENDER FUNCTIONS ═══
 
 function rStreetvox(a){
-  a.innerHTML=appNav('streetvox')+`<div class="sv-hub" style="padding-top:56px"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
+  a.innerHTML=appNav('streetvox')+`<div class="sv-hub"><div class="sv-hub-bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grd"></div></div><div class="sv-hub-inner">
 <div class="sv-hub-hero fi">
 <div class="sv-hub-icon">${icon('pin','32px')}</div>
 <div class="sv-hub-logo"><span style="color:var(--text)">Street</span><span style="color:var(--gold)">Vox</span></div>
@@ -203,7 +203,7 @@ function rSvSolo(a){
   let timeOpts=[0,15,30,60,120].map(v=>`<button class="sv-opt${SV.timeLimit===v?' sv-sel':''}" onclick="SV.timeLimit=${v};RR()">${v===0?t('svNL'):v+'s'}</button>`).join('');
   let pl=S.lang!=='en';
   let modCards=`<button class="mcard fi d3 ${SV.upsideDown?'sv-active':''}" onclick="SV.upsideDown=!SV.upsideDown;RR()" style="text-align:left${SV.upsideDown?';border-color:rgba(212,168,67,.3)':''}"><span class="ic">${icon('streetview','24px')}</span><div><div class="ti">${pl?'Do góry nogami':'Upside down'}</div><div class="ds">${pl?'Street View odwrócony o 180° — trudniejsze rozpoznawanie':'Street View flipped 180° — harder to recognize'}</div></div></button>`;
-  a.innerHTML=appNav('streetvox')+`<div class="sv-scr" style="padding-top:56px"><div class="sv-in"><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${icon('pin','14px')} ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
+  a.innerHTML=appNav('streetvox')+`<div class="sv-scr"><div class="sv-in"><div class="lbl fi" style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:28px;margin-bottom:6px;font-weight:600">${icon('pin','14px')} ${S.lang==='en'?'SINGLEPLAYER':'SINGLEPLAYER'}</div><h2 class="fi d1">${t('svCfg')}</h2><div class="sv-sub fi d2">${t('svCfgS')}</div>
 <div class="sv-cfg fi d2"><label class="sv-lbl">${t('svGM')}</label>${modeCards}</div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svRnd')}</label><div class="sv-slider-row"><input type="range" id="svRounds" min="1" max="20" value="${SV.rounds}" oninput="SV.rounds=+this.value;document.getElementById('svRval').textContent=this.value"><span class="sv-rval" id="svRval">${SV.rounds}</span></div></div>
 <div class="sv-cfg fi d3"><label class="sv-lbl">${t('svTL')}</label><div class="sv-opts">${timeOpts}</div></div>
@@ -388,7 +388,7 @@ function rSvResults(a){
     let distTxt=r.dist<1?`${Math.round(r.dist*1000)}m`:r.dist<100?`${r.dist.toFixed(1)}km`:`${Math.round(r.dist)}km`;
     return `<div class="svg-rrow"><span class="svg-rname">${i+1}. ${r.name}</span><span class="svg-rdist">${distTxt}</span><span class="svg-rpts">+${r.pts}</span></div>`;
   }).join('');
-  a.innerHTML=appNav('streetvox')+`<div class="svg-final" style="padding-top:56px"><div class="emo fi" style="font-size:64px">${emoji}</div><h2 class="fi d1">${pct>=80?t('exc'):pct>=60?t('good'):pct>=40?t('notBad'):t('keep')}</h2><div class="svg-total fi d2">${SV.score}</div><div class="svg-maxp fi d2">${S.lang==='en'?'out of':'z'} ${maxPts} ${t('svMax')}</div><div class="svg-rounds fi d3">${rows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="S.v='streetvox';RR()">${t('svBk')}</button><button class="rb-f" onclick="startSvGame()">${t('again')}</button></div></div>`;
+  a.innerHTML=appNav('streetvox')+`<div class="svg-final"><div class="emo fi" style="font-size:64px">${emoji}</div><h2 class="fi d1">${pct>=80?t('exc'):pct>=60?t('good'):pct>=40?t('notBad'):t('keep')}</h2><div class="svg-total fi d2">${SV.score}</div><div class="svg-maxp fi d2">${S.lang==='en'?'out of':'z'} ${maxPts} ${t('svMax')}</div><div class="svg-rounds fi d3">${rows}</div><div class="rbtns fi d4"><button class="rb-g" onclick="S.v='streetvox';RR()">${t('svBk')}</button><button class="rb-f" onclick="startSvGame()">${t('again')}</button></div></div>`;
 }
 
 function endSvGame(){

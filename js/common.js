@@ -526,7 +526,9 @@ document.addEventListener('click',e=>{if(_gmOpen&&!e.target.closest('.g-account'
 
 // Init common page setup
 async function initPage(){
-  await initAuth();
-  if(S.user)await loadNickname();
-  initPresence();
+  try{
+    await initAuth();
+    if(S.user)await loadNickname().catch(()=>{});
+    initPresence();
+  }catch(e){console.error('initPage error:',e);}
 }

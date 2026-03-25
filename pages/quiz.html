@@ -45,7 +45,7 @@ function elPlural(n){if(S.lang==='en')return n===1?t('el1'):t('el5');return n===
 
 // ─── RENDER: Mode selection ───
 function rMode(a){let s=S.sel;
-  a.innerHTML=appNav('home')+`<div class="md-scr" style="padding-top:56px"><div class="md-in"><div class="lbl fi">${CI[s.continent]||''} ${contN(s.continent||'').toUpperCase()}</div><h2 class="fi d1">${catN(s.category)}</h2><div class="sub fi d2">${s.items.length} ${elPlural(s.items.length)}</div><button class="mcard fi d2" onclick="startQ('click')"><span class="ic">${icon('map','24px')}</span><div><div class="ti">${t('clickM')}</div><div class="ds">${t('clickD')}</div></div></button><button class="mcard fi d3" onclick="startQ('learn')"><span class="ic">${icon('pin','24px')}</span><div><div class="ti">${t('learnM')}</div><div class="ds">${t('learnD')}</div></div></button><div class="lb-sec fi d4" id="lbsec"><div class="lb-title">★ ${t('lb')}</div><div class="lb-empty">...</div></div></div></div>`;
+  a.innerHTML=appNav('home')+`<div class="md-scr"><div class="md-in"><div class="lbl fi">${CI[s.continent]||''} ${contN(s.continent||'').toUpperCase()}</div><h2 class="fi d1">${catN(s.category)}</h2><div class="sub fi d2">${s.items.length} ${elPlural(s.items.length)}</div><button class="mcard fi d2" onclick="startQ('click')"><span class="ic">${icon('map','24px')}</span><div><div class="ti">${t('clickM')}</div><div class="ds">${t('clickD')}</div></div></button><button class="mcard fi d3" onclick="startQ('learn')"><span class="ic">${icon('pin','24px')}</span><div><div class="ti">${t('learnM')}</div><div class="ds">${t('learnD')}</div></div></button><div class="lb-sec fi d4" id="lbsec"><div class="lb-title">★ ${t('lb')}</div><div class="lb-empty">...</div></div></div></div>`;
   loadLeaderboard(s.id).then(lb=>{
     let el=document.getElementById('lbsec');if(!el)return;
     if(!lb.length){el.innerHTML=`<div class="lb-title">★ ${t('lb')}</div><div class="lb-empty">${t('noLb')}</div>`;return;}
@@ -66,7 +66,7 @@ function rResults(a){
   let elapsed=stopTimer();let completedFull=!S._aborted&&S.qi.length===S._fullLen;let perfect=completedFull&&S.sc===tot&&!S.retryMode;
   if(S.user&&!S._resultSaved){S._resultSaved=true;saveResult(s.id,s.category,s.continent,S.sc,tot,S.retryMode,S.mis.map(m=>m.n),elapsed,perfect);}
   let timeHTML=elapsed!==null?`<div class="fi d2" style="font-family:var(--mono);font-size:14px;color:var(--text2);margin-bottom:6px">${icon('clock','14px')} ${fmtTime(elapsed)}${perfect?' — '+t('perf'):''}</div>`:'';
-  a.innerHTML=appNav('home')+`<div class="res" style="padding-top:56px"><div class="res-in"><div class="emo fi">${p>=90?'★':p>=70?'★':p>=50?'★':'★'}</div><h2 class="fi d1">${p>=90?t('exc'):p>=70?t('good'):p>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${p}%</div>${timeHTML}<div class="rsub fi d2">${S.sc} / ${tot} ${t('corr')}${S._aborted?' '+t('abort'):''}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${S.mis.map(m=>`<div class="er"><div class="d"></div><span>${gn(m.n)}</span><span class="dt">${m.d}</span></div>`).join('')}</div><button class="fix-btn fi d3" onclick="startRetry()">${rl} — ${S.mis.length} ${elPlural(S.mis.length)}</button>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="goPage('home.html')">${t('menu')}</button><button class="rb-f" onclick="startQ('click')">${t('again')}</button></div></div></div>`;
+  a.innerHTML=appNav('home')+`<div class="res"><div class="res-in"><div class="emo fi">${p>=90?'★':p>=70?'★':p>=50?'★':'★'}</div><h2 class="fi d1">${p>=90?t('exc'):p>=70?t('good'):p>=50?t('notBad'):t('keep')}</h2><div class="pct fi d2" style="color:var(--gold)">${p}%</div>${timeHTML}<div class="rsub fi d2">${S.sc} / ${tot} ${t('corr')}${S._aborted?' '+t('abort'):''}</div>${hm?`<div class="ebox fi d3"><div class="et">${t('toRev')}</div>${S.mis.map(m=>`<div class="er"><div class="d"></div><span>${gn(m.n)}</span><span class="dt">${m.d}</span></div>`).join('')}</div><button class="fix-btn fi d3" onclick="startRetry()">${rl} — ${S.mis.length} ${elPlural(S.mis.length)}</button>`:''}<div class="rbtns fi d4"><button class="rb-g" onclick="goPage('home.html')">${t('menu')}</button><button class="rb-f" onclick="startQ('click')">${t('again')}</button></div></div></div>`;
 }
 
 // ─── MAP HELPERS ───
@@ -153,8 +153,11 @@ function RR(){
 }
 
 // ─── INIT ───
+// Prevent redirect loop: if we came from auth, don't redirect back
+let _fromAuth=document.referrer.includes('auth.html');
+
 initPage().then(()=>{
-  if(!S.user){goPage('auth.html',{return:'quiz.html'});return;}
+  if(!S.user&&!_fromAuth){goPage('auth.html',{return:'quiz.html'});return;}
   // Read selected set from sessionStorage
   let raw=sessionStorage.getItem('gvSelectedSet');
   if(!raw){goPage('home.html');return;}
