@@ -512,6 +512,18 @@ function appNav(activePage){
 </nav>`;
 }
 
+// Account pill (used in game screens with their own nav)
+function accountPill(){
+  if(!S.user)return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}</div>`;
+  let av=S.user.user_metadata?.avatar_url||'';
+  let nm=S.nickname||(S.user.user_metadata?.full_name||'').split(' ')[0]||'';
+  return `<div style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="g-account"><div class="lusr" onclick="toggleGMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${nm}</div></div></div><div class="lumenu" id="gmenu"><button onclick="goPage('profile.html')">${icon('chart','14px')} ${t('myStats')}</button><button onclick="goPage('friends.html')">${icon('users','14px')} ${t('frTitle')}</button><button onclick="goPage('profile.html?tab=settings')">${icon('gear','14px')} ${t('sett')}</button><button class="lo" onclick="logout()">${icon('logout','14px')} ${t('logout')}</button></div></div></div>`;
+}
+let _gmOpen=false;
+function toggleGMenu(){_gmOpen=!_gmOpen;let m=document.getElementById('gmenu');if(m)m.classList.toggle('show',_gmOpen);}
+function closeGMenu(){_gmOpen=false;let m=document.getElementById('gmenu');if(m)m.classList.remove('show');}
+document.addEventListener('click',e=>{if(_gmOpen&&!e.target.closest('.g-account'))closeGMenu();});
+
 // Init common page setup
 async function initPage(){
   await initAuth();

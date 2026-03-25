@@ -150,10 +150,6 @@ function RR(){
 // ═══ INIT ═══
 
 initPage().then(()=>{
-  if(!S.user){
-    goPage('auth.html',{return:'home.html'});
-    return;
-  }
   S.v='home';
   S.tab=S.tab||'builtin';
   RR();
