@@ -412,7 +412,7 @@ function buildCombinedSets(){
 const COMBINED_SETS=buildCombinedSets();
 
 const CONTINENTS=["Europa","Azja","Afryka","Ameryka Północna","Ameryka Południowa","Oceania"];
-const CI={"Europa":"🌍","Azja":"🏔️","Afryka":"🌅","Ameryka Północna":"🗽","Ameryka Południowa":"🌿","Oceania":"🦘"};
+const CI={"Europa":"","Azja":"","Afryka":"","Ameryka Północna":"","Ameryka Południowa":"","Oceania":""};
 const CV={"Europa":{c:[52,15],z:4},"Azja":{c:[38,80],z:3},"Afryka":{c:[5,20],z:3},"Ameryka Północna":{c:[45,-95],z:3},"Ameryka Południowa":{c:[-15,-58],z:3},"Oceania":{c:[-25,140],z:4}};
 
 // Exported: SETS, CONT_EN, CATEGORIES_MAP, CONTINENTS_LIST, CATEGORY_GROUPS, buildCombinedSets, COMBINED_SETS, CONTINENTS, CI, CV
