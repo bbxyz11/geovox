@@ -315,21 +315,19 @@ function goPage(page,params){
 const CHANGELOG={
   version:'Beta 1.8',
   items:[
-    {tag:'new',text:{pl:'Mapy polityczne — nowy tryb! Nauka, wpisywanie i odgadywanie państw na mapie',en:'Political Maps — new mode! Learn, type and guess countries on the map'}},
-    {tag:'new',text:{pl:'~175 państw z granicami z Natural Earth — wszystkie kontynenty + cały świat',en:'~175 countries with Natural Earth borders — all continents + whole world'}},
-    {tag:'new',text:{pl:'Tryb wpisywania — wpisuj nazwy państw z pamięci w swoim języku',en:'Typing mode — type country names from memory in your language'}},
-    {tag:'new',text:{pl:'Osobne statystyki i historia dla map politycznych',en:'Separate stats and history for political maps'}},
-    {tag:'new',text:{pl:'Dwa style kompasu — nowoczesny (pasek kierunkowy) i klasyczny (okrągły w stylu iOS)',en:'Two compass styles — modern (heading strip) and classic (iOS-style circle)'}},
-    {tag:'new',text:{pl:'🙃 Tryb „Do góry nogami" — Street View odwrócony o 180°, dostępny w solo i pokoju prywatnym',en:'🙃 "Upside down" mode — Street View flipped 180°, available in solo and private rooms'}},
-    {tag:'new',text:{pl:'Dźwięki correct/wrong w mapach fizycznych i StreetVox',en:'Correct/wrong sounds in physical maps and StreetVox'}},
-    {tag:'new',text:{pl:'💬 Powiadomienia o wyjściu gracza z pokoju/rozgrywki',en:'💬 Notifications when a player leaves room/game'}},
-    {tag:'change',text:{pl:'Sekcja „Modyfikatory" w konfiguracji gry (rush, do góry nogami) jako karty',en:'"Modifiers" section in game config (rush, upside down) as cards'}},
-    {tag:'change',text:{pl:'Minimapa z prześwitem (opacity), powiększa się 2.5× po najechaniu (16:9)',en:'Translucent minimap (opacity), enlarges 2.5× on hover (16:9)'}},
-    {tag:'fix',text:{pl:'Odliczanie 5-4-3-2-1 zamiast 3-4-3-2-1',en:'Countdown 5-4-3-2-1 instead of 3-4-3-2-1'}},
-    {tag:'fix',text:{pl:'Gracz bez odpowiedzi dostaje 0 pkt zamiast blokować grę',en:'Player with no answer gets 0 pts instead of blocking the game'}},
-    {tag:'fix',text:{pl:'Scroll na ekranie wyników multiplayer',en:'Scroll on multiplayer results screen'}},
-    {tag:'fix',text:{pl:'Timer 15s znika po pokazaniu wyników rundy',en:'15s timer disappears after round reveal'}},
-    {tag:'fix',text:{pl:'Szybsze przejście między pytaniami na mapach fizycznych',en:'Faster transition between questions on physical maps'}}
+    {tag:'new',text:{pl:'Architektura multi-page — każdy tryb na osobnej stronie, szybsze ładowanie',en:'Multi-page architecture — each mode on a separate page, faster loading'}},
+    {tag:'new',text:{pl:'Nowy navbar z ikonkami SVG — szybka nawigacja między trybami',en:'New navbar with SVG icons — quick navigation between modes'}},
+    {tag:'new',text:{pl:'System ikon SVG — wszystkie emoji zastąpione czystymi ikonkami w stylu marki',en:'SVG icon system — all emoji replaced with clean brand-style icons'}},
+    {tag:'new',text:{pl:'Odświeżony design — cieplejsza paleta kolorów, nowe przyciski, glass morphism',en:'Refreshed design — warmer color palette, new buttons, glass morphism'}},
+    {tag:'change',text:{pl:'Cieplejsze odcienie złota i powierzchni w całej aplikacji',en:'Warmer gold and surface tones across the entire app'}},
+    {tag:'change',text:{pl:'Przyciski z micro-interactions — hover, active, spring easing',en:'Buttons with micro-interactions — hover, active, spring easing'}},
+    {tag:'change',text:{pl:'Kompaktowe menu użytkownika w navbarze',en:'Compact user menu in navbar'}},
+    {tag:'change',text:{pl:'Lepsze rozmieszczenie treści — brak nachodzenia navbara na zawartość',en:'Better content spacing — no navbar overlapping content'}},
+    {tag:'fix',text:{pl:'Naprawiony redirect loop przy wchodzeniu w quiz z map fizycznych',en:'Fixed redirect loop when entering quiz from physical maps'}},
+    {tag:'fix',text:{pl:'Naprawiony flash ekranu logowania przy nawigacji między stronami',en:'Fixed login screen flash when navigating between pages'}},
+    {tag:'fix',text:{pl:'Naprawione nakładanie się PL/EN na logo w navbarze',en:'Fixed PL/EN overlapping logo in navbar'}},
+    {tag:'fix',text:{pl:'Naprawione brakujące funkcje (accountPill) powodujące czarny ekran',en:'Fixed missing functions (accountPill) causing black screen'}},
+    {tag:'fix',text:{pl:'Usunięte zduplikowane deklaracje zmiennych w mapach politycznych i multiplayer',en:'Removed duplicate variable declarations in political maps and multiplayer'}}
   ]
 };
 

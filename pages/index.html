@@ -56,7 +56,7 @@ function rLanding(a){
   }else{
     let av=S.user.user_metadata?.avatar_url||'';
     let dispName=S.nickname||S.user.user_metadata?.full_name?.split(' ')[0]||'User';
-    authBtn=`<div class="g-account" style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div><div class="lumenu" id="umenu"><button onclick="closeMenu();goPage('profile.html')">📊 ${t('myStats')}</button><button onclick="closeMenu();goPage('friends.html')">👥 ${t('frTitle')}</button><button onclick="closeMenu();goPage('profile.html?tab=settings')">⚙️ ${t('sett')}</button><button class="lo" onclick="logout()">${t('logout')}</button></div></div>`;
+    authBtn=`<div class="g-account" style="display:flex;align-items:center;gap:8px">${gearInline()}<div class="lusr" onclick="toggleMenu()"><img src="${av}" alt="" referrerpolicy="no-referrer"><div><div class="un">${dispName}</div></div></div><div class="lumenu" id="umenu"><button onclick="closeMenu();goPage('profile.html')">${icon('chart','14px')} ${t('myStats')}</button><button onclick="closeMenu();goPage('friends.html')">${icon('users','14px')} ${t('frTitle')}</button><button onclick="closeMenu();goPage('profile.html?tab=settings')">${icon('gear','14px')} ${t('sett')}</button><button class="lo" onclick="logout()">${icon('logout','14px')} ${t('logout')}</button></div></div>`;
   }
   let langSw=`<div class="lang-sw"><button class="${S.lang==='pl'?'la':''}" onclick="setLang('pl')">PL</button><button class="${S.lang==='en'?'la':''}" onclick="setLang('en')">EN</button></div>`;
   a.innerHTML=`<div class="landing">
